@@ -1,0 +1,3077 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<meta name="theme-color" content="#ded1c1" />
+<title>PKOG Library</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@400;500;600&display=swap" />
+<script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+    }
+  }
+</script>
+<style>
+  :root {
+    --bg: #ded1c1;
+    --ink: #4f311d;
+    --ink-inv: #f2efea;
+    --soft: rgba(79, 49, 29, .86);
+    --line: rgba(168, 126, 79, .42);
+    --terracotta: #9c5634;
+    --sage: #788062;
+    --sage-deep: #5c6349;
+    --oak: #a87e4f;
+    --soft-white: #f2efea;
+    --pad: clamp(18px, 3.4vw, 56px);
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+
+  *, *::before, *::after {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    overflow-x: clip;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font: 500 15px/1.45 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    letter-spacing: .04em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
+  }
+
+  ::selection {
+    background: var(--ink);
+    color: var(--ink-inv);
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 4px;
+  }
+
+  h1, h2, h3 {
+    font-family: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 400;
+  }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 0 26px;
+    border: 2px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 600 15px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    text-decoration: none;
+    cursor: pointer;
+    pointer-events: auto;
+    white-space: nowrap;
+    transition: background-color .25s var(--ease), color .25s var(--ease), transform .35s var(--ease);
+  }
+
+  .btn:hover {
+    background: var(--ink);
+    color: var(--ink-inv);
+    transform: translateY(-2px);
+  }
+
+  .btn.fill {
+    background: var(--ink);
+    color: var(--ink-inv);
+  }
+
+  .btn.fill:hover {
+    background: transparent;
+    color: var(--ink);
+  }
+
+  /* Fixed Header Navigation — transparent PKOG logo in exact font ink + LIBRARY wordmark */
+  header.nav {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    padding: 18px var(--pad);
+    font: 600 15px/1 'Barlow Condensed', 'Arial Narrow', sans-serif;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    background: transparent;
+    pointer-events: none;
+  }
+
+  header.nav > * {
+    pointer-events: auto;
+  }
+
+  .brand-lockup {
+    --logo-h: clamp(27px, 2.75vw, 35px);
+    display: inline-flex;
+    align-items: flex-start;
+    gap: clamp(7px, .7vw, 10px);
+    text-decoration: none;
+    color: var(--ink);
+    flex-shrink: 0;
+  }
+
+  .brand-logo-wrap {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+
+  .brand-logo {
+    height: var(--logo-h);
+    width: auto;
+    display: block;
+    opacity: 0;
+    transition: opacity .45s var(--ease);
+  }
+
+  /* Pixel-exact coffee-brown version of the transparent PKOG logo mark matching --ink */
+  .brand-logo-wrap::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: var(--ink);
+    -webkit-mask-image: url('/pkog-logo-ink.png');
+    mask-image: url('/pkog-logo-ink.png');
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    opacity: 1;
+    transition: opacity .45s var(--ease);
+  }
+
+  body.silver-theme .brand-logo-wrap::before {
+    opacity: 0;
+  }
+
+  /* Pixel-exact goldish-brown shimmer version of the transparent PKOG logo mark */
+  .brand-logo-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      110deg,
+      #6b4617 0%,
+      #9d6c28 24%,
+      #cf9e4c 44%,
+      #f4e6c6 50%,
+      #aa762c 60%,
+      #84581f 80%,
+      #6b4617 100%
+    );
+    background-size: 240% 100%;
+    background-position: 100% 0;
+    -webkit-mask-image: url('/pkog-logo-ink.png');
+    mask-image: url('/pkog-logo-ink.png');
+    -webkit-mask-size: 100% 100%;
+    mask-size: 100% 100%;
+    -webkit-mask-repeat: no-repeat;
+    mask-repeat: no-repeat;
+    filter: drop-shadow(0 1px 0 rgba(244, 230, 198, .68)) drop-shadow(0 2px 8px rgba(107, 70, 23, .22));
+    transition: opacity .45s var(--ease);
+  }
+
+  /* Aligned mathematically to PKOG letter bounds with padding so background-clip never clips the top */
+  .brand-word {
+    display: inline-block;
+    font-family: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 400;
+    font-size: calc(var(--logo-h) * 0.90);
+    line-height: 1.05;
+    letter-spacing: .09em;
+    color: var(--ink);
+    padding: 0.14em 0 0.06em;
+    margin-top: calc(var(--logo-h) * 0.02);
+    transition: color .45s var(--ease), filter .45s var(--ease);
+  }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    gap: clamp(14px, 2.2vw, 34px);
+    margin-right: clamp(14px, 2.2vw, 32px);
+    list-style: none;
+  }
+
+  .nav-links a {
+    display: inline-block;
+    padding: 8px 0;
+    color: var(--ink);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color .45s var(--ease), border-color .35s var(--ease);
+    white-space: nowrap;
+  }
+
+  .nav-links a:hover,
+  .nav-links a[aria-current="page"] {
+    border-bottom-color: var(--ink);
+  }
+
+  .nav .btn {
+    min-height: 36px;
+    padding: 0 16px;
+    font-size: 14px;
+    transition: background-color .35s var(--ease), border-color .35s var(--ease), color .35s var(--ease), box-shadow .35s var(--ease), transform .35s var(--ease);
+  }
+
+  /* Goldish navbar + PKOG LIBRARY lockup whenever the background turns silver (Slide 2 & Slide 5) */
+  body.silver-theme .brand-logo {
+    opacity: 0;
+  }
+
+  body.silver-theme .brand-logo-wrap::after {
+    opacity: 1;
+    animation: goldNumShimmer 5.2s ease-in-out infinite;
+  }
+
+  body.silver-theme .brand-word {
+    background: linear-gradient(
+      110deg,
+      #6b4617 0%,
+      #9d6c28 24%,
+      #cf9e4c 44%,
+      #f4e6c6 50%,
+      #aa762c 60%,
+      #84581f 80%,
+      #6b4617 100%
+    );
+    background-size: 240% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 0 rgba(244, 230, 198, .68)) drop-shadow(0 2px 8px rgba(107, 70, 23, .20));
+    animation: goldNumShimmer 5.2s ease-in-out infinite .18s;
+  }
+
+  body.silver-theme header.nav .nav-links a {
+    color: #7a5321;
+    text-shadow: 0 1px 0 rgba(244, 230, 198, .55);
+  }
+
+  body.silver-theme header.nav .nav-links a:hover,
+  body.silver-theme header.nav .nav-links a[aria-current="page"] {
+    color: #9d6c28;
+    border-bottom-color: #aa762c;
+  }
+
+  body.silver-theme header.nav .btn {
+    border-color: #8f6223;
+    color: #7a5321;
+    background: rgba(244, 230, 198, .42);
+    box-shadow: 0 2px 10px rgba(107, 70, 23, .14);
+  }
+
+  body.silver-theme header.nav .btn:hover {
+    border-color: #6b4617;
+    background: linear-gradient(115deg, #6b4617 0%, #9d6c28 48%, #cf9e4c 100%);
+    color: #f4e6c6;
+    box-shadow: 0 6px 18px rgba(107, 70, 23, .24);
+  }
+
+  /* Header right actions wrapper + mobile hamburger & slide-down menu */
+  .nav-actions {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+  }
+
+  .nav-toggle {
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 5px;
+    width: 38px;
+    height: 36px;
+    padding: 0;
+    border: 2px solid var(--ink);
+    background: transparent;
+    cursor: pointer;
+    transition: border-color .35s var(--ease), background-color .35s var(--ease);
+  }
+
+  .nav-toggle span {
+    display: block;
+    width: 18px;
+    height: 2px;
+    background: var(--ink);
+    transition: transform .28s var(--ease), opacity .22s var(--ease), background-color .35s var(--ease);
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(1) {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .nav-toggle[aria-expanded="true"] span:nth-child(3) {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  body.silver-theme .nav-toggle {
+    border-color: #788062;
+    background: rgba(242, 239, 234, .58);
+    box-shadow: 0 2px 10px rgba(92, 99, 73, .14);
+  }
+
+  body.silver-theme .nav-toggle span {
+    background: #5c6349;
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  /* Scroll Film Stage */
+  main {
+    position: relative;
+  }
+
+  #top {
+    position: relative;
+    height: 700svh;
+  }
+
+  .stage {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100svh;
+    overflow: hidden;
+    background: var(--bg);
+  }
+
+  /* Ambient golden shimmer swirls & sunlit glow behind every slide */
+  .gold-aura {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    overflow: hidden;
+    background:
+      radial-gradient(58% 52% at 50% 48%, rgba(242, 239, 234, .66) 0%, rgba(222, 209, 193, .26) 40%, rgba(222, 209, 193, 0) 74%),
+      radial-gradient(42% 46% at 78% 28%, rgba(168, 126, 79, .24) 0%, rgba(222, 209, 193, 0) 68%),
+      radial-gradient(46% 44% at 22% 72%, rgba(156, 86, 52, .16) 0%, rgba(222, 209, 193, 0) 70%);
+  }
+
+  .gold-aura svg {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    opacity: .62;
+    filter: blur(1.2px);
+    animation: auraDrift 18s ease-in-out infinite alternate;
+  }
+
+  @keyframes auraDrift {
+    from { transform: translate3d(-1.2%, -0.8%, 0) scale(1); opacity: .54; }
+    to { transform: translate3d(1.2%, 0.8%, 0) scale(1.035); opacity: .72; }
+  }
+
+  /* Desktop Slide 2 silver studio cyclorama layer mirroring the warm brown/beige design */
+  .sanctuary-white-bg {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    background:
+      radial-gradient(58% 52% at 50% 48%, rgba(242, 239, 234, .82) 0%, rgba(222, 209, 193, .34) 40%, rgba(120, 128, 98, 0) 74%),
+      radial-gradient(42% 46% at 78% 28%, rgba(120, 128, 98, .18) 0%, rgba(242, 239, 234, 0) 68%),
+      radial-gradient(46% 44% at 22% 72%, rgba(156, 86, 52, .12) 0%, rgba(242, 239, 234, 0) 70%),
+      linear-gradient(155deg, #f2efea 0%, #e4dfd4 52%, #cfd2c4 100%);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  .sanctuary-white-bg svg {
+    position: absolute;
+    inset: -6%;
+    width: 112%;
+    height: 112%;
+    opacity: .68;
+    filter: blur(1.2px);
+    animation: auraDrift 18s ease-in-out infinite alternate;
+  }
+
+  .sanctuary-white-bg::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(60% 65% at 18% 40%, rgba(255, 255, 255, .44), rgba(244, 247, 250, 0) 70%),
+      linear-gradient(to top, rgba(38, 46, 58, .16) 0%, rgba(62, 72, 88, .06) 14%, rgba(212, 219, 228, 0) 32%),
+      radial-gradient(ellipse 88% 86% at 50% 52%, rgba(186, 195, 207, 0) 52%, rgba(114, 125, 141, .30) 100%);
+  }
+
+  #goldShimmer {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 5;
+    pointer-events: none;
+    will-change: opacity;
+  }
+
+  #film {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    z-index: 1;
+  }
+
+  /* Crisp high-res DOM image layers for the larger lady cutouts */
+  .crisp-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    pointer-events: none;
+    visibility: hidden;
+    opacity: 0;
+    will-change: transform, opacity;
+  }
+
+  /* Slide 2 transparent glass-brain sanctuary — flush right & edge-proof even on ultrawide 4K screens */
+  .crisp-layer.sanctuary-layer {
+    justify-content: flex-end;
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .sanctuary-frame {
+    position: relative;
+    width: 72vw;
+    height: 100svh;
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    overflow: hidden;
+    -webkit-mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .26) 14%, #000 34%, #000 100%);
+    mask-image: linear-gradient(to right, transparent 0%, rgba(0, 0, 0, .26) 14%, #000 34%, #000 100%);
+  }
+
+  .sanctuary-frame::after {
+    content: none;
+  }
+
+  .sanctuary-img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    object-fit: cover;
+    object-position: right bottom;
+    -webkit-mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, .52) 5%, #000 15%, #000 100%);
+    mask-image: linear-gradient(to top, transparent 0%, rgba(0, 0, 0, .52) 5%, #000 15%, #000 100%);
+    filter: contrast(1.03) saturate(1.04);
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  .crisp-layer.lady-layer {
+    align-items: flex-end;
+  }
+
+  .crisp-layer.lady-layer::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: clamp(4px, 1.4svh, 18px);
+    transform: translateX(-50%);
+    width: min(50vw, 480px);
+    height: 36px;
+    border-radius: 50%;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(56, 38, 24, .24), rgba(56, 38, 24, 0) 76%);
+    pointer-events: none;
+  }
+
+  .crisp-lady-img {
+    width: auto;
+    height: min(100svh, 76vw);
+    max-width: 98vw;
+    display: block;
+    object-fit: contain;
+    margin-bottom: clamp(-18px, -1.2svh, 0px);
+    filter: drop-shadow(0 24px 36px rgba(48, 32, 20, .2));
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  /* On Slide 4 (Welcome), show the reading woman MUCH BIGGER by herself beside Welcome */
+  #layerLadyRead {
+    z-index: 4;
+  }
+
+  #layerLadyRead .crisp-lady-img {
+    height: min(98svh, 74vw);
+    margin-bottom: clamp(-14px, -1svh, 0px);
+    filter: drop-shadow(0 26px 38px rgba(48, 32, 20, .22));
+  }
+
+  #layerLadyRead::after {
+    opacity: .85;
+  }
+
+  body.last-silver #layerLadyRead .crisp-lady-img {
+    filter: drop-shadow(0 26px 38px rgba(34, 42, 54, .24));
+  }
+
+  /* Slide 1 hero woman photo layer (transparent so global gold shimmer shows behind her) */
+  .hero-brain-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    background: transparent;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    overflow: hidden;
+    pointer-events: none;
+    will-change: opacity, transform;
+  }
+
+  .hero-brain-wrap::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: clamp(6px, 2svh, 24px);
+    transform: translateX(-50%);
+    width: min(58vw, 580px);
+    height: 40px;
+    border-radius: 50%;
+    background: radial-gradient(50% 50% at 50% 50%, rgba(56, 38, 24, .26), rgba(56, 38, 24, 0) 76%);
+    pointer-events: none;
+  }
+
+  #heroWomanImg {
+    position: relative;
+    z-index: 1;
+    width: auto;
+    height: min(85svh, 58vw);
+    max-width: 96vw;
+    display: block;
+    object-fit: contain;
+    margin-bottom: clamp(6px, 1.8svh, 24px);
+    filter: drop-shadow(0 24px 34px rgba(48, 32, 20, .2));
+    transform-origin: center 38%;
+    animation: heroZoomIn 2.2s cubic-bezier(.22, .61, .36, 1) forwards;
+    will-change: transform;
+  }
+
+  @keyframes heroZoomIn {
+    from { transform: scale(1); }
+    to { transform: scale(1.09); }
+  }
+
+  /* Slide 1 typewriter headline helpers */
+  .tw-wrap {
+    position: relative;
+    display: inline-block;
+    white-space: nowrap;
+  }
+
+  .tw-ghost {
+    visibility: hidden;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .tw-live {
+    position: absolute;
+    left: 0;
+    top: 0;
+    white-space: nowrap;
+  }
+
+  .tw-caret {
+    display: inline-block;
+    width: clamp(2px, .28vw, 4px);
+    height: .82em;
+    margin-left: .06em;
+    background: var(--ink);
+    vertical-align: -0.04em;
+    animation: twBlink .85s steps(1, end) infinite;
+  }
+
+  .tw-caret.done {
+    opacity: 0;
+    animation: none;
+    transition: opacity .5s ease .9s;
+  }
+
+  @keyframes twBlink {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+  }
+
+  /* Photographic warm studio cyclorama lighting + grounded floor shadow overlay */
+  .studio-light {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background:
+      radial-gradient(60% 65% at 18% 40%, rgba(242, 239, 234, .38), rgba(242, 239, 234, 0) 70%),
+      linear-gradient(to top, rgba(122, 62, 34, .16) 0%, rgba(168, 126, 79, .06) 14%, rgba(222, 209, 193, 0) 32%),
+      radial-gradient(ellipse 88% 86% at 50% 52%, rgba(222, 209, 193, 0) 52%, rgba(156, 86, 52, .18) 100%);
+  }
+
+  /* Scenes */
+  .scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 6;
+  }
+
+  .scene .ln {
+    will-change: transform, opacity, filter;
+  }
+
+  .headline {
+    font-family: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(44px, 6vw, 98px);
+    line-height: .94;
+    letter-spacing: .035em;
+    text-transform: uppercase;
+    text-wrap: balance;
+    color: var(--ink);
+  }
+
+  .sentence {
+    margin-top: 14px;
+    font-size: clamp(16px, 1.3vw, 20px);
+    line-height: 1.42;
+    letter-spacing: .05em;
+    color: var(--soft);
+    max-width: 32em;
+  }
+
+  /* Slide 1: Vertically centered headline + subtitle across the middle */
+  .block-top {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    padding: clamp(18px, 2.8svh, 30px) var(--pad);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(
+      to bottom,
+      rgba(222, 209, 193, 0) 0%,
+      rgba(222, 209, 193, .76) 24%,
+      rgba(222, 209, 193, .86) 50%,
+      rgba(222, 209, 193, .76) 76%,
+      rgba(222, 209, 193, 0) 100%
+    );
+  }
+
+  .block-top .headline {
+    max-width: none;
+    white-space: nowrap;
+    font-size: clamp(28px, 4.9vw, 82px);
+    line-height: 1;
+    letter-spacing: .03em;
+    text-shadow: 0 2px 18px rgba(242, 239, 234, .92);
+  }
+
+  .block-top .sentence {
+    margin-top: 10px;
+    max-width: none;
+    text-align: center;
+    color: var(--ink);
+    opacity: .92;
+    text-shadow: 0 1px 12px rgba(242, 239, 234, .95);
+  }
+
+  /* Slide 2 & Slide 4: Left side block (subject shifted right on desktop & tablet) */
+  .block-left {
+    position: absolute;
+    left: max(var(--pad), 6vw);
+    top: 50%;
+    transform: translateY(-52%);
+    width: min(38vw, 480px);
+    text-align: left;
+  }
+
+  .block-left .headline {
+    font-size: clamp(40px, 5.1vw, 84px);
+  }
+
+  .block-left .sentence {
+    max-width: 24em;
+  }
+
+  /* Slide 3: Right side block (subject shifted left on desktop & tablet) */
+  .block-right {
+    position: absolute;
+    right: max(var(--pad), 6vw);
+    top: 50%;
+    transform: translateY(-52%);
+    width: min(38vw, 480px);
+    text-align: right;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+  }
+
+  .block-right .headline {
+    font-size: clamp(40px, 5.1vw, 84px);
+  }
+
+  .block-right .sentence {
+    max-width: 24em;
+  }
+
+  /* Slide 2 wider left column so the 3 impact metrics breathe cleanly beside the white-faded sanctuary */
+  #s1 .block-left {
+    width: min(42vw, 540px);
+  }
+
+  #s1 .headline {
+    color: #7a5321;
+  }
+
+  #s1 .sentence {
+    color: rgba(122, 83, 33, .88);
+  }
+
+  /* Slide 2 statistics row (tightened closer beneath the headline & sentence) */
+  .stats {
+    margin-top: clamp(18px, 2.6vh, 28px);
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    align-items: start;
+    gap: clamp(16px, 2vw, 28px);
+  }
+
+  .stat {
+    text-align: left;
+  }
+
+  .stat-num {
+    display: inline-block;
+    font-family: 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+    font-weight: 400;
+    font-size: clamp(38px, 4.4vw, 68px);
+    line-height: .9;
+    letter-spacing: .03em;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    background: linear-gradient(
+      110deg,
+      #6b4617 0%,
+      #9d6c28 24%,
+      #cf9e4c 44%,
+      #f4e6c6 50%,
+      #aa762c 60%,
+      #84581f 80%,
+      #6b4617 100%
+    );
+    background-size: 240% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 1px 0 rgba(244, 230, 198, .68)) drop-shadow(0 3px 10px rgba(107, 70, 23, .22));
+    animation: goldNumShimmer 4.8s ease-in-out infinite;
+  }
+
+  .stat:nth-child(2) .stat-num {
+    animation-delay: .55s;
+  }
+
+  .stat:nth-child(3) .stat-num {
+    animation-delay: 1.1s;
+  }
+
+  @keyframes goldNumShimmer {
+    0% { background-position: 135% 0; }
+    55% { background-position: -35% 0; }
+    100% { background-position: -35% 0; }
+  }
+
+  .stat-lbl {
+    margin-top: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: #7a5321;
+  }
+
+  .stat-desc {
+    margin-top: 4px;
+    font-size: 13px;
+    font-weight: 400;
+    line-height: 1.3;
+    letter-spacing: .02em;
+    color: rgba(122, 83, 33, .85);
+  }
+
+  .cta-row {
+    margin-top: 26px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+
+  /* Slide 4: Welcome enlarged upper-right + reading woman seated ON TOP of raised 32-book 3D diagonal wave */
+  .welcome-scene {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: transparent;
+    z-index: auto;
+  }
+
+  .block-right.welcome-right {
+    top: clamp(118px, 16svh, 174px);
+    transform: none;
+    width: min(49vw, 660px);
+    z-index: 7;
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .block-right.welcome-right .headline {
+    font-size: clamp(64px, 7.6vw, 128px);
+    line-height: .90;
+    letter-spacing: .025em;
+    text-shadow: 0 2px 20px rgba(242, 239, 234, .85);
+    transition: filter .45s var(--ease);
+  }
+
+  .block-right.welcome-right .sentence {
+    max-width: 24em;
+    text-shadow: 0 1px 14px rgba(242, 239, 234, .92);
+    transition: text-shadow .45s var(--ease), color .45s var(--ease);
+  }
+
+  .block-right.welcome-right .cta-row {
+    justify-content: flex-end;
+    margin-top: 22px;
+    pointer-events: auto;
+  }
+
+  /* Last page (Slide 5 soft white/sage cyclorama): goldish-brown shimmering Welcome headline & buttons */
+  body.last-silver .block-right.welcome-right .headline {
+    padding-top: 0.06em;
+    background: linear-gradient(
+      110deg,
+      #6b4617 0%,
+      #9d6c28 24%,
+      #cf9e4c 44%,
+      #f4e6c6 50%,
+      #aa762c 60%,
+      #84581f 80%,
+      #6b4617 100%
+    );
+    background-size: 240% 100%;
+    background-position: 100% 0;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    text-shadow: none;
+    filter: drop-shadow(0 1px 0 rgba(244, 230, 198, .72)) drop-shadow(0 5px 18px rgba(107, 70, 23, .22));
+    animation: goldNumShimmer 5.2s ease-in-out infinite;
+  }
+
+  body.last-silver .block-right.welcome-right .sentence {
+    color: rgba(122, 83, 33, .90);
+    text-shadow: 0 1px 12px rgba(242, 239, 234, .9);
+  }
+
+  body.last-silver .block-right.welcome-right .btn.fill {
+    border-color: #6b4617;
+    background: linear-gradient(115deg, #6b4617 0%, #9d6c28 38%, #cf9e4c 64%, #aa762c 100%);
+    background-size: 220% 100%;
+    color: #f4e6c6;
+    text-shadow: 0 1px 2px rgba(58, 36, 10, .35);
+    box-shadow: 0 6px 20px rgba(107, 70, 23, .24);
+    animation: goldNumShimmer 5.6s ease-in-out infinite;
+  }
+
+  body.last-silver .block-right.welcome-right .btn.fill:hover {
+    animation: none;
+    background: rgba(244, 230, 198, .74);
+    color: #6b4617;
+    text-shadow: none;
+    border-color: #6b4617;
+  }
+
+  body.last-silver .block-right.welcome-right .btn:not(.fill) {
+    border-color: #8f6223;
+    background: rgba(244, 230, 198, .44);
+    color: #7a5321;
+    box-shadow: 0 4px 14px rgba(107, 70, 23, .14);
+  }
+
+  body.last-silver .block-right.welcome-right .btn:not(.fill):hover {
+    border-color: #6b4617;
+    background: linear-gradient(115deg, #6b4617 0%, #9d6c28 54%, #cf9e4c 100%);
+    color: #f4e6c6;
+    text-shadow: 0 1px 2px rgba(58, 36, 10, .32);
+    box-shadow: 0 6px 20px rgba(107, 70, 23, .24);
+  }
+
+  .folio-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    pointer-events: none;
+    overflow: hidden;
+  }
+
+  #folioCanvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    touch-action: pan-y;
+    cursor: pointer;
+  }
+
+  /* Quick cover preview drawer when clicking a lined-up book */
+  .book-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+    background: rgba(24, 17, 13, .62);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .28s var(--ease);
+  }
+
+  .book-modal.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+
+  .book-card {
+    background: #f5eee6;
+    color: var(--ink);
+    max-width: 720px;
+    width: 100%;
+    padding: clamp(22px, 3vw, 34px);
+    display: grid;
+    grid-template-columns: minmax(176px, 232px) 1fr;
+    gap: clamp(20px, 3.2vw, 32px);
+    align-items: center;
+    position: relative;
+    border-radius: 4px;
+    box-shadow: 0 36px 72px rgba(20, 14, 10, .34);
+  }
+
+  .modal-book-3d {
+    display: flex;
+    align-items: stretch;
+    width: 100%;
+    filter: drop-shadow(0 18px 28px rgba(28, 18, 12, .28));
+  }
+
+  .modal-spine-strip {
+    width: 22px;
+    flex-shrink: 0;
+    border-radius: 3px 0 0 3px;
+    background: #241913 center / cover no-repeat;
+    box-shadow: inset -4px 0 8px rgba(0, 0, 0, .32);
+    display: none;
+  }
+
+  .modal-spine-strip.has-spine {
+    display: block;
+  }
+
+  .modal-cover-frame {
+    position: relative;
+    flex: 1;
+    aspect-ratio: 1280 / 1792;
+    width: 100%;
+    border-radius: 0 4px 4px 0;
+    overflow: hidden;
+    background: #241913;
+  }
+
+  .modal-cover-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: linear-gradient(90deg, rgba(0, 0, 0, .24) 0%, rgba(255, 255, 255, .14) 5%, transparent 14%);
+  }
+
+  .book-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .book-card h3 {
+    font-size: clamp(28px, 3.2vw, 42px);
+    line-height: .96;
+    letter-spacing: .02em;
+  }
+
+  .book-card .meta {
+    margin-top: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: .12em;
+    text-transform: uppercase;
+    color: var(--soft);
+  }
+
+  .book-card p {
+    margin-top: 12px;
+    font-size: 16px;
+    line-height: 1.45;
+    color: var(--ink);
+  }
+
+  .modal-close {
+    position: absolute;
+    top: 14px;
+    right: 14px;
+    width: 36px;
+    height: 36px;
+    border: 1.5px solid var(--ink);
+    background: transparent;
+    color: var(--ink);
+    font: 600 18px/1 'Barlow Condensed', sans-serif;
+    cursor: pointer;
+  }
+
+  /* Base row */
+  .base {
+    position: absolute;
+    left: var(--pad);
+    right: var(--pad);
+    bottom: 20px;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: var(--soft);
+    pointer-events: none;
+  }
+
+  .counter {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .counter .cur {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .hint {
+    white-space: nowrap;
+  }
+
+  .progress {
+    margin-left: auto;
+    position: relative;
+    width: min(26vw, 220px);
+    height: 2px;
+    background: var(--line);
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    position: absolute;
+    inset: 0;
+    background: var(--ink);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+
+  /* Tablet refinement (761px - 1024px): keep alternating left/right shifting layout */
+  @media (min-width: 761px) and (max-width: 1024px) {
+    .block-left {
+      left: max(var(--pad), 4.5vw);
+      width: min(41vw, 390px);
+    }
+
+    .block-right {
+      right: max(var(--pad), 4.5vw);
+      width: min(41vw, 390px);
+    }
+
+    .block-left .headline,
+    .block-right .headline {
+      font-size: clamp(36px, 5.4vw, 60px);
+    }
+
+    .stats {
+      gap: 20px;
+    }
+
+    .stat-num {
+      font-size: clamp(28px, 3.8vw, 44px);
+    }
+
+    .block-right.welcome-right {
+      top: clamp(128px, 18svh, 180px);
+      width: min(48vw, 480px);
+    }
+
+    .block-right.welcome-right .headline {
+      font-size: clamp(46px, 6.4vw, 76px);
+    }
+
+    .nav-links {
+      gap: clamp(11px, 1.8vw, 20px);
+      margin-right: clamp(12px, 1.8vw, 20px);
+      font-size: 13px;
+      letter-spacing: .07em;
+    }
+
+    .nav .btn {
+      padding: 0 12px;
+      font-size: 13px;
+    }
+
+    /* Slightly smaller lady cutouts on tablet portrait */
+    #heroWomanImg {
+      height: min(74svh, 66vw);
+    }
+
+    #layerLadyCatch .crisp-lady-img,
+    #layerLadyRead .crisp-lady-img {
+      height: min(82svh, 72vw);
+    }
+  }
+
+  /* Horizontal tablets (landscape 761px - 1440px): bolder hero/images, larger copy, lifted Slide 5 books */
+  @media (min-width: 761px) and (max-width: 1440px) and (orientation: landscape) {
+    /* Slide 1: bigger hero woman filling a strong portion of the horizontal screen + larger copy */
+    .hero-brain-wrap::after {
+      width: min(74vw, 780px);
+    }
+
+    #heroWomanImg {
+      height: min(86svh, 66vw);
+      max-width: 96vw;
+      margin-bottom: clamp(4px, 1svh, 18px);
+    }
+
+    .block-top {
+      padding: clamp(18px, 2.4svh, 30px) clamp(18px, 2.6vw, 36px);
+    }
+
+    .block-top .headline {
+      font-size: clamp(42px, 5.5vw, 82px);
+      letter-spacing: .018em;
+    }
+
+    .block-top .sentence {
+      font-size: clamp(20px, 2.0vw, 26px);
+      margin-top: 12px;
+    }
+
+    /* Slide 2: same layout, slightly bigger words */
+    #s1 .block-left {
+      left: max(var(--pad), 5vw);
+      width: min(47vw, 590px);
+    }
+
+    #s1 .block-left .headline {
+      font-size: clamp(48px, 6.0vw, 88px);
+    }
+
+    #s1 .block-left .sentence {
+      font-size: clamp(19px, 1.85vw, 24px);
+      max-width: 26em;
+    }
+
+    #s1 .stats {
+      gap: clamp(18px, 2.4vw, 32px);
+      margin-top: clamp(22px, 3vh, 32px);
+    }
+
+    #s1 .stat-num {
+      font-size: clamp(40px, 4.9vw, 68px);
+    }
+
+    #s1 .stat-lbl,
+    #s1 .stat-desc {
+      font-size: 14.5px;
+    }
+
+    /* Slide 3: noticeably bigger Gateway copy + slightly smaller balanced catching-book image */
+    #layerLadyCatch .crisp-lady-img {
+      height: min(94svh, 76vw);
+      max-width: 100vw;
+      margin-bottom: clamp(-14px, -1svh, 4px);
+    }
+
+    #s2 .block-right {
+      right: max(var(--pad), 5vw);
+      width: min(46vw, 580px);
+    }
+
+    #s2 .block-right .headline {
+      font-size: clamp(50px, 6.6vw, 94px);
+      line-height: .91;
+    }
+
+    #s2 .block-right .sentence {
+      font-size: clamp(20px, 2.0vw, 25px);
+      max-width: 24em;
+    }
+
+    /* Slide 4: slightly smaller balanced reading woman image + larger Welcome copy */
+    #layerLadyRead .crisp-lady-img {
+      height: min(94svh, 76vw);
+      max-width: 100vw;
+      margin-bottom: clamp(-12px, -0.8svh, 4px);
+    }
+
+    /* Slide 4 & Slide 5: enlarged Welcome positioned higher to leave clean room for lifted 3D books */
+    .block-right.welcome-right {
+      right: max(var(--pad), 5vw);
+      top: clamp(76px, 11svh, 132px);
+      width: min(56vw, 720px);
+    }
+
+    .block-right.welcome-right .headline {
+      font-size: clamp(72px, 8.8vw, 128px);
+      line-height: .88;
+    }
+
+    body.last-silver .block-right.welcome-right .headline {
+      font-size: clamp(74px, 9.2vw, 132px);
+    }
+
+    .block-right.welcome-right .sentence {
+      font-size: clamp(20px, 1.95vw, 25px);
+      max-width: 24em;
+    }
+
+    .block-right.welcome-right .cta-row {
+      margin-top: 20px;
+    }
+  }
+
+  /* Phones ONLY (<= 760px) */
+  @media (max-width: 760px) {
+    header.nav {
+      padding: max(30px, calc(env(safe-area-inset-top) + 20px)) 18px 14px;
+      justify-content: space-between;
+      z-index: 26;
+    }
+
+    .brand-lockup {
+      --logo-h: 25px;
+      gap: 7px;
+      margin-top: 2px;
+    }
+
+    .nav-links {
+      display: none;
+    }
+
+    .nav-actions .btn {
+      display: none;
+    }
+
+    .nav-toggle {
+      display: inline-flex;
+    }
+
+    /* Mobile slide-down drawer menu holding all 6 links + Explore */
+    .mobile-menu {
+      position: fixed;
+      inset: 0;
+      z-index: 25;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      padding: calc(max(30px, env(safe-area-inset-top) + 20px) + 64px) 24px 36px;
+      background: rgba(222, 209, 193, .97);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(-10px);
+      transition: opacity .28s var(--ease), transform .32s var(--ease), visibility .28s var(--ease), background-color .35s var(--ease);
+    }
+
+    .mobile-menu.open {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    body.silver-theme .mobile-menu {
+      background: rgba(242, 239, 234, .97);
+    }
+
+    .mobile-menu-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid rgba(168, 126, 79, .28);
+    }
+
+    body.silver-theme .mobile-menu-list {
+      border-top-color: rgba(120, 128, 98, .32);
+    }
+
+    .mobile-menu-list a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 2px;
+      font: 400 clamp(30px, 8.2vw, 40px)/1 'Bebas Neue', 'Arial Narrow', Impact, sans-serif;
+      letter-spacing: .04em;
+      color: var(--ink);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(168, 126, 79, .28);
+      opacity: 0;
+      transform: translateY(14px);
+      overflow: hidden;
+      transition:
+        color .28s var(--ease),
+        padding-left .32s var(--ease),
+        letter-spacing .32s var(--ease),
+        opacity .38s var(--ease),
+        transform .42s var(--ease);
+    }
+
+    .mobile-menu.open .mobile-menu-list a {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .mobile-menu.open .mobile-menu-list li:nth-child(1) a { transition-delay: .04s; }
+    .mobile-menu.open .mobile-menu-list li:nth-child(2) a { transition-delay: .08s; }
+    .mobile-menu.open .mobile-menu-list li:nth-child(3) a { transition-delay: .12s; }
+    .mobile-menu.open .mobile-menu-list li:nth-child(4) a { transition-delay: .16s; }
+    .mobile-menu.open .mobile-menu-list li:nth-child(5) a { transition-delay: .20s; }
+    .mobile-menu.open .mobile-menu-list li:nth-child(6) a { transition-delay: .24s; }
+
+    .mobile-menu-list a::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background: linear-gradient(90deg, #9c5634 0%, #a87e4f 52%, #788062 100%);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform .36s var(--ease);
+    }
+
+    .mobile-menu-list a::after {
+      content: '\2192';
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      opacity: .5;
+      transform: translateX(0);
+      transition: transform .32s var(--ease), opacity .28s var(--ease), color .28s var(--ease);
+    }
+
+    .mobile-menu-list a:hover,
+    .mobile-menu-list a:focus-visible,
+    .mobile-menu-list a:active {
+      padding-left: 14px;
+      letter-spacing: .07em;
+      color: #9c5634;
+      transition-delay: 0s;
+    }
+
+    .mobile-menu-list a:hover::before,
+    .mobile-menu-list a:focus-visible::before,
+    .mobile-menu-list a:active::before {
+      transform: scaleX(1);
+    }
+
+    .mobile-menu-list a:hover::after,
+    .mobile-menu-list a:focus-visible::after,
+    .mobile-menu-list a:active::after {
+      transform: translateX(8px);
+      opacity: 1;
+      color: #788062;
+    }
+
+    body.silver-theme .mobile-menu-list a {
+      color: #4f311d;
+      border-bottom-color: rgba(120, 128, 98, .28);
+    }
+
+    body.silver-theme .mobile-menu-list a:hover,
+    body.silver-theme .mobile-menu-list a:focus-visible,
+    body.silver-theme .mobile-menu-list a:active {
+      color: #7c4a2b;
+    }
+
+    .mobile-menu-cta {
+      margin-top: 26px;
+    }
+
+    .mobile-menu-cta .btn {
+      width: 100%;
+      min-height: 48px;
+      font-size: 15px;
+    }
+
+    body.silver-theme .mobile-menu-cta .btn.fill {
+      border-color: #7a3e22;
+      background: linear-gradient(115deg, #7a3e22 0%, #9c5634 48%, #a87e4f 100%);
+      color: #f2efea;
+    }
+
+    /* Slide 1 hero woman cutout spaced comfortably below the mobile logo/header */
+    .hero-brain-wrap {
+      align-items: flex-start;
+      padding-top: calc(max(30px, env(safe-area-inset-top) + 20px) + clamp(88px, 11.5svh, 118px));
+    }
+
+    .hero-brain-wrap::after {
+      width: 80vw;
+      bottom: clamp(64px, 10svh, 110px);
+      opacity: .48;
+    }
+
+    #heroWomanImg {
+      width: 110vw;
+      max-width: 550px;
+      height: auto;
+      max-height: 76svh;
+      margin-bottom: 0;
+    }
+
+    /* Slide 2 transparent glass-brain sanctuary positioned cleanly below centered text & stats */
+    .crisp-layer.sanctuary-layer {
+      justify-content: center;
+      align-items: flex-end;
+      padding: 0 0 clamp(34px, 5.2svh, 52px);
+    }
+
+    .sanctuary-frame {
+      width: 116vw;
+      height: auto;
+      max-width: none;
+      -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+      mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+    }
+
+    .sanctuary-img {
+      width: 100%;
+      height: auto;
+      max-height: 39svh;
+      object-fit: contain;
+      -webkit-mask-image: linear-gradient(to top, transparent 0%, #000 8%, #000 100%);
+      mask-image: linear-gradient(to top, transparent 0%, #000 8%, #000 100%);
+    }
+
+    /* Slide 3 catching woman shifted upwards toward the middle of the screen */
+    #layerLadyCatch {
+      align-items: center;
+      padding-top: clamp(170px, 24svh, 215px);
+    }
+
+    #layerLadyCatch .crisp-lady-img {
+      width: 108vw;
+      max-width: 520px;
+      height: auto;
+      max-height: 58svh;
+      margin-bottom: 0;
+    }
+
+    .sanctuary-white-bg {
+      display: block;
+    }
+
+    #s3.welcome-scene {
+      z-index: 6;
+    }
+
+    /* Slide 4 reading woman brought FORWARD & bold in front of the aura/books layer */
+    #layerLadyRead {
+      z-index: 5;
+      align-items: flex-end;
+    }
+
+    #layerLadyRead .crisp-lady-img {
+      width: 104vw;
+      max-width: 520px;
+      height: auto;
+      max-height: 59svh;
+      margin-bottom: clamp(14px, 2.5svh, 26px);
+      filter: drop-shadow(0 24px 36px rgba(34, 42, 54, .26));
+    }
+
+    .headline {
+      font-size: clamp(38px, 10.8vw, 62px);
+    }
+
+    .block-top,
+    .block-left,
+    .block-right {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 86px;
+      width: auto;
+      transform: none;
+      padding: 0 22px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    /* Slide 1 headline vertically centered in the middle on mobile too */
+    .block-top {
+      top: 50%;
+      transform: translateY(-50%);
+      padding: 18px 12px;
+    }
+
+    .block-top .headline {
+      font-size: clamp(23px, 6.1vw, 36px);
+      letter-spacing: .015em;
+      white-space: nowrap;
+    }
+
+    .block-top .sentence {
+      margin-top: 8px;
+      font-size: clamp(15px, 4.2vw, 19px);
+      letter-spacing: .04em;
+    }
+
+    /* Slide 2 ("A Sanctuary for Knowledge."): bigger horizontal headline, larger copy/stats, pushed toward the middle */
+    #s1 .block-left {
+      top: clamp(152px, 22svh, 206px);
+      left: 0;
+      right: 0;
+      width: auto;
+      padding: 0 20px;
+      text-align: center;
+      align-items: center;
+    }
+
+    #s1 .block-left .headline {
+      font-size: clamp(29px, 8.4vw, 40px);
+      line-height: 1.02;
+      letter-spacing: .018em;
+      white-space: nowrap;
+    }
+
+    #s1 .block-left .sentence {
+      margin-top: 12px;
+      width: 100%;
+      max-width: 100%;
+      padding: 0 6px;
+      font-size: clamp(15.5px, 4.3vw, 18px);
+      line-height: 1.44;
+      letter-spacing: .01em;
+    }
+
+    #s1 .stats {
+      position: static;
+      margin-top: 22px;
+      padding: 0 2px;
+      width: 100%;
+      max-width: 100%;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    #s1 .stat {
+      text-align: center;
+    }
+
+    #s1 .stat-num {
+      font-size: clamp(36px, 10.2vw, 52px);
+      line-height: .94;
+    }
+
+    #s1 .stat-lbl {
+      margin-top: 6px;
+      font-size: clamp(11px, 3vw, 13px);
+      letter-spacing: .06em;
+      line-height: 1.2;
+    }
+
+    #s1 .stat-desc {
+      display: block;
+      margin-top: 4px;
+      font-size: clamp(11px, 2.85vw, 12.5px);
+      line-height: 1.3;
+      letter-spacing: .01em;
+      color: var(--soft);
+    }
+
+    /* Slide 3 ("A Gateway to Higher Consciousness.") wording brought downwards a bit */
+    #s2 .block-right {
+      top: clamp(114px, 16.5svh, 150px);
+      padding: 0 22px;
+    }
+
+    #s2 .block-right .headline {
+      font-size: clamp(30px, 8.6vw, 44px);
+      line-height: .96;
+    }
+
+    #s2 .block-right .sentence {
+      margin-top: 10px;
+      max-width: 24em;
+      font-size: clamp(14px, 3.9vw, 16px);
+    }
+
+    .cta-row {
+      margin-top: 18px;
+      justify-content: center;
+    }
+
+    .cta-row .btn {
+      min-height: 40px;
+      padding: 0 18px;
+      font-size: 13.5px;
+    }
+
+    /* Slide 4 Welcome brought downwards toward the middle a bit above the forward reading woman */
+    .block-right.welcome-right {
+      top: clamp(142px, 20.5svh, 188px);
+      left: 0;
+      right: 0;
+      width: auto;
+      padding: 0 22px;
+      transform: none;
+      text-align: center;
+      align-items: center;
+      z-index: 7;
+    }
+
+    .block-right.welcome-right .headline {
+      font-size: clamp(33px, 9.2vw, 48px);
+      line-height: .96;
+    }
+
+    .block-right.welcome-right .sentence {
+      margin-top: 8px;
+      font-size: 14.5px;
+      max-width: 26em;
+    }
+
+    .block-right.welcome-right .cta-row {
+      justify-content: center;
+      margin-top: 14px;
+      gap: 10px;
+    }
+
+    .book-card {
+      grid-template-columns: 1fr;
+      text-align: center;
+      padding: 24px 20px 26px;
+    }
+
+    .modal-book-3d {
+      width: min(210px, 60vw);
+      margin: 0 auto;
+    }
+
+    .modal-spine-strip {
+      width: 16px;
+    }
+
+    .base {
+      left: 18px;
+      right: 18px;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+    }
+  }
+
+  /* Reduced motion */
+  @media (prefers-reduced-motion: reduce) {
+    .btn,
+    .nav-links a {
+      transition: none;
+    }
+
+    .btn:hover {
+      transform: none;
+    }
+
+    #heroWomanImg,
+    .gold-aura svg,
+    .sanctuary-white-bg svg {
+      animation: none;
+      transform: none;
+    }
+
+    .stat-num,
+    body.silver-theme .brand-logo-wrap::after,
+    body.silver-theme .brand-word,
+    body.last-silver .block-right.welcome-right .headline,
+    body.last-silver .block-right.welcome-right .btn.fill {
+      animation: none;
+      background-position: 48% 0;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header class="nav">
+  <a class="brand-lockup" href="/" aria-label="PKOG Library home">
+    <span class="brand-logo-wrap"><img class="brand-logo" src="/pkog-logo-ink.png" alt="PKOG" /></span>
+    <span class="brand-word">Library</span>
+  </a>
+
+  <ul class="nav-links">
+    <li><a href="/archive.html?category=devotionals">Devotionals</a></li>
+    <li><a href="/archive.html?category=journals">Journals</a></li>
+    <li><a href="#top" data-scene="4">Newest release</a></li>
+    <li><a href="/ebooks.html">Ebooks</a></li>
+    <li><a href="/archive.html?category=kids">Kids</a></li>
+    <li><a href="/archive.html?category=games">Games</a></li>
+    <li><a href="/archive.html?category=cafe">Cafe</a></li>
+  </ul>
+
+  <div class="nav-actions">
+    <a class="btn" href="/archive.html">Explore</a>
+    <button
+      class="nav-toggle"
+      id="navToggle"
+      type="button"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="mobileMenu"
+    >
+      <span></span>
+      <span></span>
+      <span></span>
+    </button>
+  </div>
+</header>
+
+<nav class="mobile-menu" id="mobileMenu" aria-label="Mobile menu" aria-hidden="true">
+  <ul class="mobile-menu-list">
+    <li><a href="/archive.html?category=devotionals">Devotionals</a></li>
+    <li><a href="/archive.html?category=journals">Journals</a></li>
+    <li><a href="#top" data-scene="4">Newest release</a></li>
+    <li><a href="/ebooks.html">Ebooks</a></li>
+    <li><a href="/archive.html?category=kids">Kids</a></li>
+    <li><a href="/archive.html?category=games">Games</a></li>
+    <li><a href="/archive.html?category=cafe">Cafe</a></li>
+  </ul>
+  <div class="mobile-menu-cta">
+    <a class="btn fill" href="/archive.html">Explore</a>
+  </div>
+</nav>
+
+<main>
+  <div id="top">
+    <div class="stage">
+      <!-- Ambient golden shimmer ribbons & sunlit halo across every slide -->
+      <div class="gold-aura" id="goldAura" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+          <defs>
+            <linearGradient id="goldArcA" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#9c5634" stop-opacity="0" />
+              <stop offset="32%" stop-color="#a87e4f" stop-opacity=".42" />
+              <stop offset="56%" stop-color="#f2efea" stop-opacity=".68" />
+              <stop offset="82%" stop-color="#9c5634" stop-opacity=".30" />
+              <stop offset="100%" stop-color="#9c5634" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="goldArcB" x1="100%" y1="88%" x2="8%" y2="12%">
+              <stop offset="0%" stop-color="#788062" stop-opacity="0" />
+              <stop offset="38%" stop-color="#a87e4f" stop-opacity=".34" />
+              <stop offset="62%" stop-color="#f2efea" stop-opacity=".54" />
+              <stop offset="100%" stop-color="#788062" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M-80 680 C 260 560, 420 260, 790 290 C 1100 315, 1280 510, 1540 240" stroke="url(#goldArcA)" stroke-width="58" stroke-linecap="round" />
+          <path d="M-60 220 C 310 410, 620 690, 990 540 C 1220 448, 1340 260, 1520 330" stroke="url(#goldArcB)" stroke-width="36" stroke-linecap="round" />
+          <path d="M120 820 C 440 620, 760 180, 1360 110" stroke="url(#goldArcA)" stroke-width="10" stroke-linecap="round" />
+          <path d="M-40 500 C 360 440, 760 720, 1480 480" stroke="url(#goldArcB)" stroke-width="7" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- Soft White & Sage studio cyclorama background crossfading cleanly behind Slide 2, 4 & 5 -->
+      <div class="sanctuary-white-bg" id="sanctuaryWhiteBg" aria-hidden="true">
+        <svg viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" fill="none">
+          <defs>
+            <linearGradient id="silverArcA" x1="0%" y1="100%" x2="100%" y2="0%">
+              <stop offset="0%" stop-color="#788062" stop-opacity="0" />
+              <stop offset="32%" stop-color="#ded1c1" stop-opacity=".56" />
+              <stop offset="56%" stop-color="#f2efea" stop-opacity=".82" />
+              <stop offset="82%" stop-color="#a87e4f" stop-opacity=".34" />
+              <stop offset="100%" stop-color="#788062" stop-opacity="0" />
+            </linearGradient>
+            <linearGradient id="silverArcB" x1="100%" y1="88%" x2="8%" y2="12%">
+              <stop offset="0%" stop-color="#9c5634" stop-opacity="0" />
+              <stop offset="38%" stop-color="#788062" stop-opacity=".32" />
+              <stop offset="62%" stop-color="#f2efea" stop-opacity=".68" />
+              <stop offset="100%" stop-color="#a87e4f" stop-opacity="0" />
+            </linearGradient>
+          </defs>
+          <path d="M-80 680 C 260 560, 420 260, 790 290 C 1100 315, 1280 510, 1540 240" stroke="url(#silverArcA)" stroke-width="58" stroke-linecap="round" />
+          <path d="M-60 220 C 310 410, 620 690, 990 540 C 1220 448, 1340 260, 1520 330" stroke="url(#silverArcB)" stroke-width="36" stroke-linecap="round" />
+          <path d="M120 820 C 440 620, 760 180, 1360 110" stroke="url(#silverArcA)" stroke-width="10" stroke-linecap="round" />
+          <path d="M-40 500 C 360 440, 760 720, 1480 480" stroke="url(#silverArcB)" stroke-width="7" stroke-linecap="round" />
+        </svg>
+      </div>
+
+      <!-- Slide 2 transparent glass-brain Sanctuary for Knowledge visual (edge-proof across ultrawide screens) -->
+      <div class="crisp-layer sanctuary-layer" id="layerSanctuary" aria-hidden="true">
+        <div class="sanctuary-frame">
+          <img
+            class="sanctuary-img"
+            src="/pkog-sanctuary-brain.webp?v=1"
+            alt="Illuminated glass brain architecture sanctuary surrounded by water and gardens"
+            decoding="async"
+          />
+        </div>
+      </div>
+
+      <!-- Slide 3 crisp woman catching glowing open book -->
+      <div class="crisp-layer lady-layer" id="layerLadyCatch" aria-hidden="true">
+        <img
+          class="crisp-lady-img"
+          src="/pkog-crisp-lady-catch.png?v=3"
+          alt="Smiling woman reaching to catch a glowing open book"
+          decoding="async"
+        />
+      </div>
+
+      <!-- Slide 4 crisp woman sitting & reading glowing open book (beside Welcome & above 3D books) -->
+      <div class="crisp-layer lady-layer" id="layerLadyRead" aria-hidden="true">
+        <img
+          class="crisp-lady-img"
+          src="/pkog-crisp-lady-read.png?v=3"
+          alt="Woman sitting and reading a glowing open book"
+          decoding="async"
+        />
+      </div>
+
+      <!-- Slide 1 hero woman cutout (zooms gently as the typewriter headline enters) -->
+      <div class="hero-brain-wrap" id="heroBrainWrap" aria-hidden="true">
+        <img
+          id="heroWomanImg"
+          src="/pkog-hero-woman.png?v=2"
+          alt="Smiling woman holding a stack of books"
+          decoding="async"
+        />
+      </div>
+
+      <div class="studio-light" aria-hidden="true"></div>
+      <canvas id="goldShimmer" aria-hidden="true"></canvas>
+
+      <!-- Slide 1: Hero woman holding books + middle-centered typewriter headline -->
+      <div class="scene" id="s0">
+        <div class="block-top">
+          <h1 class="headline ln" data-k="0" aria-label="Enter the Architecture of a Super Mind.">
+            <span class="tw-wrap">
+              <span class="tw-ghost" aria-hidden="true">Enter the Architecture of a Super Mind.</span>
+              <span class="tw-live" aria-hidden="true"><span id="twText"></span><span class="tw-caret" id="twCaret"></span></span>
+            </span>
+          </h1>
+          <p class="sentence ln" data-k="1" id="heroSub">A library for the awakening mind</p>
+        </div>
+      </div>
+
+      <!-- Slide 2: A Sanctuary for Knowledge (left copy + glass brain sanctuary right) -->
+      <div class="scene" id="s1">
+        <div class="block-left">
+          <h2 class="headline ln" data-k="0">A Sanctuary for Knowledge.</h2>
+          <p class="sentence ln" data-k="1">What if the greatest library ever built wasn't one you simply visited, but one you built within yourself?</p>
+
+          <div class="stats">
+            <div class="stat ln" data-k="2">
+              <div class="stat-num" data-target="77" data-suffix="+">77+</div>
+              <div class="stat-lbl">Nations Impacted</div>
+              <p class="stat-desc">Knowledge spread across the globe</p>
+            </div>
+            <div class="stat ln" data-k="3">
+              <div class="stat-num" data-target="18" data-suffix="+">18+</div>
+              <div class="stat-lbl">Years of Wisdom</div>
+              <p class="stat-desc">Constantly pouring out rich wisdom</p>
+            </div>
+            <div class="stat ln" data-k="4">
+              <div class="stat-num" data-target="22" data-suffix="+">22+</div>
+              <div class="stat-lbl">Growing Networks</div>
+              <p class="stat-desc">Growing through this knowledge</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Slide 3: Bigger woman catching glowing book (LEFT on desktop/tablet, text RIGHT) -->
+      <div class="scene" id="s2">
+        <div class="block-right">
+          <h2 class="headline ln" data-k="0">A Gateway to Higher Consciousness.</h2>
+          <p class="sentence ln" data-k="1">Knowledge is not merely something to collect, but a force that transforms the way you perceive reality.</p>
+        </div>
+      </div>
+
+      <!-- Slide 4 & 5: Welcome stays prominent (Slide 4 = much bigger reading lady alone; Slide 5 = 32 lined-up 3D hardcover books rise in!) -->
+      <div class="scene welcome-scene" id="s3">
+        <div class="block-right welcome-right">
+          <h2 class="headline ln" data-k="0">Welcome to PKOG Library.</h2>
+          <p class="sentence ln" data-k="1">Hold onto the light and explore every volume from our newest release.</p>
+          <div class="cta-row">
+            <a class="btn fill ln" data-k="2" href="/archive.html">Explore Newest Release</a>
+            <a class="btn ln" data-k="3" href="#top" data-scene="0">Back to Top</a>
+          </div>
+        </div>
+
+        <div class="folio-stage" id="folioStage">
+          <canvas id="folioCanvas" aria-label="Interactive 3D rising row of 32 hardcover books"></canvas>
+        </div>
+      </div>
+
+      <!-- Base row -->
+      <div class="base">
+        <div class="counter"><span class="cur" id="sceneNum">01</span> / 05</div>
+        <div class="hint" id="scrollHint">Scroll</div>
+        <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- Book Preview Modal -->
+<div class="book-modal" id="bookModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="book-card">
+    <button class="modal-close" id="modalClose" aria-label="Close preview">&times;</button>
+    <div class="modal-book-3d" id="modalBook3d">
+      <div class="modal-spine-strip" id="modalSpine" aria-hidden="true"></div>
+      <div class="modal-cover-frame" id="modalCoverFrame">
+        <img id="modalCover" src="" alt="" loading="eager" decoding="async" />
+      </div>
+    </div>
+    <div>
+      <h3 id="modalTitle"></h3>
+      <div class="meta" id="modalMeta"></div>
+      <p id="modalSynopsis"></p>
+      <div class="cta-row" style="margin-top:18px;">
+        <a class="btn fill" id="modalViewBtn" href="/archive.html">View</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  // Book preview modal (shared with 3D book click inspection)
+  const bookModal = document.getElementById('bookModal');
+  const modalClose = document.getElementById('modalClose');
+  const modalSpine = document.getElementById('modalSpine');
+  const modalCoverFrame = document.getElementById('modalCoverFrame');
+  const modalCover = document.getElementById('modalCover');
+  const modalTitle = document.getElementById('modalTitle');
+  const modalMeta = document.getElementById('modalMeta');
+  const modalSynopsis = document.getElementById('modalSynopsis');
+  const modalViewBtn = document.getElementById('modalViewBtn');
+
+  function openBookModal(info) {
+    if (!bookModal) return;
+    if (modalCoverFrame) modalCoverFrame.style.background = info.color || '#241913';
+    if (modalSpine) {
+      if (info.spine) {
+        modalSpine.style.backgroundImage = `url("${info.spine}")`;
+        modalSpine.classList.add('has-spine');
+      } else {
+        modalSpine.style.backgroundImage = '';
+        modalSpine.classList.remove('has-spine');
+      }
+    }
+    if (info.cover) {
+      modalCover.src = info.cover;
+      modalCover.alt = `${info.title || 'Book'} front cover`;
+      modalCover.style.display = 'block';
+    } else {
+      modalCover.removeAttribute('src');
+      modalCover.alt = '';
+      modalCover.style.display = 'none';
+    }
+    modalTitle.textContent = info.title || '';
+    modalMeta.textContent = info.author || '';
+    modalSynopsis.textContent = info.desc || '';
+    if (modalViewBtn) modalViewBtn.href = info.href || '/archive.html';
+    bookModal.classList.add('open');
+  }
+  window.__openBookModal = openBookModal;
+
+  modalClose.addEventListener('click', () => bookModal.classList.remove('open'));
+  bookModal.addEventListener('click', (e) => {
+    if (e.target === bookModal) bookModal.classList.remove('open');
+  });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') bookModal.classList.remove('open');
+  });
+
+  // Crisp 5-beat DOM + Transparent Sanctuary + Separate Bigger Welcome Lady -> 3D Books Wave
+  const MAX_SCROLL = 5.8;
+  const STOPS = [
+    [0.0, 0.0],
+    [0.34, 0.0],
+    [1.18, 1.0],
+    [1.76, 1.0],
+    [2.64, 2.0],
+    [3.22, 2.0],
+    [4.04, 3.0],
+    [4.60, 3.0],
+    [5.36, 4.0],
+    [5.80, 4.0],
+  ];
+
+  const SLIDE_CENTERS = [0.0, 1.0, 2.0, 3.0, 4.0];
+  const NAV_STOPS = [0.0, 1.48, 2.94, 4.32, 5.65];
+
+  const SHIFT_STOPS = [
+    [0.0, 0.0],
+    [1.0, 0.0],
+    [2.0, -0.18],
+    [3.0, -0.21],
+    [3.20, -0.21],
+    [3.88, -0.44],
+    [4.0, -0.44],
+  ];
+
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const stage = document.querySelector('.stage');
+  const goldAura = document.getElementById('goldAura');
+  const studioLight = document.querySelector('.studio-light');
+  const shimmerCanvasEl = document.getElementById('goldShimmer');
+  const sanctuaryWhiteBg = document.getElementById('sanctuaryWhiteBg');
+  const statNums = Array.from(document.querySelectorAll('.stat-num[data-target]')).map((el) => ({
+    el,
+    target: Number(el.getAttribute('data-target') || '0'),
+    suffix: el.getAttribute('data-suffix') || '',
+    last: -1,
+  }));
+  let statRollActive = false;
+  let statRollStart = 0;
+  let statRollDone = false;
+  const STAT_ROLL_MS = 1450;
+
+  const sceneNumEl = document.getElementById('sceneNum');
+  const scrollHintEl = document.getElementById('scrollHint');
+  const progressFillEl = document.getElementById('progressFill');
+  const heroBrainWrap = document.getElementById('heroBrainWrap');
+  const layerSanctuary = document.getElementById('layerSanctuary');
+  const layerLadyCatch = document.getElementById('layerLadyCatch');
+  const layerLadyRead = document.getElementById('layerLadyRead');
+  const folioStage = document.getElementById('folioStage');
+  const navLinks = Array.from(document.querySelectorAll('.nav-links a[data-scene]'));
+  const scrollTriggers = Array.from(document.querySelectorAll('a[data-scene]'));
+  const sceneEls = [
+    document.getElementById('s0'),
+    document.getElementById('s1'),
+    document.getElementById('s2'),
+    document.getElementById('s3'),
+  ];
+  const sceneLines = sceneEls.map((el) =>
+    Array.from(el.querySelectorAll('.ln')).map((node) => ({
+      node,
+      k: Number(node.getAttribute('data-k') || '0'),
+    }))
+  );
+
+  // Slide 1 Typewriter effect for "Enter the Architecture of a Super Mind."
+  const TW_STR = 'Enter the Architecture of a Super Mind.';
+  const twText = document.getElementById('twText');
+  const twCaret = document.getElementById('twCaret');
+  const heroSub = document.getElementById('heroSub');
+  let twDone = false;
+
+  if (twText && twCaret) {
+    if (reducedMotion) {
+      twText.textContent = TW_STR;
+      twCaret.classList.add('done');
+      twDone = true;
+    } else {
+      if (heroSub) heroSub.style.opacity = '0';
+      let charIdx = 0;
+      setTimeout(() => {
+        const timer = setInterval(() => {
+          charIdx++;
+          twText.textContent = TW_STR.slice(0, charIdx);
+          if (charIdx >= TW_STR.length) {
+            clearInterval(timer);
+            twCaret.classList.add('done');
+            twDone = true;
+            dirty = true;
+          }
+        }, 46);
+      }, 240);
+    }
+  }
+
+  // Math helpers
+  const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+  const seg = (v, a, b) => clamp((v - a) / (b - a), 0, 1);
+  const smoothstep = (t) => t * t * (3 - 2 * t);
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+
+  function scrollToFilmPos(sVal) {
+    if (sVal <= STOPS[0][0]) return STOPS[0][1];
+    for (let i = 0; i < STOPS.length - 1; i++) {
+      const [a, pa] = STOPS[i];
+      const [b, pb] = STOPS[i + 1];
+      if (sVal <= b) {
+        if (pa === pb) return pa;
+        const k = (sVal - a) / (b - a);
+        const w = 0.45 * k + 0.55 * smoothstep(k);
+        return pa + (pb - pa) * w;
+      }
+    }
+    return STOPS[STOPS.length - 1][1];
+  }
+
+  function isPhoneViewport() {
+    return window.innerWidth <= 760;
+  }
+
+  function ladyShiftPx(pVal) {
+    if (isPhoneViewport()) return 0;
+    const vw = window.innerWidth;
+    let frac = SHIFT_STOPS[SHIFT_STOPS.length - 1][1];
+    if (pVal <= SHIFT_STOPS[0][0]) {
+      frac = SHIFT_STOPS[0][1];
+    } else {
+      for (let i = 0; i < SHIFT_STOPS.length - 1; i++) {
+        const [a, fa] = SHIFT_STOPS[i];
+        const [b, fb] = SHIFT_STOPS[i + 1];
+        if (pVal <= b) {
+          const t = smoothstep((pVal - a) / (b - a));
+          frac = fa + (fb - fa) * t;
+          break;
+        }
+      }
+    }
+    const isHorizTablet = vw >= 761 && vw <= 1440 && vw > window.innerHeight;
+    const tabletScale = isHorizTablet ? 1.06 : (vw <= 1024 ? 0.9 : 1);
+    return frac * tabletScale * vw;
+  }
+
+  function applyLayer(el, op, txPx, tyPx, sc) {
+    if (!el) return;
+    const clamped = clamp(op, 0, 1);
+    el.style.visibility = clamped > 0.005 ? 'visible' : 'hidden';
+    el.style.opacity = clamped.toFixed(4);
+    el.style.transform =
+      'translate3d(' + txPx.toFixed(1) + 'px, ' + tyPx.toFixed(1) + 'px, 0) scale(' + sc.toFixed(4) + ')';
+  }
+
+  let s = 0;
+  let goal = 0;
+  let lastActiveSlide = -1;
+  let lastTime = performance.now();
+  let dirty = true;
+  let subFade = reducedMotion ? 1 : 0;
+
+  function activeSlideFor(pVal) {
+    let best = 0;
+    let bestDist = Infinity;
+    for (let i = 0; i < SLIDE_CENTERS.length; i++) {
+      const dist = Math.abs(pVal - SLIDE_CENTERS[i]);
+      if (dist < bestDist) { bestDist = dist; best = i; }
+    }
+    return best;
+  }
+
+  function updateUI(sVal, pVal) {
+    const activeSlide = activeSlideFor(pVal);
+    if (activeSlide !== lastActiveSlide) {
+      lastActiveSlide = activeSlide;
+      sceneNumEl.textContent = String(activeSlide + 1).padStart(2, '0');
+      navLinks.forEach((link) => {
+        const idx = Number(link.getAttribute('data-scene'));
+        if (idx === activeSlide) link.setAttribute('aria-current', 'page');
+        else link.removeAttribute('aria-current');
+      });
+    }
+
+    scrollHintEl.textContent = sVal > 5.4 ? '' : 'Scroll';
+    progressFillEl.style.transform = 'scaleX(' + clamp(sVal / MAX_SCROLL, 0, 1).toFixed(4) + ')';
+
+    // Slide 1 hero woman photo smoothly lifts & fades into Slide 2's Sanctuary for Knowledge
+    if (heroBrainWrap) {
+      const heroFade = 1 - smoothstep(seg(pVal, 0.12, 0.62));
+      heroBrainWrap.style.opacity = heroFade.toFixed(4);
+      heroBrainWrap.style.visibility = heroFade > 0.005 ? 'visible' : 'hidden';
+      if (!reducedMotion) {
+        const liftY = (1 - heroFade) * -28;
+        const sc = 1 - (1 - heroFade) * 0.04;
+        heroBrainWrap.style.transform = 'translateY(' + liftY.toFixed(2) + 'px) scale(' + sc.toFixed(4) + ')';
+      }
+    }
+
+    // Slide 2 glass-brain Sanctuary for Knowledge visual (pure white desktop backdrop + feathered edges)
+    const sanctIn = smoothstep(seg(pVal, 0.28, 0.84));
+    const sanctOut = 1 - smoothstep(seg(pVal, 1.24, 1.72));
+    const sanctOp = sanctIn * sanctOut;
+    applyLayer(layerSanctuary, sanctOp, 0, (1 - sanctIn) * 24 - (1 - sanctOut) * 18, 0.96 + sanctIn * 0.04);
+
+    // Slide 4 reading woman entry weight + Slide 5 3D books fade weight (both share the silver cyclorama & gold theme)
+    const readIn = smoothstep(seg(pVal, 2.32, 2.82));
+    const folioOp = smoothstep(seg(pVal, 3.24, 3.78));
+    const folioActive = folioOp > 0.02;
+    const silverEnd = Math.max(readIn, folioOp);
+
+    // Shared silver cyclorama backdrop + goldish navbar/logo theme on Slide 2, Slide 4 (last lady), and Slide 5 (books)
+    const whiteFade = Math.max(sanctOp, silverEnd);
+    if (sanctuaryWhiteBg) {
+      sanctuaryWhiteBg.style.opacity = whiteFade.toFixed(4);
+      sanctuaryWhiteBg.style.visibility = whiteFade > 0.005 ? 'visible' : 'hidden';
+    }
+    if (goldAura) {
+      goldAura.style.opacity = (1 - whiteFade).toFixed(4);
+    }
+    if (studioLight) {
+      studioLight.style.opacity = (1 - whiteFade * 0.96).toFixed(4);
+    }
+    if (shimmerCanvasEl) {
+      shimmerCanvasEl.style.opacity = (1 - whiteFade * 0.58).toFixed(4);
+    }
+    document.body.classList.toggle('silver-theme', whiteFade > 0.36);
+    document.body.classList.toggle('last-silver', silverEnd > 0.36);
+
+    // Trigger roll-up counters (0 -> 77+, 18+, 22+) when arriving on Slide 2
+    const distSanct = Math.abs(pVal - SLIDE_CENTERS[1]);
+    if (distSanct < 0.44) {
+      if (!statRollActive && !statRollDone) {
+        if (reducedMotion) {
+          statNums.forEach((item) => {
+            item.el.textContent = item.target + item.suffix;
+            item.last = item.target;
+          });
+          statRollDone = true;
+        } else {
+          statRollActive = true;
+          statRollStart = performance.now();
+        }
+      }
+    } else if (distSanct > 0.72) {
+      statRollActive = false;
+      statRollDone = false;
+      if (!reducedMotion) {
+        statNums.forEach((item) => {
+          if (item.last !== 0) {
+            item.el.textContent = '0' + item.suffix;
+            item.last = 0;
+          }
+        });
+      }
+    }
+
+    // Bigger Slide 3 woman catching glowing open book (shifted LEFT on desktop/tablet)
+    const ladyShift = ladyShiftPx(pVal);
+    const catchIn = smoothstep(seg(pVal, 1.32, 1.84));
+    const catchOut = 1 - smoothstep(seg(pVal, 2.24, 2.70));
+    const catchOp = catchIn * catchOut;
+    applyLayer(layerLadyCatch, catchOp, ladyShift, (1 - catchIn) * 26, 0.97 + catchIn * 0.03);
+
+    // Slide 4: MUCH BIGGER reading woman stands SEPARATELY with Welcome, then smoothly glides left & fades out on Slide 5
+    const readOut = pVal > 3.16 ? 1 - smoothstep(seg(pVal, 3.16, 3.72)) : 1;
+    const readOp = readIn * readOut;
+    applyLayer(layerLadyRead, readOp, ladyShift, (1 - readIn) * 24, 0.97 + readIn * 0.03);
+
+    // Slide 5: 32 lined-up 3D hardcover books rise smoothly in right beneath the persistent Welcome section!
+    if (folioStage) {
+      folioStage.style.opacity = folioOp.toFixed(4);
+      folioStage.style.visibility = folioActive ? 'visible' : 'hidden';
+      folioStage.style.pointerEvents = folioOp > 0.35 ? 'auto' : 'none';
+    }
+    window.__folioWanted = folioActive;
+    if (typeof window.__folioSetActive === 'function') {
+      window.__folioSetActive(folioActive);
+    }
+
+    for (let n = 0; n < sceneEls.length; n++) {
+      const center = SLIDE_CENTERS[n];
+      const d = pVal - center;
+      const el = sceneEls[n];
+      // Keep Slide 4 (#s3 Welcome) visible continuously across BOTH Slide 4 (p=3.0) and Slide 5 (p=4.0)!
+      const visible = n === 3 ? pVal > 2.48 : Math.abs(d) < 0.52;
+      el.style.visibility = visible ? 'visible' : 'hidden';
+      if (!visible) continue;
+
+      const lines = sceneLines[n];
+      for (let i = 0; i < lines.length; i++) {
+        const { node, k } = lines[i];
+        if (reducedMotion) {
+          const isMatch = n === 3 ? (activeSlide === 3 || activeSlide === 4) : activeSlide === n;
+          node.style.opacity = isMatch ? '1' : '0';
+          node.style.transform = 'translateY(0)';
+          node.style.filter = 'none';
+          continue;
+        }
+        const tin =
+          n === 0 && d <= 0
+            ? 1
+            : easeOutCubic(1 - seg(-d, 0.04, (n === 3 ? 0.50 : 0.36) - 0.025 * k));
+        const tout =
+          n === 3 && d >= 0
+            ? 0
+            : seg(d, 0.08 + 0.015 * k, 0.38 + 0.015 * k);
+        let op = tin * (1 - tout);
+        if (n === 0 && k === 1) op *= subFade;
+        const ty = (1 - tin) * 26 - tout * 28;
+        const blur = (1 - tin) * 10 + tout * 8;
+        node.style.opacity = op.toFixed(4);
+        node.style.transform = 'translateY(' + ty.toFixed(2) + 'px)';
+        node.style.filter = blur < 0.05 ? 'none' : 'blur(' + blur.toFixed(2) + 'px)';
+      }
+    }
+  }
+
+  function readGoal() {
+    const sh = Math.max(1, stage.getBoundingClientRect().height);
+    return clamp(window.scrollY / sh, 0, MAX_SCROLL + 0.25);
+  }
+
+  goal = readGoal();
+  s = goal;
+  window.addEventListener('scroll', () => { goal = readGoal(); }, { passive: true });
+  window.addEventListener('resize', () => { dirty = true; });
+
+  // Mobile hamburger menu drawer toggle
+  const navToggle = document.getElementById('navToggle');
+  const mobileMenu = document.getElementById('mobileMenu');
+  function setMobileMenuOpen(open) {
+    if (!navToggle || !mobileMenu) return;
+    navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    navToggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    mobileMenu.classList.toggle('open', open);
+    mobileMenu.setAttribute('aria-hidden', open ? 'false' : 'true');
+  }
+  if (navToggle && mobileMenu) {
+    navToggle.addEventListener('click', () => {
+      const next = navToggle.getAttribute('aria-expanded') !== 'true';
+      setMobileMenuOpen(next);
+    });
+    mobileMenu.querySelectorAll('a').forEach((link) => {
+      link.addEventListener('click', () => setMobileMenuOpen(false));
+    });
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') setMobileMenuOpen(false);
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 760) setMobileMenuOpen(false);
+    });
+  }
+
+  scrollTriggers.forEach((el) => {
+    el.addEventListener('click', (e) => {
+      e.preventDefault();
+      setMobileMenuOpen(false);
+      const idx = clamp(Number(el.getAttribute('data-scene') || '0'), 0, 4);
+      const sh = Math.max(1, stage.getBoundingClientRect().height);
+      const targetS = NAV_STOPS[idx];
+      const delta = Math.abs(targetS - s);
+      window.scrollTo({
+        top: targetS * sh,
+        behavior: !reducedMotion && delta <= 4.0 ? 'smooth' : 'auto',
+      });
+    });
+  });
+
+  function frame(now) {
+    const dt = Math.min(0.1, Math.max(0.001, (now - lastTime) / 1000));
+    lastTime = now;
+
+    if (twDone && subFade < 1) {
+      subFade = Math.min(1, subFade + dt * 2.4);
+      dirty = true;
+    }
+
+    if (statRollActive) {
+      const t = clamp((now - statRollStart) / STAT_ROLL_MS, 0, 1);
+      const eased = easeOutCubic(t);
+      for (let i = 0; i < statNums.length; i++) {
+        const item = statNums[i];
+        const val = Math.round(item.target * eased);
+        if (val !== item.last) {
+          item.last = val;
+          item.el.textContent = val + item.suffix;
+        }
+      }
+      if (t >= 1) {
+        statRollActive = false;
+        statRollDone = true;
+      }
+    }
+
+    if (reducedMotion) {
+      if (Math.abs(goal - s) > 0.0001) { s = goal; dirty = true; }
+    } else {
+      const prevS = s;
+      const k = 1 - Math.exp(-dt / 0.1);
+      s += (goal - s) * k;
+      if (Math.abs(goal - s) < 0.0004) s = goal;
+      if (s !== prevS) dirty = true;
+    }
+
+    if (dirty) {
+      dirty = false;
+      const pRaw = scrollToFilmPos(s);
+      const pVal = reducedMotion ? SLIDE_CENTERS[activeSlideFor(pRaw)] : pRaw;
+      updateUI(s, pVal);
+    }
+
+    requestAnimationFrame(frame);
+  }
+
+  // Ambient golden dust shimmer particles across every slide
+  const shimmerCanvas = document.getElementById('goldShimmer');
+  if (shimmerCanvas) {
+    const sctx = shimmerCanvas.getContext('2d');
+    const PARTICLE_COUNT = 68;
+    const pool = Array.from({ length: PARTICLE_COUNT }, (_, i) => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: 0.9 + Math.random() * 2.4,
+      vx: (Math.random() - 0.5) * 0.008,
+      vy: -(0.004 + Math.random() * 0.011),
+      phase: Math.random() * Math.PI * 2,
+      speed: 1.1 + Math.random() * 2.1,
+      bright: i % 5 === 0,
+    }));
+
+    let sw = 1;
+    let sh = 1;
+    function sizeShimmer() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      sw = Math.max(1, window.innerWidth);
+      sh = Math.max(1, window.innerHeight);
+      shimmerCanvas.width = Math.round(sw * dpr);
+      shimmerCanvas.height = Math.round(sh * dpr);
+      sctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    sizeShimmer();
+    window.addEventListener('resize', sizeShimmer);
+
+    let lastShimmer = performance.now();
+    function drawShimmer(now) {
+      const dt = Math.min(0.08, Math.max(0.001, (now - lastShimmer) / 1000));
+      lastShimmer = now;
+      sctx.clearRect(0, 0, sw, sh);
+
+      for (let i = 0; i < PARTICLE_COUNT; i++) {
+        const p = pool[i];
+        if (!reducedMotion) {
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.phase += p.speed * dt;
+          if (p.y < -0.04) { p.y = 1.04; p.x = Math.random(); }
+          if (p.x < -0.04) p.x = 1.04;
+          if (p.x > 1.04) p.x = -0.04;
+        }
+        const tw = 0.25 + 0.75 * (0.5 + 0.5 * Math.sin(p.phase));
+        const px = p.x * sw;
+        const py = p.y * sh;
+        const glowR = p.r * (p.bright ? 4.4 : 2.8);
+
+        const grad = sctx.createRadialGradient(px, py, 0, px, py, glowR);
+        grad.addColorStop(0, p.bright ? 'rgba(242, 239, 234, ' + (0.9 * tw).toFixed(3) + ')' : 'rgba(168, 126, 79, ' + (0.64 * tw).toFixed(3) + ')');
+        grad.addColorStop(0.42, 'rgba(156, 86, 52, ' + (0.28 * tw).toFixed(3) + ')');
+        grad.addColorStop(1, 'rgba(156, 86, 52, 0)');
+        sctx.fillStyle = grad;
+        sctx.beginPath();
+        sctx.arc(px, py, glowR, 0, Math.PI * 2);
+        sctx.fill();
+
+        if (p.bright && tw > 0.65) {
+          const arm = p.r * 3.1 * tw;
+          sctx.strokeStyle = 'rgba(242, 239, 234, ' + (0.62 * tw).toFixed(3) + ')';
+          sctx.lineWidth = 0.9;
+          sctx.beginPath();
+          sctx.moveTo(px - arm, py);
+          sctx.lineTo(px + arm, py);
+          sctx.moveTo(px, py - arm);
+          sctx.lineTo(px, py + arm);
+          sctx.stroke();
+        }
+      }
+
+      if (!reducedMotion) requestAnimationFrame(drawShimmer);
+    }
+    requestAnimationFrame(drawShimmer);
+  }
+
+  updateUI(s, scrollToFilmPos(s));
+  requestAnimationFrame(frame);
+})();
+</script>
+
+<script type="module">
+  import * as THREE from 'three';
+  import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+  // All 10 custom PKOG book covers, matching cropped spine covers, exact titles, and author (repeated across the 32 3D volumes)
+  const PKOG_BOOKS = [
+    {
+      id: 'fire',
+      cover: '/assets/aistudio/image_6166478a.png',
+      spine: '/books/spine-fire.png',
+      c: '#140a05',
+      t: 'The Fire',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.',
+    },
+    {
+      id: 'visioned',
+      cover: '/assets/aistudio/image_d14fb712.png',
+      spine: '/books/spine-visioned.png',
+      c: '#ede2c7',
+      t: 'The Visioned Christ by His Signified Angel',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'A radiant revelation of Christ beheld through heavenly light and angelic witness.',
+    },
+    {
+      id: 'lingering',
+      cover: '/assets/aistudio/image_f4a5cfbc.png',
+      spine: '/books/spine-lingering.png',
+      c: '#0a3b42',
+      t: 'The Lingering: Your Perspective of the Continents of the World',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'A sweeping global perspective tracing nations, continents, and enduring purpose across the earth.',
+    },
+    {
+      id: 'fueling',
+      cover: '/assets/aistudio/image_8e274185.png',
+      spine: '/books/spine-fueling.png',
+      c: '#8f2509',
+      t: 'Fueling Your Desires',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: "Ignite your passion and pursue God's purpose with steadfast focus and living fire.",
+    },
+    {
+      id: 'chosen',
+      cover: '/assets/aistudio/image_b32cbdc9.png',
+      spine: '/books/spine-chosen.png',
+      c: '#181614',
+      t: 'Chosen Words',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'Speak life. Choose wisdom. Walk in purpose through intentional, life-giving speech.',
+    },
+    {
+      id: 'compendium',
+      cover: '/assets/aistudio/image_11e4cf1f.png',
+      spine: '/books/spine-compendium.png',
+      c: '#0d2049',
+      t: 'Compendium of the Stars Vol 1',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'A celestial compendium mapping constellations, divine order, and the wonder of the heavens.',
+    },
+    {
+      id: 'numbers',
+      cover: '/assets/aistudio/image_5e1a182f.png',
+      spine: '/books/spine-numbers.png',
+      c: '#e7d9bd',
+      t: 'The Book of Numbers',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'A journey through sacred pattern, order, and revelation illuminated across ancient desert camps.',
+    },
+    {
+      id: 'star',
+      cover: '/assets/aistudio/image_9d8ba511.png',
+      spine: '/books/spine-star.png',
+      c: '#0e2249',
+      t: 'The Star of Bethlehem',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'A celestial study of light, promise, and the guiding star over Bethlehem.',
+    },
+    {
+      id: 'creatures',
+      cover: '/assets/aistudio/image_1e5a1ed1.png',
+      spine: '/books/spine-creatures.png',
+      c: '#14442b',
+      t: 'Living Creatures',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'An exploration of creation, wonder, and living beauty across the natural world.',
+    },
+    {
+      id: 'women',
+      cover: '/assets/aistudio/image_1658ea44.png',
+      spine: '/books/spine-women.png',
+      c: '#4a1c5e',
+      t: 'Women and the Work of the Ministry',
+      a: 'Pst Kelvin Offeh-Gyimah',
+      d: 'A reflection on calling, devotion, and the enduring work of women in the ministry.',
+    },
+  ];
+
+  const TOTAL_BOOKS = 32;
+  const ORDER = Array.from({ length: TOTAL_BOOKS }, (_, i) => i % PKOG_BOOKS.length);
+
+  const canvas = document.getElementById('folioCanvas');
+  if (!canvas) throw new Error('Missing folioCanvas');
+
+  const isSoftwareGl = (() => {
+    try {
+      const probe = document.createElement('canvas');
+      const gl = probe.getContext('webgl2') || probe.getContext('webgl');
+      if (!gl) return true;
+      const ext = gl.getExtension('WEBGL_debug_renderer_info');
+      const param = ext ? ext.UNMASKED_RENDERER_WEBGL : gl.RENDERER;
+      const gpu = String(gl.getParameter(param) || '');
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      return /SwiftShader|llvmpipe|softpipe|Software|Basic Render/i.test(gpu);
+    } catch {
+      return false;
+    }
+  })();
+
+  const renderer = new THREE.WebGLRenderer({
+    canvas,
+    antialias: !isSoftwareGl,
+    alpha: true,
+    powerPreference: 'high-performance',
+  });
+  renderer.outputColorSpace = THREE.SRGBColorSpace;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.05;
+  renderer.setPixelRatio(isSoftwareGl ? 1 : Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new THREE.Scene();
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  const envRT = pmrem.fromScene(new RoomEnvironment(), 0.04);
+  scene.environment = envRT.texture;
+  pmrem.dispose();
+
+  // Lighting matching Folio spec
+  const keyLight = new THREE.DirectionalLight('#fff3e4', 2.4);
+  keyLight.position.set(-4, 6, 6);
+  scene.add(keyLight);
+
+  const rimLight = new THREE.DirectionalLight('#bfd2ff', 1.1);
+  rimLight.position.set(6, 3, -4);
+  scene.add(rimLight);
+
+  const ambientLight = new THREE.AmbientLight('#ffffff', 0.12);
+  scene.add(ambientLight);
+
+  const camera = new THREE.PerspectiveCamera(19.5, 1, 0.1, 100);
+  camera.position.set(3.6, 2.15, 7.4);
+  camera.lookAt(-1.4, 0.05, -0.6);
+
+  function isHorizTabletView(w, h) {
+    return w >= 761 && w <= 1440 && w > h;
+  }
+
+  let booksReady = false;
+
+  function applyBookShelfElevation(w, h) {
+    if (!booksReady) return;
+    const baseY = isHorizTabletView(w, h) ? -0.38 : -1.12;
+    for (let i = 0; i < books.length; i++) {
+      books[i].group.position.y = baseY;
+    }
+  }
+
+  function resize() {
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, window.innerHeight);
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.fov = w < h ? 40 : 19.5;
+    if (w < h) camera.lookAt(-1.0, 0.85, -0.6);
+    else if (isHorizTabletView(w, h)) camera.lookAt(-1.35, -0.02, -0.6);
+    else camera.lookAt(-1.4, 0.05, -0.6);
+    applyBookShelfElevation(w, h);
+    camera.updateProjectionMatrix();
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  // Procedural paper page-edge textures (256x256 cream #efe7d6 with 1px brown lines every 2px)
+  const maxAniso = renderer.capabilities.getMaxAnisotropy();
+
+  function makePageTexture(vertical) {
+    const c = document.createElement('canvas');
+    c.width = 256;
+    c.height = 256;
+    const g = c.getContext('2d');
+    g.fillStyle = '#efe7d6';
+    g.fillRect(0, 0, 256, 256);
+    for (let i = 0; i < 256; i += 2) {
+      const alpha = 0.05 + (((i * 37) % 100) / 100) * 0.12;
+      g.fillStyle = `rgba(92, 68, 44, ${alpha.toFixed(3)})`;
+      if (vertical) g.fillRect(i, 0, 1, 256);
+      else g.fillRect(0, i, 256, 1);
+    }
+    const tex = new THREE.CanvasTexture(c);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    tex.anisotropy = maxAniso;
+    return tex;
+  }
+
+  const pageMatFore = new THREE.MeshStandardMaterial({
+    map: makePageTexture(false),
+    roughness: 0.9,
+    envMapIntensity: 0.55,
+  });
+  const pageMatEdge = new THREE.MeshStandardMaterial({
+    map: makePageTexture(true),
+    roughness: 0.9,
+    envMapIntensity: 0.55,
+  });
+
+  // Shared hardcover book geometry
+  const bookGeo = new THREE.BoxGeometry(1, 1.5, 0.2);
+
+  // Load each crisp local PKOG cover & spine texture once (shared across the repeated 32 hardcover books)
+  const loader = new THREE.TextureLoader();
+
+  const onTexReady = () => {
+    if (isActive) renderer.render(scene, camera);
+  };
+
+  const bookMaterials = PKOG_BOOKS.map((book) => {
+    const coverTex = loader.load(book.cover, onTexReady);
+    coverTex.colorSpace = THREE.SRGBColorSpace;
+    coverTex.anisotropy = maxAniso;
+
+    const spineTex = loader.load(book.spine, onTexReady);
+    spineTex.colorSpace = THREE.SRGBColorSpace;
+    spineTex.anisotropy = maxAniso;
+
+    const backColor = new THREE.Color(book.c).multiplyScalar(0.82);
+
+    return {
+      spineMat: new THREE.MeshPhysicalMaterial({
+        map: spineTex,
+        roughness: 0.48,
+        clearcoat: 0.35,
+        clearcoatRoughness: 0.32,
+        envMapIntensity: 0.55,
+      }),
+      backMat: new THREE.MeshStandardMaterial({
+        color: backColor,
+        roughness: 0.62,
+        envMapIntensity: 0.5,
+      }),
+      coverMat: new THREE.MeshPhysicalMaterial({
+        map: coverTex,
+        roughness: 0.4,
+        clearcoat: 0.55,
+        clearcoatRoughness: 0.32,
+        envMapIntensity: 0.55,
+      }),
+    };
+  });
+
+  const books = [];
+  const bookMeshes = [];
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  ORDER.forEach((bookIdx, i) => {
+    const book = PKOG_BOOKS[bookIdx];
+    const mats = bookMaterials[bookIdx];
+
+    // Face order: +x (fore-edge), -x (spine), +y (top), -y (bottom), +z (cover), -z (back)
+    const mesh = new THREE.Mesh(bookGeo, [
+      pageMatFore,
+      mats.spineMat,
+      pageMatEdge,
+      pageMatEdge,
+      mats.coverMat,
+      mats.backMat,
+    ]);
+    mesh.position.y = reducedMotion ? 0 : -3;
+    mesh.userData = { book, i };
+
+    const group = new THREE.Group();
+    group.position.set(1.55 + i * -0.5, -1.12, 0.9 + i * -0.2);
+    group.rotation.y = 0.32;
+    group.add(mesh);
+    scene.add(group);
+
+    books.push({
+      group,
+      mesh,
+      book,
+      i,
+      y: reducedMotion ? 0 : -3,
+      vy: 0,
+      z: 0,
+      vz: 0,
+    });
+    bookMeshes.push(mesh);
+  });
+
+  // Apply initial horizontal-tablet book elevation right after the 32 books are constructed
+  booksReady = true;
+  applyBookShelfElevation(Math.max(1, window.innerWidth), Math.max(1, window.innerHeight));
+
+  // Pointer & idle virtual sweep tracking
+  const isCoarse = matchMedia('(pointer: coarse)').matches;
+  let ptrX = -9999;
+  let ptrY = -9999;
+  let ptrActive = false;
+  let lastPtrMove = 0;
+
+  window.addEventListener('pointermove', (e) => {
+    if (e.pointerType === 'touch') return;
+    ptrX = e.clientX;
+    ptrY = e.clientY;
+    ptrActive = true;
+    lastPtrMove = performance.now();
+  }, { passive: true });
+
+  window.addEventListener('pointerleave', () => { ptrActive = false; });
+  window.addEventListener('blur', () => { ptrActive = false; });
+
+  // Preload crisp front covers & spines into browser image cache for instant modal preview
+  PKOG_BOOKS.forEach((book) => {
+    const imgC = new Image();
+    imgC.src = book.cover;
+    const imgS = new Image();
+    imgS.src = book.spine;
+  });
+
+  // Click-to-preview modal displaying the exact matching PKOG front cover, spine accent, title, and author
+  const raycaster = new THREE.Raycaster();
+  const ndc = new THREE.Vector2();
+  canvas.addEventListener('click', (e) => {
+    if (!isActive) return;
+    const rect = canvas.getBoundingClientRect();
+    ndc.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+    ndc.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+    raycaster.setFromCamera(ndc, camera);
+    const hits = raycaster.intersectObjects(bookMeshes, false);
+    if (hits.length && typeof window.__openBookModal === 'function') {
+      const book = hits[0].object.userData.book;
+      if (book) {
+        window.__openBookModal({
+          title: book.t,
+          author: book.a,
+          desc: book.d,
+          cover: book.cover,
+          spine: book.spine,
+          color: book.c,
+          href: '/archive.html?book=' + encodeURIComponent(book.id),
+        });
+      }
+    }
+  });
+
+  // Pre-allocated projection helpers (zero GC inside animation loop)
+  const _localPt = new THREE.Vector3(0, 0.1, 0);
+  const _projA = new THREE.Vector3();
+  const _projB = new THREE.Vector3();
+
+  function projectBookScreen(book, out) {
+    out.copy(_localPt);
+    book.mesh.localToWorld(out);
+    out.project(camera);
+    out.x = (out.x * 0.5 + 0.5) * window.innerWidth;
+    out.y = (-out.y * 0.5 + 0.5) * window.innerHeight;
+    return out;
+  }
+
+  let isActive = false;
+  let introClock = 0;
+  let lastTick = performance.now();
+  let frameId = 0;
+  let hasEnteredOnce = false;
+
+  const K = 70;
+  const C = 12.5;
+
+  function afterDraw(cb) {
+    const gl = renderer.getContext();
+    const sync = gl && gl.fenceSync ? gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0) : null;
+    if (sync) gl.flush();
+    const poll = () => {
+      if (!isActive) {
+        if (sync) gl.deleteSync(sync);
+        return;
+      }
+      const st = sync && gl.getSyncParameter(sync, gl.SYNC_STATUS);
+      if (st === gl.UNSIGNALED) {
+        frameId = window.setTimeout(poll, 5);
+      } else {
+        if (sync) gl.deleteSync(sync);
+        frameId = window.setTimeout(cb, 80);
+      }
+    };
+    frameId = window.setTimeout(poll, 5);
+  }
+
+  function stepScene(now) {
+    if (!isActive) return;
+
+    const dt = Math.min(0.05, Math.max(0.001, (now - lastTick) / 1000));
+    lastTick = now;
+    introClock += dt;
+
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, window.innerHeight);
+    const spread = Math.max(w, h) * 0.085;
+    const spreadSq = spread * spread;
+
+    let waveX = ptrX;
+    let waveY = ptrY;
+    let useWave = ptrActive;
+
+    const idle = isCoarse || (now - lastPtrMove > 4000);
+    if (idle && !reducedMotion) {
+      projectBookScreen(books[29], _projA);
+      projectBookScreen(books[1], _projB);
+      const u = (Math.sin(introClock * 0.45) + 1) / 2;
+      waveX = _projA.x + (_projB.x - _projA.x) * u;
+      waveY = _projA.y + (_projB.y - _projA.y) * u;
+      useWave = true;
+    }
+
+    const hStep = dt / 4;
+
+    for (let idx = 0; idx < books.length; idx++) {
+      const b = books[idx];
+      let targetY = 0;
+      let targetZ = 0;
+
+      if (!reducedMotion && introClock <= 0.25 + (32 - idx) * 0.035) {
+        targetY = -3;
+        targetZ = 0;
+      } else if (useWave && !reducedMotion) {
+        projectBookScreen(b, _projA);
+        const dx = _projA.x - waveX;
+        const dy = (_projA.y - waveY) * 0.55;
+        const influence = Math.exp(-(dx * dx + dy * dy) / spreadSq);
+        const lift = 0.78 * influence;
+        targetY = lift;
+        targetZ = lift * 0.35;
+      }
+
+      if (reducedMotion) {
+        b.y = targetY;
+        b.vy = 0;
+        b.z = targetZ;
+        b.vz = 0;
+      } else {
+        for (let s = 0; s < 4; s++) {
+          b.vy += ((targetY - b.y) * K - b.vy * C) * hStep;
+          b.y += b.vy * hStep;
+          b.vz += ((targetZ - b.z) * K - b.vz * C) * hStep;
+          b.z += b.vz * hStep;
+        }
+      }
+
+      b.mesh.position.y = b.y;
+      b.mesh.position.z = b.z;
+      b.mesh.rotation.x = -b.vy * 0.012;
+    }
+
+    renderer.render(scene, camera);
+
+    if (isSoftwareGl) afterDraw(() => stepScene(performance.now()));
+    else frameId = requestAnimationFrame(stepScene);
+  }
+
+  window.__folioSetActive = (active) => {
+    if (active === isActive) return;
+    isActive = active;
+    if (isActive) {
+      if (!hasEnteredOnce && !reducedMotion) {
+        hasEnteredOnce = true;
+        introClock = 0;
+        books.forEach((b) => { b.y = -3; b.vy = 0; b.z = 0; b.vz = 0; });
+      }
+      lastTick = performance.now();
+      resize();
+      renderer.render(scene, camera);
+      if (isSoftwareGl) afterDraw(() => stepScene(performance.now()));
+      else frameId = requestAnimationFrame(stepScene);
+    } else {
+      cancelAnimationFrame(frameId);
+      clearTimeout(frameId);
+    }
+  };
+
+  if (window.__folioWanted) {
+    window.__folioSetActive(true);
+  }
+</script>
+</body>
+</html>
