@@ -1,0 +1,3211 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ebooks — PKOG Library</title>
+  <meta name="description" content="Explore and read PKOG Library ebooks in a serene spatial frosted-glass reading room." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --grad: linear-gradient(135deg, #e3fbb0 0%, #8ef0d6 45%, #3cc4b4 100%);
+      --m1: #e3fbb0;
+      --m2: #7ee8d0;
+      --m3: #3cc4b4;
+      --glass-bg: rgba(86, 90, 82, 0.38);
+      --glass-bg-deep: rgba(44, 48, 43, 0.56);
+      --card-bg: rgba(255, 255, 255, 0.075);
+      --card-border: rgba(255, 255, 255, 0.14);
+      --glass-border: rgba(255, 255, 255, 0.22);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.64);
+      --muted-soft: rgba(255, 255, 255, 0.44);
+      --out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease: cubic-bezier(0.65, 0, 0.35, 1);
+      --spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+      --brightness: 82;
+      --hero-tint: #0d2049;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-size: min(calc(100vw / 144), calc(100vh / 81));
+      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      color: var(--text);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background: #1b1a14;
+      position: relative;
+      user-select: none;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* ---------- Room Backdrop (HAVEN) ---------- */
+    #room {
+      position: fixed;
+      inset: -3%;
+      z-index: 0;
+      overflow: hidden;
+      background: #23221c;
+    }
+
+    #room .room-still,
+    #room .room-video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      pointer-events: none;
+    }
+
+    #room .room-sun {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(42% 52% at 18% 28%, rgba(255, 236, 190, 0.36), transparent 72%);
+      mix-blend-mode: soft-light;
+      opacity: calc(var(--brightness) / 100);
+      transition: opacity 0.9s var(--out);
+      pointer-events: none;
+    }
+
+    #room .room-vignette {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 50% 48%, transparent 46%, rgba(18, 17, 13, 0.42) 100%);
+      pointer-events: none;
+    }
+
+    #room .room-dim {
+      position: absolute;
+      inset: 0;
+      background: #1b1a14;
+      opacity: calc((100 - var(--brightness)) / 100 * 0.56);
+      transition: opacity 0.9s var(--out);
+      pointer-events: none;
+    }
+
+    /* ---------- Spatial Stage ---------- */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2.2rem 3.2rem;
+      perspective: 1600px;
+    }
+
+    .spatial-rig {
+      display: flex;
+      align-items: center;
+      gap: 2.1rem;
+      width: 100%;
+      max-width: 132rem;
+      height: 100%;
+      max-height: 75.5rem;
+      transform-style: preserve-3d;
+      will-change: transform;
+      opacity: 0;
+      transform: translateY(2.2rem) scale(0.982);
+      animation: spatialEnter 0.95s var(--out) 0.08s forwards;
+    }
+
+    @keyframes spatialEnter {
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* ---------- Glass Material ---------- */
+    .glass {
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(1.35);
+      -webkit-backdrop-filter: blur(28px) saturate(1.35);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.28),
+        0 3rem 8rem -3rem rgba(30, 28, 20, 0.52);
+    }
+
+    /* ---------- Left Floating Icon Rail ---------- */
+    .rail-wrap {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      flex-shrink: 0;
+      z-index: 20;
+    }
+
+    .rail {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.15rem;
+      padding: 1.25rem 0.9rem;
+      border-radius: 999px;
+    }
+
+    .rail-btn {
+      position: relative;
+      width: 4.5rem;
+      height: 4.5rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.8);
+      transition: background 0.28s var(--out), color 0.28s var(--out), transform 0.28s var(--spring);
+    }
+
+    .rail-btn svg {
+      width: 2rem;
+      height: 2rem;
+      stroke-width: 1.75;
+    }
+
+    .rail-btn:hover {
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff;
+      transform: scale(1.06);
+    }
+
+    .rail-btn.is-active {
+      background: rgba(255, 255, 255, 0.22);
+      color: #fff;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34);
+    }
+
+    .rail-badge {
+      position: absolute;
+      top: 0.55rem;
+      right: 0.55rem;
+      min-width: 1.55rem;
+      height: 1.55rem;
+      padding: 0 0.35rem;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #14221d;
+      font-size: 0.95rem;
+      font-weight: 700;
+      display: grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .rail-badge:empty,
+    .rail-badge.is-hidden {
+      display: none;
+    }
+
+    .rail-tip {
+      position: absolute;
+      left: calc(100% + 1.1rem);
+      top: 50%;
+      transform: translateY(-50%) translateX(-0.4rem);
+      background: rgba(24, 26, 22, 0.82);
+      backdrop-filter: blur(14px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-size: 1.15rem;
+      font-weight: 500;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s var(--out);
+    }
+
+    .rail-btn:hover .rail-tip {
+      opacity: 1;
+      transform: translateY(-50%) translateX(0);
+    }
+
+    .rail-divider {
+      width: 2.2rem;
+      height: 1px;
+      background: rgba(255, 255, 255, 0.18);
+      margin: 0.15rem 0;
+    }
+
+    /* Ambient Light Popover */
+    .light-popover {
+      position: absolute;
+      left: calc(100% + 1.6rem);
+      bottom: 0;
+      width: 23.5rem;
+      padding: 1.55rem 1.7rem;
+      border-radius: 2rem;
+      background: rgba(34, 37, 32, 0.72);
+      backdrop-filter: blur(28px) saturate(1.4);
+      -webkit-backdrop-filter: blur(28px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 2rem 5rem -1.5rem rgba(0, 0, 0, 0.45);
+      opacity: 0;
+      transform: translateY(0.8rem) scale(0.95);
+      pointer-events: none;
+      transition: opacity 0.25s var(--out), transform 0.3s var(--spring);
+      z-index: 40;
+    }
+
+    .light-popover.is-open {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .light-pop-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.1rem;
+      font-size: 1.25rem;
+      font-weight: 600;
+    }
+
+    .light-pop-val {
+      color: var(--m2);
+      font-size: 1.2rem;
+      font-weight: 700;
+    }
+
+    .light-presets {
+      display: flex;
+      gap: 0.6rem;
+      margin-top: 1.1rem;
+    }
+
+    .light-preset {
+      flex: 1;
+      padding: 0.55rem 0.4rem;
+      border-radius: 999px;
+      font-size: 1.08rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: rgba(255, 255, 255, 0.84);
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+
+    .light-preset:hover,
+    .light-preset.is-active {
+      background: var(--grad);
+      border-color: transparent;
+      color: #14221d;
+    }
+
+    /* ---------- Main Window ---------- */
+    .window {
+      flex: 1;
+      min-width: 0;
+      height: 100%;
+      border-radius: 3.1rem;
+      padding: 2rem 2.3rem 2.1rem;
+      display: flex;
+      flex-direction: column;
+      gap: 1.8rem;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* ---------- Top Bar ---------- */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.6rem;
+      flex-shrink: 0;
+    }
+
+    .search-box {
+      position: relative;
+      width: 29rem;
+      flex-shrink: 0;
+    }
+
+    .search-box svg {
+      position: absolute;
+      left: 1.45rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 1.65rem;
+      height: 1.65rem;
+      color: rgba(255, 255, 255, 0.65);
+      pointer-events: none;
+    }
+
+    .search-input {
+      width: 100%;
+      height: 4.1rem;
+      padding: 0 3.6rem 0 4.2rem;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.085);
+      font-size: 1.32rem;
+      font-weight: 500;
+      color: #fff;
+      outline: none;
+      transition: background 0.24s, border-color 0.24s;
+      user-select: text;
+    }
+
+    .search-input::placeholder {
+      color: rgba(255, 255, 255, 0.54);
+    }
+
+    .search-input:focus {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(142, 240, 214, 0.55);
+    }
+
+    .search-clear {
+      position: absolute;
+      right: 1.15rem;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 2.1rem;
+      height: 2.1rem;
+      border-radius: 50%;
+      display: none;
+      place-items: center;
+      background: rgba(255, 255, 255, 0.16);
+      color: #fff;
+      font-size: 1.25rem;
+    }
+
+    .search-clear.is-visible {
+      display: grid;
+    }
+
+    /* Sliding Tabs */
+    .tabs {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.42rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      overflow-x: auto;
+      scrollbar-width: none;
+      max-width: 100%;
+    }
+
+    .tabs::-webkit-scrollbar {
+      display: none;
+    }
+
+    .tab-pill {
+      position: absolute;
+      top: 0.42rem;
+      bottom: 0.42rem;
+      left: 0;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.38s var(--spring), width 0.38s var(--spring);
+      pointer-events: none;
+    }
+
+    .tab-btn {
+      position: relative;
+      z-index: 1;
+      padding: 0.72rem 1.45rem;
+      border-radius: 999px;
+      font-size: 1.26rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.72);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: color 0.22s;
+    }
+
+    .tab-btn:hover {
+      color: #fff;
+    }
+
+    .tab-btn.is-active {
+      color: #fff;
+      font-weight: 600;
+    }
+
+    /* Topbar Right Actions */
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-shrink: 0;
+    }
+
+    .dimmer-mini {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      height: 4.1rem;
+      padding: 0 1.25rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.085);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .dimmer-mini svg {
+      width: 1.55rem;
+      height: 1.55rem;
+      color: var(--m1);
+      flex-shrink: 0;
+    }
+
+    .range-mint {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 7.4rem;
+      height: 0.48rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .range-mint.is-wide {
+      width: 100%;
+      height: 0.62rem;
+    }
+
+    .range-mint::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 1.45rem;
+      height: 1.45rem;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0.2rem 0.7rem rgba(0, 0, 0, 0.35);
+      transition: transform 0.2s var(--spring);
+    }
+
+    .range-mint::-webkit-slider-thumb:hover {
+      transform: scale(1.14);
+    }
+
+    .range-mint::-moz-range-thumb {
+      width: 1.45rem;
+      height: 1.45rem;
+      border: 0;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 0.2rem 0.7rem rgba(0, 0, 0, 0.35);
+    }
+
+    .dimmer-pct {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.88);
+      min-width: 3.2rem;
+      text-align: right;
+    }
+
+    .cart-trigger {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      height: 4.1rem;
+      padding: 0 1.45rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 1.24rem;
+      font-weight: 600;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.22s, transform 0.24s var(--spring);
+    }
+
+    .cart-trigger:hover {
+      background: rgba(255, 255, 255, 0.18);
+      transform: translateY(-0.1rem);
+    }
+
+    .cart-trigger svg {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+
+    .cart-count {
+      min-width: 1.9rem;
+      height: 1.9rem;
+      padding: 0 0.45rem;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #14221d;
+      font-size: 1.05rem;
+      font-weight: 700;
+      display: inline-grid;
+      place-items: center;
+      line-height: 1;
+    }
+
+    .cart-count.is-zero {
+      display: none;
+    }
+
+    .brand-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      height: 4.1rem;
+      padding: 0 1.3rem 0 0.8rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.085);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background 0.22s;
+    }
+
+    .brand-link:hover {
+      background: rgba(255, 255, 255, 0.16);
+    }
+
+    .brand-avatar {
+      width: 2.7rem;
+      height: 2.7rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.92);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      padding: 0.3rem;
+    }
+
+    .brand-avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+    }
+
+    .brand-meta {
+      display: flex;
+      flex-direction: column;
+      line-height: 1.1;
+    }
+
+    .brand-meta strong {
+      font-size: 1.18rem;
+      font-weight: 700;
+    }
+
+    .brand-meta span {
+      font-size: 0.98rem;
+      color: var(--muted);
+    }
+
+    /* ---------- Body Grid ---------- */
+    .body-grid {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 29rem minmax(0, 1fr);
+      gap: 2rem;
+    }
+
+    /* ---------- Left Column ---------- */
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.6rem;
+      min-height: 0;
+    }
+
+    .panel {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 2.2rem;
+      padding: 1.55rem 1.5rem 1.35rem;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .panel-releases {
+      flex: 1.15;
+    }
+
+    .panel-continue {
+      flex: 0.92;
+    }
+
+    .panel-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.8rem;
+      margin-bottom: 1.15rem;
+      flex-shrink: 0;
+    }
+
+    .panel-title {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 1.42rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+    }
+
+    .panel-title svg {
+      width: 1.55rem;
+      height: 1.55rem;
+      color: var(--m2);
+    }
+
+    .sort-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 1.1rem;
+      color: var(--muted);
+    }
+
+    .sort-select {
+      background: transparent;
+      border: 0;
+      color: #fff;
+      font-size: 1.12rem;
+      font-weight: 600;
+      cursor: pointer;
+      outline: none;
+    }
+
+    .sort-select option {
+      background: #1f2421;
+      color: #fff;
+    }
+
+    .scroll-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      overflow-y: auto;
+      padding-right: 0.35rem;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.2) transparent;
+    }
+
+    .scroll-list::-webkit-scrollbar {
+      width: 0.35rem;
+    }
+
+    .scroll-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+
+    .release-row {
+      display: grid;
+      grid-template-columns: 3.7rem minmax(0, 1fr) 2.8rem;
+      align-items: center;
+      gap: 1.05rem;
+      padding: 0.52rem 0.65rem;
+      border-radius: 1.25rem;
+      text-align: left;
+      transition: background 0.2s, border-color 0.2s;
+      border: 1px solid transparent;
+    }
+
+    .release-row:hover {
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .release-row.is-active {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(142, 240, 214, 0.35);
+    }
+
+    .thumb-cover {
+      width: 3.7rem;
+      aspect-ratio: 1280 / 1792;
+      border-radius: 0.55rem;
+      overflow: hidden;
+      background: linear-gradient(155deg, rgba(255, 255, 255, 0.14), rgba(0, 0, 0, 0.4));
+      box-shadow: 0 0.5rem 1.2rem rgba(0, 0, 0, 0.36);
+      flex-shrink: 0;
+    }
+
+    .thumb-cover img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .row-copy {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.2rem;
+    }
+
+    .row-title {
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .row-author {
+      font-size: 1.04rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bm-btn {
+      width: 2.8rem;
+      height: 2.8rem;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.68);
+      transition: color 0.2s, background 0.2s, transform 0.22s var(--spring);
+      flex-shrink: 0;
+    }
+
+    .bm-btn:hover {
+      color: #fff;
+      background: rgba(255, 255, 255, 0.12);
+      transform: scale(1.08);
+    }
+
+    .bm-btn.is-saved {
+      color: var(--m1);
+    }
+
+    .bm-btn svg {
+      width: 1.55rem;
+      height: 1.55rem;
+    }
+
+    /* Continue Reading Row */
+    .progress-row {
+      display: grid;
+      grid-template-columns: 3.4rem minmax(0, 1fr);
+      align-items: center;
+      gap: 1.05rem;
+      padding: 0.5rem 0.65rem;
+      border-radius: 1.25rem;
+      text-align: left;
+      width: 100%;
+      transition: background 0.2s;
+    }
+
+    .progress-row:hover {
+      background: rgba(255, 255, 255, 0.085);
+    }
+
+    .progress-row .thumb-cover {
+      width: 3.4rem;
+    }
+
+    .prog-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 0.6rem;
+    }
+
+    .prog-pct {
+      font-size: 1.08rem;
+      font-weight: 600;
+      color: var(--m2);
+      flex-shrink: 0;
+    }
+
+    .prog-track {
+      width: 100%;
+      height: 0.44rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+      margin-top: 0.45rem;
+    }
+
+    .prog-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--grad);
+      transition: width 0.5s var(--out);
+    }
+
+    /* ---------- Right Column ---------- */
+    .right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1.85rem;
+      min-width: 0;
+      min-height: 0;
+    }
+
+    /* Featured Hero Showcase */
+    .hero {
+      position: relative;
+      flex: 1.12;
+      min-height: 29rem;
+      border-radius: 2.6rem;
+      overflow: hidden;
+      background:
+        radial-gradient(62% 110% at 76% 48%, color-mix(in srgb, var(--hero-tint) 68%, #2a3335 32%) 0%, rgba(16, 20, 22, 0.94) 72%),
+        linear-gradient(125deg, #101417 0%, #171d20 100%);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(20rem, 0.85fr);
+      align-items: center;
+      padding: 2.8rem 3.4rem 2.6rem;
+      gap: 2rem;
+      transition: background 0.65s var(--ease);
+    }
+
+    .hero::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(46% 65% at 72% 85%, rgba(255, 255, 255, 0.08), transparent 65%),
+        linear-gradient(90deg, rgba(8, 10, 12, 0.72) 0%, rgba(8, 10, 12, 0.25) 55%, rgba(8, 10, 12, 0.1) 100%);
+      pointer-events: none;
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      max-width: 51rem;
+      transition: opacity 0.28s var(--out), transform 0.36s var(--out);
+    }
+
+    .hero.is-swapping .hero-copy {
+      opacity: 0;
+      transform: translateY(0.9rem);
+    }
+
+    .hero-kicker {
+      font-size: 1.18rem;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      color: var(--m2);
+      margin-bottom: 1.05rem;
+    }
+
+    .hero-title {
+      font-size: 3.45rem;
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      color: #fff;
+      margin-bottom: 0.65rem;
+    }
+
+    .hero-author {
+      font-size: 1.4rem;
+      font-weight: 500;
+      color: rgba(255, 255, 255, 0.86);
+      margin-bottom: 1.05rem;
+    }
+
+    .hero-desc {
+      font-size: 1.32rem;
+      line-height: 1.54;
+      color: var(--muted);
+      margin-bottom: 2rem;
+      max-width: 44rem;
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .hero-actions {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7rem;
+      height: 4.35rem;
+      padding: 0 2.3rem;
+      border-radius: 999px;
+      background: #ffffff;
+      color: #141918;
+      font-size: 1.3rem;
+      font-weight: 700;
+      transition: transform 0.24s var(--spring), background 0.2s, box-shadow 0.24s;
+      white-space: nowrap;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-0.15rem);
+      background: #f2fce0;
+      box-shadow: 0 1rem 2.6rem -0.6rem rgba(227, 251, 176, 0.42);
+    }
+
+    .btn-primary svg,
+    .btn-ghost svg,
+    .btn-mint svg {
+      width: 1.65rem;
+      height: 1.65rem;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      height: 4.35rem;
+      padding: 0 2rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      color: #fff;
+      font-size: 1.28rem;
+      font-weight: 600;
+      transition: background 0.2s, border-color 0.2s, color 0.2s, transform 0.24s var(--spring);
+      white-space: nowrap;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.16);
+      transform: translateY(-0.12rem);
+    }
+
+    .btn-ghost.is-saved {
+      border-color: rgba(142, 240, 214, 0.65);
+      color: var(--m1);
+      background: rgba(142, 240, 214, 0.12);
+    }
+
+    .btn-mint {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      height: 4.35rem;
+      padding: 0 2rem;
+      border-radius: 999px;
+      background: var(--grad);
+      color: #10211c;
+      font-size: 1.26rem;
+      font-weight: 700;
+      transition: transform 0.24s var(--spring), filter 0.2s;
+      white-space: nowrap;
+    }
+
+    .btn-mint:hover {
+      transform: translateY(-0.12rem);
+      filter: brightness(1.05);
+    }
+
+    /* 3D Framed Book in Hero */
+    .hero-visual {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      perspective: 1100px;
+    }
+
+    .hero-book-3d {
+      display: flex;
+      align-items: stretch;
+      height: 24.8rem;
+      transform: rotateY(-18deg) rotateX(3deg);
+      transform-style: preserve-3d;
+      filter: drop-shadow(-1.8rem 2.2rem 2.8rem rgba(0, 0, 0, 0.58));
+      transition: transform 0.55s var(--out), opacity 0.28s var(--out);
+      cursor: pointer;
+    }
+
+    .hero.is-swapping .hero-book-3d {
+      opacity: 0;
+      transform: rotateY(-28deg) translateX(2rem) scale(0.95);
+    }
+
+    .hero-book-3d:hover {
+      transform: rotateY(-8deg) rotateX(2deg) translateY(-0.4rem);
+    }
+
+    .book-spine-edge {
+      width: 2.2rem;
+      border-radius: 0.5rem 0 0 0.5rem;
+      overflow: hidden;
+      background: #1a1916;
+      box-shadow: inset -0.25rem 0 0.5rem rgba(0, 0, 0, 0.45);
+      flex-shrink: 0;
+    }
+
+    .book-spine-edge img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .book-cover-face {
+      position: relative;
+      height: 100%;
+      aspect-ratio: 1280 / 1792;
+      border-radius: 0 0.7rem 0.7rem 0;
+      overflow: hidden;
+      background: #1c1a17;
+    }
+
+    .book-cover-face::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(110deg, rgba(255, 255, 255, 0.14) 0%, transparent 24%, transparent 82%, rgba(0, 0, 0, 0.22) 100%);
+      pointer-events: none;
+    }
+
+    .book-cover-face img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* Hero Prev / Next Controls */
+    .hero-nav {
+      position: absolute;
+      right: 2.2rem;
+      bottom: 2rem;
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      gap: 0.85rem;
+    }
+
+    .hero-counter {
+      font-size: 1.12rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.72);
+      margin-right: 0.3rem;
+    }
+
+    .circle-arrow {
+      width: 3.5rem;
+      height: 3.5rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(12px);
+      display: grid;
+      place-items: center;
+      color: #fff;
+      transition: background 0.2s, transform 0.22s var(--spring);
+    }
+
+    .circle-arrow:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(1.06);
+    }
+
+    .circle-arrow svg {
+      width: 1.6rem;
+      height: 1.6rem;
+    }
+
+    /* ---------- Shelf Row ("You might like") ---------- */
+    .shelf-section {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      min-height: 0;
+      flex: 1;
+    }
+
+    .shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      flex-shrink: 0;
+    }
+
+    .shelf-title {
+      font-size: 1.9rem;
+      font-weight: 600;
+      letter-spacing: -0.015em;
+    }
+
+    .shelf-meta {
+      font-size: 1.18rem;
+      font-weight: 500;
+      color: var(--muted);
+      margin-left: 0.9rem;
+    }
+
+    .see-all {
+      padding: 0.62rem 1.45rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      font-size: 1.18rem;
+      font-weight: 600;
+      color: #fff;
+      transition: background 0.2s, transform 0.22s var(--spring);
+      white-space: nowrap;
+    }
+
+    .see-all:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: translateY(-0.1rem);
+    }
+
+    .cards-scroller {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 5.6rem) / 5);
+      gap: 1.4rem;
+      overflow-x: auto;
+      padding-bottom: 0.35rem;
+      min-height: 0;
+      flex: 1;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    .cards-scroller::-webkit-scrollbar {
+      height: 0.4rem;
+    }
+
+    .cards-scroller::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.22);
+      border-radius: 999px;
+    }
+
+    .ebook-card {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      border-radius: 2rem;
+      overflow: hidden;
+      padding: 1.25rem 1.25rem 1.15rem;
+      background:
+        radial-gradient(90% 80% at 50% 25%, color-mix(in srgb, var(--card-tint, #1f2d32) 55%, transparent), rgba(14, 17, 18, 0.92)),
+        rgba(20, 23, 24, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      transition: transform 0.34s var(--out), border-color 0.24s, box-shadow 0.34s var(--out);
+      min-width: 0;
+    }
+
+    .ebook-card:hover {
+      transform: translateY(-0.35rem);
+      border-color: rgba(142, 240, 214, 0.45);
+      box-shadow: 0 1.8rem 3.4rem -1.2rem rgba(0, 0, 0, 0.55);
+    }
+
+    .ebook-card.is-featured {
+      border-color: rgba(227, 251, 176, 0.55);
+    }
+
+    .card-more {
+      position: absolute;
+      top: 0.95rem;
+      right: 0.95rem;
+      z-index: 3;
+      width: 2.65rem;
+      height: 2.65rem;
+      border-radius: 50%;
+      background: rgba(20, 22, 20, 0.52);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: grid;
+      place-items: center;
+      color: rgba(255, 255, 255, 0.86);
+      transition: background 0.2s, transform 0.2s var(--spring);
+    }
+
+    .card-more:hover {
+      background: rgba(255, 255, 255, 0.24);
+      transform: scale(1.06);
+    }
+
+    .card-more svg {
+      width: 1.4rem;
+      height: 1.4rem;
+    }
+
+    .card-book-stage {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.5rem 0 0.85rem;
+      perspective: 700px;
+      min-height: 0;
+    }
+
+    .card-book-3d {
+      display: flex;
+      height: 100%;
+      max-height: 15.6rem;
+      transform: rotateY(-14deg);
+      filter: drop-shadow(-0.8rem 1.2rem 1.6rem rgba(0, 0, 0, 0.55));
+      transition: transform 0.38s var(--out);
+    }
+
+    .ebook-card:hover .card-book-3d {
+      transform: rotateY(-4deg) scale(1.03);
+    }
+
+    .card-book-3d .book-spine-edge {
+      width: 1.25rem;
+      border-radius: 0.32rem 0 0 0.32rem;
+    }
+
+    .card-book-3d .book-cover-face {
+      border-radius: 0 0.45rem 0.45rem 0;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.7rem;
+      min-width: 0;
+    }
+
+    .card-info {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.16rem;
+    }
+
+    .card-title {
+      font-size: 1.24rem;
+      font-weight: 700;
+      line-height: 1.22;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-sub {
+      font-size: 1.04rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-bm {
+      width: 3rem;
+      height: 3rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.94);
+      color: #161a18;
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+      transition: transform 0.24s var(--spring), background 0.2s;
+    }
+
+    .card-bm:hover {
+      transform: scale(1.09);
+    }
+
+    .card-bm.is-saved {
+      background: var(--grad);
+      color: #0e1e1a;
+    }
+
+    .card-bm svg {
+      width: 1.45rem;
+      height: 1.45rem;
+    }
+
+    /* Empty State */
+    .empty-state {
+      grid-column: 1 / -1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 2.8rem 2rem;
+      border-radius: 2rem;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px dashed rgba(255, 255, 255, 0.2);
+      gap: 0.9rem;
+    }
+
+    .empty-state h3 {
+      font-size: 1.7rem;
+      font-weight: 600;
+    }
+
+    .empty-state p {
+      font-size: 1.22rem;
+      color: var(--muted);
+      max-width: 38rem;
+    }
+
+    /* ---------- Reader Modal ---------- */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 90;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      background: rgba(14, 15, 12, 0.62);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s var(--out);
+    }
+
+    .modal-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .reader-sheet {
+      width: 100%;
+      max-width: 96rem;
+      max-height: 88vh;
+      border-radius: 3rem;
+      background: rgba(34, 37, 33, 0.84);
+      backdrop-filter: blur(36px) saturate(1.4);
+      -webkit-backdrop-filter: blur(36px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 3rem 9rem -2rem rgba(0, 0, 0, 0.65);
+      display: grid;
+      grid-template-columns: 27rem minmax(0, 1fr);
+      overflow: hidden;
+      transform: translateY(2rem) scale(0.97);
+      transition: transform 0.38s var(--out);
+    }
+
+    .modal-backdrop.is-open .reader-sheet {
+      transform: translateY(0) scale(1);
+    }
+
+    .reader-aside {
+      padding: 2.6rem 2.3rem;
+      background: rgba(0, 0, 0, 0.24);
+      border-right: 1px solid rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 1.5rem;
+    }
+
+    .reader-cover-3d {
+      display: flex;
+      width: 16.5rem;
+      filter: drop-shadow(-0.8rem 1.4rem 2.2rem rgba(0, 0, 0, 0.55));
+    }
+
+    .reader-cover-3d .book-spine-edge {
+      width: 1.6rem;
+    }
+
+    .reader-cover-3d .book-cover-face {
+      flex: 1;
+      height: auto;
+    }
+
+    .reader-meta-title {
+      font-size: 1.7rem;
+      font-weight: 700;
+      line-height: 1.22;
+    }
+
+    .reader-meta-sub {
+      font-size: 1.18rem;
+      color: var(--muted);
+    }
+
+    .reader-progress-box {
+      width: 100%;
+      margin-top: auto;
+      padding: 1.35rem 1.4rem;
+      border-radius: 1.6rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      gap: 0.85rem;
+    }
+
+    .reader-prog-head {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.16rem;
+      font-weight: 600;
+    }
+
+    .reader-prog-head span:last-child {
+      color: var(--m2);
+    }
+
+    .reader-main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      padding: 2.3rem 2.8rem;
+    }
+
+    .reader-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .reader-kicker {
+      font-size: 1.16rem;
+      font-weight: 600;
+      color: var(--m2);
+    }
+
+    .reader-tools {
+      display: flex;
+      align-items: center;
+      gap: 0.7rem;
+    }
+
+    .tool-btn {
+      height: 3.4rem;
+      padding: 0 1.2rem;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      font-size: 1.2rem;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+
+    .tool-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .reader-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 2.1rem 0.6rem 1.8rem 0;
+      font-size: var(--reader-size, 1.56rem);
+      line-height: 1.78;
+      color: rgba(255, 255, 255, 0.9);
+      user-select: text;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+    }
+
+    .reader-body h2 {
+      font-size: 1.35em;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      margin-bottom: 1.1rem;
+      color: #fff;
+    }
+
+    .reader-body p + p {
+      margin-top: 1.2em;
+    }
+
+    .reader-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    /* ---------- Cart Drawer ---------- */
+    .drawer-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: rgba(12, 13, 10, 0.52);
+      backdrop-filter: blur(10px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s var(--out);
+    }
+
+    .drawer-backdrop.is-open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .cart-drawer {
+      position: fixed;
+      top: 1.8rem;
+      right: 1.8rem;
+      bottom: 1.8rem;
+      width: 39rem;
+      max-width: calc(100vw - 3.6rem);
+      z-index: 96;
+      border-radius: 2.6rem;
+      background: rgba(34, 37, 33, 0.86);
+      backdrop-filter: blur(34px) saturate(1.4);
+      -webkit-backdrop-filter: blur(34px) saturate(1.4);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 3rem 8rem -2rem rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      padding: 2.2rem;
+      transform: translateX(calc(100% + 2.4rem));
+      transition: transform 0.38s var(--out);
+    }
+
+    .cart-drawer.is-open {
+      transform: translateX(0);
+    }
+
+    .drawer-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 1.4rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
+    .drawer-head h2 {
+      font-size: 1.95rem;
+      font-weight: 700;
+    }
+
+    .cart-items {
+      flex: 1;
+      overflow-y: auto;
+      padding: 1.4rem 0;
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+    }
+
+    .cart-row {
+      display: grid;
+      grid-template-columns: 4.8rem minmax(0, 1fr) auto;
+      gap: 1.15rem;
+      align-items: center;
+      padding: 0.9rem;
+      border-radius: 1.5rem;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .cart-row .thumb-cover {
+      width: 4.8rem;
+    }
+
+    .qty-ctrl {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.6rem;
+      margin-top: 0.5rem;
+    }
+
+    .qty-btn {
+      width: 2.3rem;
+      height: 2.3rem;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.12);
+      display: grid;
+      place-items: center;
+      font-size: 1.3rem;
+      font-weight: 600;
+    }
+
+    .qty-btn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .cart-price {
+      font-size: 1.26rem;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .remove-link {
+      font-size: 1.05rem;
+      color: var(--muted);
+      margin-top: 0.45rem;
+      display: block;
+      margin-left: auto;
+    }
+
+    .remove-link:hover {
+      color: #fff;
+    }
+
+    .drawer-foot {
+      padding-top: 1.4rem;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 1.1rem;
+    }
+
+    .subtotal-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 1.4rem;
+      font-weight: 600;
+    }
+
+    .confirm-box {
+      padding: 1.8rem;
+      border-radius: 1.8rem;
+      background: rgba(142, 240, 214, 0.12);
+      border: 1px solid rgba(142, 240, 214, 0.35);
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      text-align: center;
+    }
+
+    .confirm-box h3 {
+      font-size: 1.6rem;
+      color: var(--m1);
+    }
+
+    /* ---------- Toast ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 2.6rem;
+      z-index: 120;
+      transform: translateX(-50%) translateY(2rem);
+      opacity: 0;
+      pointer-events: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8rem;
+      padding: 1rem 1.8rem;
+      border-radius: 999px;
+      background: rgba(24, 28, 25, 0.88);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 0 1.4rem 4rem rgba(0, 0, 0, 0.45);
+      font-size: 1.24rem;
+      font-weight: 600;
+      transition: transform 0.35s var(--spring), opacity 0.28s var(--out);
+    }
+
+    .toast.is-show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast-dot {
+      width: 1.8rem;
+      height: 1.8rem;
+      border-radius: 50%;
+      background: var(--grad);
+      color: #10211c;
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+    }
+
+    /* ---------- Responsive <= 900px ---------- */
+    @media (max-width: 900px) {
+      html {
+        font-size: 10px;
+      }
+
+      body {
+        height: auto;
+        min-height: 100vh;
+        overflow-y: auto;
+        overflow-x: hidden;
+      }
+
+      .stage {
+        position: relative;
+        inset: auto;
+        padding: 1.4rem 1.2rem 9rem;
+        min-height: 100vh;
+        display: block;
+      }
+
+      .spatial-rig {
+        flex-direction: column;
+        max-height: none;
+        gap: 1.4rem;
+        transform: none !important;
+      }
+
+      .rail-wrap {
+        position: fixed;
+        left: 50%;
+        bottom: 1.2rem;
+        transform: translateX(-50%);
+        z-index: 60;
+      }
+
+      .rail {
+        flex-direction: row;
+        padding: 0.7rem 1rem;
+        gap: 0.6rem;
+      }
+
+      .rail-divider,
+      .rail-tip {
+        display: none;
+      }
+
+      .rail-btn {
+        width: 4.1rem;
+        height: 4.1rem;
+      }
+
+      .light-popover {
+        left: 50%;
+        bottom: calc(100% + 1.2rem);
+        transform: translateX(-50%) translateY(0.8rem) scale(0.95);
+      }
+
+      .light-popover.is-open {
+        transform: translateX(-50%) translateY(0) scale(1);
+      }
+
+      .window {
+        height: auto;
+        border-radius: 2.4rem;
+        padding: 1.6rem 1.4rem 1.8rem;
+        overflow: visible;
+      }
+
+      .topbar {
+        flex-wrap: wrap;
+        gap: 1.1rem;
+      }
+
+      .search-box {
+        width: 100%;
+        order: 2;
+      }
+
+      .tabs {
+        order: 3;
+        width: 100%;
+      }
+
+      .top-actions {
+        order: 1;
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .dimmer-mini {
+        display: none;
+      }
+
+      .body-grid {
+        grid-template-columns: 1fr;
+        gap: 1.6rem;
+      }
+
+      .hero {
+        grid-template-columns: 1fr;
+        padding: 2.2rem 1.9rem 5.6rem;
+        min-height: 0;
+        text-align: center;
+      }
+
+      .hero-copy {
+        align-items: center;
+        order: 2;
+      }
+
+      .hero-visual {
+        order: 1;
+      }
+
+      .hero-book-3d {
+        height: 20rem;
+      }
+
+      .hero-title {
+        font-size: 2.6rem;
+      }
+
+      .hero-actions {
+        justify-content: center;
+      }
+
+      .hero-nav {
+        right: 50%;
+        transform: translateX(50%);
+        bottom: 1.4rem;
+      }
+
+      .cards-scroller {
+        grid-auto-columns: minmax(16.5rem, 48vw);
+      }
+
+      .panel-releases .scroll-list,
+      .panel-continue .scroll-list {
+        max-height: 26rem;
+      }
+
+      .reader-sheet {
+        grid-template-columns: 1fr;
+        max-height: 92vh;
+        overflow-y: auto;
+      }
+
+      .reader-aside {
+        border-right: 0;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        padding: 2rem 1.8rem;
+      }
+
+      .reader-cover-3d {
+        width: 12rem;
+      }
+
+      .reader-main {
+        padding: 1.8rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Full-bleed looping Scandinavian room video (HAVEN backdrop) -->
+  <div id="room" aria-hidden="true">
+    <img
+      class="room-still"
+      src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261118_005657_e8371ddf-b11f-4539-b7c2-07cd5010e4e6.png&w=1920&q=85"
+      alt=""
+      referrerpolicy="no-referrer"
+    />
+    <video
+      class="room-video"
+      autoplay
+      loop
+      muted
+      playsinline
+      poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261118_005657_e8371ddf-b11f-4539-b7c2-07cd5010e4e6.png&w=1920&q=85"
+      referrerpolicy="no-referrer"
+    >
+      <source
+        src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261118_005751_ccbea518-0364-45d9-8951-be0c8e36bd0a.mp4"
+        type="video/mp4"
+      />
+    </video>
+    <div class="room-sun"></div>
+    <div class="room-vignette"></div>
+    <div class="room-dim"></div>
+  </div>
+
+  <!-- Spatial Stage -->
+  <div class="stage">
+    <div class="spatial-rig" id="spatialRig">
+      <!-- Floating Left Icon Rail -->
+      <aside class="rail-wrap" aria-label="Ebooks navigation">
+        <nav class="rail glass">
+          <a class="rail-btn" href="/" aria-label="PKOG Library Home">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3V21H18a1 1 0 0 0 1-1V9.5" />
+            </svg>
+            <span class="rail-tip">Home</span>
+          </a>
+
+          <button class="rail-btn is-active" id="railDiscover" type="button" aria-label="Discover Ebooks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+              <path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+            </svg>
+            <span class="rail-tip">Discover</span>
+          </button>
+
+          <button class="rail-btn" id="railSaved" type="button" aria-label="Saved Ebooks">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+            </svg>
+            <span class="rail-badge is-hidden" id="railSavedBadge"></span>
+            <span class="rail-tip">Saved</span>
+          </button>
+
+          <a class="rail-btn" href="/archive.html" aria-label="3D Library Shelf">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 6h16M4 12h16M4 18h10" />
+              <rect x="3" y="3" width="18" height="18" rx="3" stroke-opacity="0" />
+            </svg>
+            <span class="rail-tip">3D Shelf</span>
+          </a>
+
+          <div class="rail-divider" aria-hidden="true"></div>
+
+          <button class="rail-btn" id="railLight" type="button" aria-label="Reading Room Light" aria-expanded="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="4" />
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
+            </svg>
+            <span class="rail-tip">Room Light</span>
+          </button>
+        </nav>
+
+        <!-- Ambient Brightness Popover -->
+        <div class="light-popover" id="lightPopover" role="dialog" aria-label="Reading room brightness">
+          <div class="light-pop-head">
+            <span>Reading Light</span>
+            <span class="light-pop-val tabular" id="popBrightVal">82%</span>
+          </div>
+          <input
+            type="range"
+            class="range-mint is-wide"
+            id="popBrightSlider"
+            min="15"
+            max="100"
+            value="82"
+            aria-label="Adjust room brightness"
+          />
+          <div class="light-presets">
+            <button class="light-preset" type="button" data-bright="28">Night</button>
+            <button class="light-preset" type="button" data-bright="58">Dusk</button>
+            <button class="light-preset is-active" type="button" data-bright="82">Morning</button>
+            <button class="light-preset" type="button" data-bright="100">Sunlit</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Floating Frosted Glass Window -->
+      <main class="window glass" id="mainWindow">
+        <!-- Top Bar -->
+        <header class="topbar">
+          <div class="search-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="7" />
+              <path d="m20 20-3.5-3.5" />
+            </svg>
+            <input
+              id="searchInput"
+              class="search-input"
+              type="search"
+              placeholder="Search PKOG ebooks"
+              autocomplete="off"
+              aria-label="Search PKOG ebooks"
+            />
+            <button id="searchClear" class="search-clear" type="button" aria-label="Clear search">×</button>
+          </div>
+
+          <div class="tabs" id="tabBar" role="tablist" aria-label="Ebook categories">
+            <span class="tab-pill" id="tabPill" aria-hidden="true"></span>
+            <button class="tab-btn is-active" role="tab" aria-selected="true" data-tab="all" type="button">Discover</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="creation" type="button">Creation</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="word" type="button">The Word</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="mind-heart" type="button">Mind &amp; Heart</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="mysteries" type="button">Mysteries</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="leadership" type="button">Leadership</button>
+            <button class="tab-btn" role="tab" aria-selected="false" data-tab="saved" type="button">Saved</button>
+          </div>
+
+          <div class="top-actions">
+            <div class="dimmer-mini" title="Adjust sunlit room brightness">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4" />
+                <path d="M12 3v2M12 19v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M3 12h2M19 12h2M6.3 17.7l-1.4 1.4M19.1 4.9l-1.4 1.4" />
+              </svg>
+              <input
+                type="range"
+                class="range-mint"
+                id="miniBrightSlider"
+                min="15"
+                max="100"
+                value="82"
+                aria-label="Room brightness"
+              />
+              <span class="dimmer-pct tabular" id="miniBrightVal">82%</span>
+            </div>
+
+            <button class="cart-trigger" id="cartTrigger" type="button" aria-label="Open order bag">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="9" cy="21" r="1" />
+                <circle cx="20" cy="21" r="1" />
+                <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+              </svg>
+              <span>Order</span>
+              <span class="cart-count is-zero tabular" id="cartCount">0</span>
+            </button>
+
+            <a class="brand-link" href="/" aria-label="Back to PKOG Library">
+              <span class="brand-avatar">
+                <img src="/pkog-logo-ink.png" alt="PKOG" />
+              </span>
+              <span class="brand-meta">
+                <strong>PKOG Library</strong>
+                <span>Ebooks Room</span>
+              </span>
+            </a>
+          </div>
+        </header>
+
+        <!-- Interior Two-Column Spatial Grid -->
+        <div class="body-grid">
+          <!-- Left Column: New Releases + Continue Reading -->
+          <div class="left-col">
+            <section class="panel panel-releases" aria-label="New Releases">
+              <div class="panel-head">
+                <h2 class="panel-title">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                  New Releases
+                </h2>
+                <label class="sort-wrap">
+                  <span>Sort</span>
+                  <select id="sortSelect" class="sort-select" aria-label="Sort ebooks">
+                    <option value="latest">Latest</option>
+                    <option value="title">A–Z</option>
+                    <option value="price-asc">Price ↑</option>
+                    <option value="price-desc">Price ↓</option>
+                  </select>
+                </label>
+              </div>
+              <div class="scroll-list" id="releasesList"></div>
+            </section>
+
+            <section class="panel panel-continue" aria-label="Continue Reading">
+              <div class="panel-head">
+                <h2 class="panel-title">Continue Reading</h2>
+                <span class="sort-wrap tabular" id="continueCount">3 active</span>
+              </div>
+              <div class="scroll-list" id="continueList"></div>
+            </section>
+          </div>
+
+          <!-- Right Column: Featured Hero + You Might Like Row -->
+          <div class="right-col">
+            <section class="hero" id="heroCard" aria-live="polite">
+              <div class="hero-copy">
+                <div class="hero-kicker" id="heroKicker">Creation and the Heavens · 2026</div>
+                <h1 class="hero-title" id="heroTitle">Compendium of the Stars Vol. 1</h1>
+                <p class="hero-author" id="heroAuthor">Pst Kelvin Offeh-Gyimah</p>
+                <p class="hero-desc" id="heroDesc"></p>
+                <div class="hero-actions">
+                  <button class="btn-primary" id="heroReadBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                      <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                    </svg>
+                    Read Now
+                  </button>
+                  <button class="btn-ghost" id="heroSaveBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+                    </svg>
+                    <span id="heroSaveText">Save</span>
+                  </button>
+                  <button class="btn-mint tabular" id="heroCartBtn" type="button">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <circle cx="9" cy="21" r="1" />
+                      <circle cx="20" cy="21" r="1" />
+                      <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
+                    </svg>
+                    <span id="heroCartText">Add to Order · $29.99</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="hero-visual">
+                <div class="hero-book-3d" id="heroBookBtn" role="button" tabindex="0" aria-label="Open ebook reader">
+                  <div class="book-spine-edge">
+                    <img id="heroSpineImg" src="" alt="" />
+                  </div>
+                  <div class="book-cover-face">
+                    <img id="heroCoverImg" src="" alt="" />
+                  </div>
+                </div>
+              </div>
+
+              <div class="hero-nav">
+                <span class="hero-counter tabular" id="heroCounter">1 / 10</span>
+                <button class="circle-arrow" id="heroPrev" type="button" aria-label="Previous ebook">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button class="circle-arrow" id="heroNext" type="button" aria-label="Next ebook">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </section>
+
+            <section class="shelf-section" aria-label="Recommended ebooks">
+              <div class="shelf-head">
+                <div>
+                  <span class="shelf-title" id="shelfHeading">You might like</span>
+                  <span class="shelf-meta tabular" id="shelfCount">10 titles</span>
+                </div>
+                <a class="see-all" href="/archive.html">See all</a>
+              </div>
+              <div class="cards-scroller" id="cardsRow"></div>
+            </section>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Interactive Reader Modal -->
+  <div class="modal-backdrop" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
+    <div class="reader-sheet">
+      <div class="reader-aside">
+        <div class="reader-cover-3d">
+          <div class="book-spine-edge"><img id="readerSpineImg" src="" alt="" /></div>
+          <div class="book-cover-face"><img id="readerCoverImg" src="" alt="" /></div>
+        </div>
+        <div>
+          <h3 class="reader-meta-title" id="readerTitle"></h3>
+          <p class="reader-meta-sub" id="readerAuthor"></p>
+        </div>
+        <div class="reader-progress-box">
+          <div class="reader-prog-head">
+            <span>Reading progress</span>
+            <span class="tabular" id="readerProgVal">0%</span>
+          </div>
+          <input
+            type="range"
+            class="range-mint is-wide"
+            id="readerProgSlider"
+            min="0"
+            max="100"
+            step="1"
+            value="0"
+            aria-label="Set reading progress"
+          />
+          <button class="btn-ghost" id="readerMarkDone" type="button" style="width:100%;justify-content:center;height:3.6rem;font-size:1.16rem;">
+            Mark Finished
+          </button>
+        </div>
+      </div>
+
+      <div class="reader-main">
+        <div class="reader-toolbar">
+          <span class="reader-kicker" id="readerKicker">Reading Preview · Chapter I</span>
+          <div class="reader-tools">
+            <button class="tool-btn" id="fontDecBtn" type="button" aria-label="Decrease text size">A−</button>
+            <button class="tool-btn" id="fontIncBtn" type="button" aria-label="Increase text size">A+</button>
+            <button class="tool-btn" id="readerSaveBtn" type="button">Save</button>
+            <button class="tool-btn" id="readerCloseBtn" type="button" aria-label="Close reader">Close</button>
+          </div>
+        </div>
+        <div class="reader-body" id="readerBody"></div>
+        <div class="reader-footer">
+          <span class="row-author" id="readerCatLine"></span>
+          <button class="btn-mint tabular" id="readerCartBtn" type="button">Add to Order</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Synced Order Cart Drawer -->
+  <div class="drawer-backdrop" id="cartBackdrop"></div>
+  <aside class="cart-drawer" id="cartDrawer" role="dialog" aria-modal="true" aria-label="Order bag">
+    <div class="drawer-head">
+      <h2>Your Order</h2>
+      <button class="tool-btn" id="cartCloseBtn" type="button">Close</button>
+    </div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="drawer-foot" id="cartFooter">
+      <div class="subtotal-line">
+        <span>Subtotal</span>
+        <span class="tabular" id="cartSubtotal">$0.00</span>
+      </div>
+      <button class="btn-mint" id="checkoutBtn" type="button" style="width:100%;justify-content:center;">
+        Complete Order
+      </button>
+    </div>
+  </aside>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot">✓</span>
+    <span id="toastMsg">Saved to library</span>
+  </div>
+
+  <script>
+    (() => {
+      const CART_KEY = "pkog_library_cart_v1";
+      const SAVED_KEY = "pkog_ebooks_saved_v1";
+      const PROGRESS_KEY = "pkog_ebooks_progress_v1";
+      const BRIGHT_KEY = "pkog_ebooks_brightness_v1";
+
+      const BOOKS = [
+        {
+          id: "compendium",
+          title: "Compendium of the Stars Vol. 1",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Creation and the Heavens",
+          tab: "creation",
+          cover: "/assets/aistudio/image_11e4cf1f.png",
+          spine: "/books/spine-compendium.png",
+          color: "#0d2049",
+          price: 29.99,
+          year: "2026",
+          synopsis: "A celestial compendium mapping constellations, divine order, and the wonder of the heavens.",
+          excerpt: [
+            "Every star placed across the dark canopy carries intention, proportion, and quiet testimony. Long before instruments measured light-years, the night sky was already speaking a steady language of seasons and signs.",
+            "This opening volume invites readers to look upward with both wonder and discipline—tracing the classic constellations, the geometry of the heavens, and the way Scripture frames cosmic order as an invitation to humility.",
+            "Rather than treating the sky as distant decoration, we study how rhythm, light, and alignment echo the same careful craftsmanship found in every living thing beneath our feet."
+          ]
+        },
+        {
+          id: "star",
+          title: "The Star of Bethlehem",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Creation and the Heavens",
+          tab: "creation",
+          cover: "/assets/aistudio/image_9d8ba511.png",
+          spine: "/books/spine-star.png",
+          color: "#0e2249",
+          price: 18.99,
+          year: "2026",
+          synopsis: "A celestial study of light, promise, and the guiding star over Bethlehem.",
+          excerpt: [
+            "A single unwavering light altered the course of travelers who had watched the horizon for generations. Why did it catch their eye, and what made them pack for a journey across unfamiliar roads?",
+            "In this concise study, we explore historical sky accounts alongside the prophetic expectations carried in ancient scrolls—examining how faithfulness learns to recognize small beginnings before the rest of the city wakes.",
+            "When promise arrives quietly, discernment becomes a practiced posture of watching, waiting, and stepping forward when the sign becomes clear."
+          ]
+        },
+        {
+          id: "fire",
+          title: "The Fire",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Mind, Heart and Identity",
+          tab: "mind-heart",
+          cover: "/assets/aistudio/image_6166478a.png",
+          spine: "/books/spine-fire.png",
+          color: "#140a05",
+          price: 17.99,
+          year: "2026",
+          synopsis: "Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.",
+          excerpt: [
+            "Fire never leaves what it touches unchanged. In the forge, it separates what is fragile from what can endure weight; on the hearth, it gathers a scattered house into warmth.",
+            "These pages examine the seasons of refinement most people rush to escape—uncovering how conviction, patience, and consecrated focus turn pressure into quiet strength.",
+            "To carry living fire is not to chase noise, but to keep a steady flame that illuminates the next step even in cold weather."
+          ]
+        },
+        {
+          id: "visioned",
+          title: "The Visioned Christ by His Signified Angel",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Mysteries of the Kingdom",
+          tab: "mysteries",
+          cover: "/assets/aistudio/image_d14fb712.png",
+          spine: "/books/spine-visioned.png",
+          color: "#c5aa6d",
+          price: 24.99,
+          year: "2026",
+          synopsis: "A radiant revelation of Christ beheld through heavenly light and angelic witness.",
+          excerpt: [
+            "Vision reshapes language. When the veil lifts, ordinary verbs stretch to describe brightness, voice, and presence beyond familiar borders.",
+            "Walking patiently through symbolic imagery and reverent witness, this book unfolds the unveiling of Christ not as an obscure puzzle, but as a living portrait meant to steady the heart.",
+            "Where fear expects shadow, revelation brings clarity—inviting every reader to behold majesty without losing intimacy."
+          ]
+        },
+        {
+          id: "chosen",
+          title: "Chosen Words and its Pocket Dictionary",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "The Word and Its World",
+          tab: "word",
+          cover: "/assets/aistudio/image_b32cbdc9.png",
+          spine: "/books/spine-chosen.png",
+          color: "#2b2824",
+          price: 21.99,
+          year: "2026",
+          synopsis: "Speak life. Choose wisdom. Walk in purpose through intentional, life-giving speech.",
+          excerpt: [
+            "Before a habit reshapes a week, a sentence usually lays the foundation. Words are never merely sounds in passing air—they sketch the rooms our thoughts inhabit.",
+            "Paired with a curated pocket reference, this guide helps readers trade reactive speech for deliberate, truth-anchored language that strengthens relationships, leadership, and inner peace.",
+            "Open to any entry to examine the weight of a single word and practice using it with precision."
+          ]
+        },
+        {
+          id: "lingering",
+          title: "The Biblical Perspective of the Continents of the World",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Creation and the Heavens",
+          tab: "creation",
+          cover: "/assets/aistudio/image_f4a5cfbc.png",
+          spine: "/books/spine-lingering.png",
+          color: "#0a3b42",
+          price: 26.99,
+          year: "2026",
+          synopsis: "A sweeping global perspective tracing nations, continents, and enduring purpose across the earth.",
+          excerpt: [
+            "Draw a finger along the coastlines of a map and you trace centuries of migration, covenant, and memory. Geography holds more than terrain—it frames the story of peoples.",
+            "This study reads the continents side by side with Scripture, noticing how rivers, mountains, and sea routes served as corridors for wisdom, stewardship, and reconciliation.",
+            "Seeing the earth as an interconnected household widens both empathy and responsibility."
+          ]
+        },
+        {
+          id: "creatures",
+          title: "Living Creatures",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Creation and the Heavens",
+          tab: "creation",
+          cover: "/assets/aistudio/image_1e5a1ed1.png",
+          spine: "/books/spine-creatures.png",
+          color: "#14442b",
+          price: 22.99,
+          year: "2026",
+          synopsis: "An exploration of creation, wonder, and living beauty across the natural world.",
+          excerpt: [
+            "From coral gardens beneath calm tides to wings catching high ridge winds, the living world reveals an imagination rich with both function and delight.",
+            "Each chapter reflects on creaturely wisdom—pattern, endurance, community, and rest—drawing practical lessons about living attentively within the design of the earth.",
+            "Wonder begins the moment we slow down long enough to look closely."
+          ]
+        },
+        {
+          id: "numbers",
+          title: "The Book of Numbers",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "The Word and Its World",
+          tab: "word",
+          cover: "/assets/aistudio/image_5e1a182f.png",
+          spine: "/books/spine-numbers.png",
+          color: "#a48c60",
+          price: 19.99,
+          year: "2026",
+          synopsis: "A journey through sacred pattern, order, and revelation illuminated across ancient desert camps.",
+          excerpt: [
+            "Readers often skim past census lists and camp arrangements, assuming the desert chapters hold only dry arithmetic. Look again, and a living architecture emerges.",
+            "In this study, every boundary, order of march, and trumpet call speaks to stewardship during seasons of transition—when a people are no longer where they were, yet not quite home.",
+            "Structure in the wilderness is not confinement; it is how a caravan survives the journey intact."
+          ]
+        },
+        {
+          id: "fueling",
+          title: "Fueling Your Desires",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Mind, Heart and Identity",
+          tab: "mind-heart",
+          cover: "/assets/aistudio/image_8e274185.png",
+          spine: "/books/spine-fueling.png",
+          color: "#8f2509",
+          price: 19.50,
+          year: "2026",
+          synopsis: "Ignite your passion and pursue God's purpose with steadfast focus and living fire.",
+          excerpt: [
+            "Desire is the engine beneath every enduring pursuit. Left unexamined, it scatters energy in a dozen directions; aligned with calling, it turns ordinary mornings into steady momentum.",
+            "Here we unpack how daily attention, honest reflection, and disciplined habits nourish healthy ambition without burning out the soul.",
+            "What you feed consistently is what eventually leads your calendar."
+          ]
+        },
+        {
+          id: "women",
+          title: "Women and the Work of the Ministry",
+          author: "Pst Kelvin Offeh-Gyimah",
+          category: "Character and Leadership",
+          tab: "leadership",
+          cover: "/assets/aistudio/image_1658ea44.png",
+          spine: "/books/spine-women.png",
+          color: "#4a1c5e",
+          price: 20.99,
+          year: "2026",
+          synopsis: "A reflection on calling, devotion, and the enduring work of women in the ministry.",
+          excerpt: [
+            "Across every turning point of Scripture, women stand at the threshold with courage, insight, and steadfast service—often carrying the promise forward before others recognize its hour.",
+            "This thoughtful volume examines honor, calling, and shared stewardship, equipping both leaders and communities to cultivate spaces where gifts flourish without hesitation.",
+            "Purpose is measured not by title, but by faithfulness to the work entrusted to your hands."
+          ]
+        }
+      ];
+
+      const TAB_LABELS = {
+        all: "You might like",
+        creation: "Creation and the Heavens",
+        word: "The Word and Its World",
+        "mind-heart": "Mind, Heart and Identity",
+        mysteries: "Mysteries of the Kingdom",
+        leadership: "Character and Leadership",
+        saved: "Saved Ebooks"
+      };
+
+      // Persistent State
+      let state = {
+        tab: "all",
+        search: "",
+        sort: "latest",
+        featuredId: "compendium",
+        savedIds: [],
+        progress: { fire: 56, star: 32, chosen: 71 },
+        cart: [],
+        brightness: 82,
+        readerId: null,
+        readerFontRem: 1.56,
+        orderReceipt: null
+      };
+
+      function loadJSON(key, fallback) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : fallback;
+        } catch (_) {
+          return fallback;
+        }
+      }
+
+      function saveJSON(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (_) {}
+      }
+
+      function hydrateState() {
+        const saved = loadJSON(SAVED_KEY, []);
+        state.savedIds = Array.isArray(saved) ? saved.filter((id) => BOOKS.some((b) => b.id === id)) : [];
+
+        const prog = loadJSON(PROGRESS_KEY, null);
+        if (prog && typeof prog === "object") {
+          state.progress = { ...prog };
+        }
+
+        const cart = loadJSON(CART_KEY, []);
+        state.cart = Array.isArray(cart)
+          ? cart.filter((it) => it && BOOKS.some((b) => b.id === it.id) && it.qty > 0)
+          : [];
+
+        const bright = Number(loadJSON(BRIGHT_KEY, 82));
+        if (!Number.isNaN(bright) && bright >= 15 && bright <= 100) {
+          state.brightness = bright;
+        }
+      }
+
+      const money = (v) => `$${Number(v || 0).toFixed(2)}`;
+      const byId = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
+
+      // Toast
+      let toastTimer = 0;
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        document.getElementById("toastMsg").textContent = msg;
+        el.classList.add("is-show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.classList.remove("is-show"), 2300);
+      }
+
+      // Brightness Control (HAVEN live room dimming)
+      function applyBrightness(val, announce = false) {
+        const clamped = Math.max(15, Math.min(100, Math.round(Number(val) || 82)));
+        state.brightness = clamped;
+        document.documentElement.style.setProperty("--brightness", String(clamped));
+        document.getElementById("miniBrightSlider").value = clamped;
+        document.getElementById("popBrightSlider").value = clamped;
+        document.getElementById("miniBrightVal").textContent = `${clamped}%`;
+        document.getElementById("popBrightVal").textContent = `${clamped}%`;
+        document.querySelectorAll(".light-preset").forEach((btn) => {
+          btn.classList.toggle("is-active", Number(btn.dataset.bright) === clamped);
+        });
+        saveJSON(BRIGHT_KEY, clamped);
+        if (announce) showToast(`Room light set to ${clamped}%`);
+      }
+
+      // Filter + Sort
+      function getFilteredBooks() {
+        const q = state.search.trim().toLowerCase();
+        let list = BOOKS.filter((b) => {
+          if (state.tab === "saved" && !state.savedIds.includes(b.id)) return false;
+          if (state.tab !== "all" && state.tab !== "saved" && b.tab !== state.tab) return false;
+          if (!q) return true;
+          return (
+            b.title.toLowerCase().includes(q) ||
+            b.author.toLowerCase().includes(q) ||
+            b.category.toLowerCase().includes(q) ||
+            b.synopsis.toLowerCase().includes(q)
+          );
+        });
+
+        if (state.sort === "title") {
+          list = [...list].sort((a, b) => a.title.localeCompare(b.title));
+        } else if (state.sort === "price-asc") {
+          list = [...list].sort((a, b) => a.price - b.price);
+        } else if (state.sort === "price-desc") {
+          list = [...list].sort((a, b) => b.price - a.price);
+        }
+        return list;
+      }
+
+      // Sliding Tab Pill
+      function positionTabPill() {
+        const active = document.querySelector(".tab-btn.is-active");
+        const pill = document.getElementById("tabPill");
+        if (!active || !pill) return;
+        pill.style.width = `${active.offsetWidth}px`;
+        pill.style.transform = `translateX(${active.offsetLeft}px)`;
+      }
+
+      // Bookmark SVG helper
+      function bookmarkIcon(filled) {
+        return `<svg viewBox="0 0 24 24" fill="${filled ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/></svg>`;
+      }
+
+      // Render Hero
+      let swapTimer = 0;
+      function renderHero(animate = false) {
+        const filtered = getFilteredBooks();
+        const pool = filtered.length ? filtered : BOOKS;
+        let book = pool.find((b) => b.id === state.featuredId);
+        if (!book) {
+          book = pool[0];
+          state.featuredId = book.id;
+        }
+        const idx = pool.indexOf(book);
+        const hero = document.getElementById("heroCard");
+
+        const paint = () => {
+          hero.style.setProperty("--hero-tint", book.color);
+          document.getElementById("heroKicker").textContent = `${book.category} · ${book.year}`;
+          document.getElementById("heroTitle").textContent = book.title;
+          document.getElementById("heroAuthor").textContent = book.author;
+          document.getElementById("heroDesc").textContent = book.synopsis;
+          document.getElementById("heroCoverImg").src = book.cover;
+          document.getElementById("heroCoverImg").alt = book.title;
+          document.getElementById("heroSpineImg").src = book.spine;
+          document.getElementById("heroCounter").textContent = `${idx + 1} / ${pool.length}`;
+          document.getElementById("heroCartText").textContent = `Add to Order · ${money(book.price)}`;
+
+          const saved = state.savedIds.includes(book.id);
+          const saveBtn = document.getElementById("heroSaveBtn");
+          saveBtn.classList.toggle("is-saved", saved);
+          saveBtn.querySelector("svg").setAttribute("fill", saved ? "currentColor" : "none");
+          document.getElementById("heroSaveText").textContent = saved ? "Saved" : "Save";
+        };
+
+        if (animate) {
+          hero.classList.add("is-swapping");
+          clearTimeout(swapTimer);
+          swapTimer = setTimeout(() => {
+            paint();
+            hero.classList.remove("is-swapping");
+          }, 190);
+        } else {
+          paint();
+        }
+      }
+
+      // Render New Releases List (Left Top)
+      function renderReleases(list) {
+        const container = document.getElementById("releasesList");
+        if (!list.length) {
+          container.innerHTML = `<div class="row-author" style="padding:1rem .4rem;">No matching titles.</div>`;
+          return;
+        }
+        container.innerHTML = list
+          .map((b) => {
+            const saved = state.savedIds.includes(b.id);
+            const active = b.id === state.featuredId;
+            return `
+              <div class="release-row ${active ? "is-active" : ""}" data-select="${b.id}" role="button" tabindex="0">
+                <div class="thumb-cover"><img src="${b.cover}" alt="${b.title}" loading="lazy" /></div>
+                <div class="row-copy">
+                  <span class="row-title">${b.title}</span>
+                  <span class="row-author">${b.author} · ${money(b.price)}</span>
+                </div>
+                <button class="bm-btn ${saved ? "is-saved" : ""}" type="button" data-bm="${b.id}" aria-label="${saved ? "Remove bookmark" : "Bookmark"} ${b.title}">
+                  ${bookmarkIcon(saved)}
+                </button>
+              </div>
+            `;
+          })
+          .join("");
+      }
+
+      // Render Continue Reading List (Left Bottom)
+      function renderContinue() {
+        const entries = Object.entries(state.progress)
+          .filter(([id, pct]) => BOOKS.some((b) => b.id === id) && pct > 0)
+          .sort((a, b) => b[1] - a[1]);
+
+        document.getElementById("continueCount").textContent = `${entries.length} active`;
+        const container = document.getElementById("continueList");
+        if (!entries.length) {
+          container.innerHTML = `<div class="row-author" style="padding:1rem .4rem;">Open any ebook to start tracking your progress.</div>`;
+          return;
+        }
+
+        container.innerHTML = entries
+          .map(([id, pct]) => {
+            const b = byId(id);
+            return `
+              <button class="progress-row" type="button" data-read="${b.id}">
+                <div class="thumb-cover"><img src="${b.cover}" alt="${b.title}" loading="lazy" /></div>
+                <div class="row-copy">
+                  <div class="prog-top">
+                    <span class="row-title">${b.title}</span>
+                    <span class="prog-pct tabular">${pct}%</span>
+                  </div>
+                  <span class="row-author">${b.author}</span>
+                  <div class="prog-track"><div class="prog-fill" style="width:${pct}%"></div></div>
+                </div>
+              </button>
+            `;
+          })
+          .join("");
+      }
+
+      // Render Horizontal Cards Row ("You might like")
+      function renderCardsRow(list) {
+        document.getElementById("shelfHeading").textContent = TAB_LABELS[state.tab] || "You might like";
+        document.getElementById("shelfCount").textContent = `${list.length} ${list.length === 1 ? "title" : "titles"}`;
+        const row = document.getElementById("cardsRow");
+
+        if (!list.length) {
+          const isSavedTab = state.tab === "saved";
+          row.innerHTML = `
+            <div class="empty-state">
+              <h3>${isSavedTab ? "No saved ebooks yet" : "No ebooks match your search"}</h3>
+              <p>${isSavedTab ? "Tap the bookmark icon on any book to keep it handy in your reading list." : "Try another title, category, or reset your filter to browse the full PKOG Library collection."}</p>
+              <button class="btn-mint" id="resetFilterBtn" type="button">Show All Ebooks</button>
+            </div>
+          `;
+          document.getElementById("resetFilterBtn").addEventListener("click", () => {
+            state.tab = "all";
+            state.search = "";
+            document.getElementById("searchInput").value = "";
+            document.getElementById("searchClear").classList.remove("is-visible");
+            syncTabUI();
+            renderAll(true);
+          });
+          return;
+        }
+
+        row.innerHTML = list
+          .map((b) => {
+            const saved = state.savedIds.includes(b.id);
+            const isFeat = b.id === state.featuredId;
+            return `
+              <article class="ebook-card ${isFeat ? "is-featured" : ""}" data-select="${b.id}" style="--card-tint:${b.color}">
+                <button class="card-more" type="button" data-read="${b.id}" aria-label="Read ${b.title}" title="Read preview">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                    <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                  </svg>
+                </button>
+                <div class="card-book-stage">
+                  <div class="card-book-3d">
+                    <div class="book-spine-edge"><img src="${b.spine}" alt="" loading="lazy" /></div>
+                    <div class="book-cover-face"><img src="${b.cover}" alt="${b.title}" loading="lazy" /></div>
+                  </div>
+                </div>
+                <div class="card-footer">
+                  <div class="card-info">
+                    <h3 class="card-title">${b.title}</h3>
+                    <p class="card-sub tabular">${b.author.replace("Pst ", "")} · ${money(b.price)}</p>
+                  </div>
+                  <button class="card-bm ${saved ? "is-saved" : ""}" type="button" data-bm="${b.id}" aria-label="${saved ? "Unsave" : "Save"} ${b.title}">
+                    ${bookmarkIcon(saved)}
+                  </button>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      function syncBadges() {
+        const savedCount = state.savedIds.length;
+        const railBadge = document.getElementById("railSavedBadge");
+        railBadge.textContent = savedCount ? String(savedCount) : "";
+        railBadge.classList.toggle("is-hidden", savedCount === 0);
+
+        const cartQty = state.cart.reduce((s, it) => s + it.qty, 0);
+        const cartEl = document.getElementById("cartCount");
+        cartEl.textContent = String(cartQty);
+        cartEl.classList.toggle("is-zero", cartQty === 0);
+      }
+
+      function syncTabUI() {
+        document.querySelectorAll(".tab-btn").forEach((btn) => {
+          const active = btn.dataset.tab === state.tab;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-selected", String(active));
+        });
+        document.getElementById("railDiscover").classList.toggle("is-active", state.tab !== "saved");
+        document.getElementById("railSaved").classList.toggle("is-active", state.tab === "saved");
+        requestAnimationFrame(positionTabPill);
+      }
+
+      function renderAll(animateHero = false) {
+        const list = getFilteredBooks();
+        renderReleases(list);
+        renderCardsRow(list);
+        renderContinue();
+        renderHero(animateHero);
+        syncBadges();
+      }
+
+      // Toggle Bookmark
+      function toggleSave(id) {
+        const book = byId(id);
+        const exists = state.savedIds.includes(id);
+        if (exists) {
+          state.savedIds = state.savedIds.filter((x) => x !== id);
+          showToast(`Removed “${book.title}” from Saved`);
+        } else {
+          state.savedIds = [...state.savedIds, id];
+          showToast(`Saved “${book.title}”`);
+        }
+        saveJSON(SAVED_KEY, state.savedIds);
+        renderAll(false);
+        if (state.readerId === id) updateReaderSaveBtn();
+      }
+
+      // Cart Functions (shared with /archive.html)
+      function addToCart(id) {
+        const book = byId(id);
+        state.orderReceipt = null;
+        const found = state.cart.find((it) => it.id === id);
+        if (found) found.qty += 1;
+        else state.cart.push({ id, qty: 1 });
+        saveJSON(CART_KEY, state.cart);
+        syncBadges();
+        renderCart();
+        showToast(`Added “${book.title}” to Order`);
+      }
+
+      function renderCart() {
+        const container = document.getElementById("cartItems");
+        const footer = document.getElementById("cartFooter");
+
+        if (state.orderReceipt) {
+          container.innerHTML = `
+            <div class="confirm-box">
+              <h3>Order Confirmed</h3>
+              <p>Reference <strong class="tabular">${state.orderReceipt.ref}</strong></p>
+              <p class="row-author">${state.orderReceipt.count} item${state.orderReceipt.count === 1 ? "" : "s"} · ${money(state.orderReceipt.total)}</p>
+            </div>
+          `;
+          footer.style.display = "none";
+          return;
+        }
+
+        if (!state.cart.length) {
+          container.innerHTML = `<div class="empty-state" style="padding:3rem 1.4rem;"><h3>Your order bag is empty</h3><p>Add any PKOG ebook or edition from the showcase to begin an order.</p></div>`;
+          footer.style.display = "none";
+          return;
+        }
+
+        footer.style.display = "flex";
+        let subtotal = 0;
+        container.innerHTML = state.cart
+          .map((it) => {
+            const b = byId(it.id);
+            const line = b.price * it.qty;
+            subtotal += line;
+            return `
+              <div class="cart-row">
+                <div class="thumb-cover"><img src="${b.cover}" alt="${b.title}" /></div>
+                <div class="row-copy">
+                  <span class="row-title">${b.title}</span>
+                  <span class="row-author">${money(b.price)} each</span>
+                  <div class="qty-ctrl">
+                    <button class="qty-btn" type="button" data-qty-dec="${b.id}" aria-label="Decrease quantity">−</button>
+                    <span class="tabular" style="font-size:1.2rem;font-weight:600;min-width:1.8rem;text-align:center;">${it.qty}</span>
+                    <button class="qty-btn" type="button" data-qty-inc="${b.id}" aria-label="Increase quantity">+</button>
+                  </div>
+                </div>
+                <div>
+                  <div class="cart-price tabular">${money(line)}</div>
+                  <button class="remove-link" type="button" data-qty-rem="${b.id}">Remove</button>
+                </div>
+              </div>
+            `;
+          })
+          .join("");
+
+        document.getElementById("cartSubtotal").textContent = money(subtotal);
+      }
+
+      function openCart() {
+        renderCart();
+        document.getElementById("cartBackdrop").classList.add("is-open");
+        document.getElementById("cartDrawer").classList.add("is-open");
+      }
+
+      function closeCart() {
+        document.getElementById("cartBackdrop").classList.remove("is-open");
+        document.getElementById("cartDrawer").classList.remove("is-open");
+      }
+
+      // Reader Modal
+      function updateReaderSaveBtn() {
+        const saved = state.savedIds.includes(state.readerId);
+        document.getElementById("readerSaveBtn").textContent = saved ? "Saved ✓" : "Save";
+      }
+
+      function openReader(id) {
+        const b = byId(id);
+        state.readerId = b.id;
+        state.featuredId = b.id;
+
+        if (!state.progress[b.id]) {
+          state.progress[b.id] = 10;
+          saveJSON(PROGRESS_KEY, state.progress);
+        }
+        const pct = state.progress[b.id] || 0;
+
+        document.getElementById("readerCoverImg").src = b.cover;
+        document.getElementById("readerCoverImg").alt = b.title;
+        document.getElementById("readerSpineImg").src = b.spine;
+        document.getElementById("readerTitle").textContent = b.title;
+        document.getElementById("readerAuthor").textContent = b.author;
+        document.getElementById("readerKicker").textContent = `Reading Preview · ${b.category}`;
+        document.getElementById("readerCatLine").textContent = `${b.category} · ${b.year}`;
+        document.getElementById("readerCartBtn").textContent = `Add to Order · ${money(b.price)}`;
+        document.getElementById("readerProgSlider").value = pct;
+        document.getElementById("readerProgVal").textContent = `${pct}%`;
+
+        const body = document.getElementById("readerBody");
+        body.style.setProperty("--reader-size", `${state.readerFontRem}rem`);
+        body.innerHTML = `<h2>Chapter I — ${b.title}</h2>${b.excerpt.map((p) => `<p>${p}</p>`).join("")}`;
+
+        updateReaderSaveBtn();
+        renderAll(false);
+        document.getElementById("readerModal").classList.add("is-open");
+      }
+
+      function closeReader() {
+        document.getElementById("readerModal").classList.remove("is-open");
+        state.readerId = null;
+      }
+
+      // Wire Events
+      function stepHero(dir) {
+        const filtered = getFilteredBooks();
+        const pool = filtered.length ? filtered : BOOKS;
+        const idx = Math.max(0, pool.findIndex((b) => b.id === state.featuredId));
+        const next = pool[(idx + dir + pool.length) % pool.length];
+        state.featuredId = next.id;
+        renderReleases(filtered);
+        renderCardsRow(filtered);
+        renderHero(true);
+      }
+
+      function wireEvents() {
+        // Tabs
+        document.getElementById("tabBar").addEventListener("click", (e) => {
+          const btn = e.target.closest(".tab-btn");
+          if (!btn) return;
+          state.tab = btn.dataset.tab;
+          syncTabUI();
+          renderAll(true);
+        });
+
+        // Rail Discover / Saved / Light
+        document.getElementById("railDiscover").addEventListener("click", () => {
+          state.tab = "all";
+          syncTabUI();
+          renderAll(true);
+        });
+        document.getElementById("railSaved").addEventListener("click", () => {
+          state.tab = "saved";
+          syncTabUI();
+          renderAll(true);
+        });
+
+        const lightPop = document.getElementById("lightPopover");
+        const railLight = document.getElementById("railLight");
+        railLight.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const open = lightPop.classList.toggle("is-open");
+          railLight.setAttribute("aria-expanded", String(open));
+        });
+        document.addEventListener("click", (e) => {
+          if (!lightPop.contains(e.target) && e.target !== railLight) {
+            lightPop.classList.remove("is-open");
+            railLight.setAttribute("aria-expanded", "false");
+          }
+        });
+
+        // Brightness sliders & presets
+        document.getElementById("miniBrightSlider").addEventListener("input", (e) => applyBrightness(e.target.value));
+        document.getElementById("popBrightSlider").addEventListener("input", (e) => applyBrightness(e.target.value));
+        document.querySelectorAll(".light-preset").forEach((btn) => {
+          btn.addEventListener("click", () => applyBrightness(btn.dataset.bright, true));
+        });
+
+        // Search
+        const searchInput = document.getElementById("searchInput");
+        const searchClear = document.getElementById("searchClear");
+        searchInput.addEventListener("input", () => {
+          state.search = searchInput.value;
+          searchClear.classList.toggle("is-visible", state.search.length > 0);
+          renderAll(false);
+        });
+        searchClear.addEventListener("click", () => {
+          searchInput.value = "";
+          state.search = "";
+          searchClear.classList.remove("is-visible");
+          renderAll(true);
+          searchInput.focus();
+        });
+
+        // Sort
+        document.getElementById("sortSelect").addEventListener("change", (e) => {
+          state.sort = e.target.value;
+          renderAll(false);
+        });
+
+        // Hero Controls
+        document.getElementById("heroPrev").addEventListener("click", () => stepHero(-1));
+        document.getElementById("heroNext").addEventListener("click", () => stepHero(1));
+        document.getElementById("heroReadBtn").addEventListener("click", () => openReader(state.featuredId));
+        document.getElementById("heroBookBtn").addEventListener("click", () => openReader(state.featuredId));
+        document.getElementById("heroBookBtn").addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            openReader(state.featuredId);
+          }
+        });
+        document.getElementById("heroSaveBtn").addEventListener("click", () => toggleSave(state.featuredId));
+        document.getElementById("heroCartBtn").addEventListener("click", () => addToCart(state.featuredId));
+
+        // Delegated click for releases, cards, continue reading
+        document.getElementById("mainWindow").addEventListener("click", (e) => {
+          const bm = e.target.closest("[data-bm]");
+          if (bm) {
+            e.stopPropagation();
+            toggleSave(bm.dataset.bm);
+            return;
+          }
+          const rd = e.target.closest("[data-read]");
+          if (rd) {
+            e.stopPropagation();
+            openReader(rd.dataset.read);
+            return;
+          }
+          const sel = e.target.closest("[data-select]");
+          if (sel) {
+            const id = sel.dataset.select;
+            if (state.featuredId !== id) {
+              state.featuredId = id;
+              renderAll(true);
+            } else {
+              openReader(id);
+            }
+          }
+        });
+
+        // Reader Modal Controls
+        document.getElementById("readerCloseBtn").addEventListener("click", closeReader);
+        document.getElementById("readerModal").addEventListener("click", (e) => {
+          if (e.target.id === "readerModal") closeReader();
+        });
+        document.getElementById("readerSaveBtn").addEventListener("click", () => {
+          if (state.readerId) toggleSave(state.readerId);
+        });
+        document.getElementById("readerCartBtn").addEventListener("click", () => {
+          if (state.readerId) addToCart(state.readerId);
+        });
+        document.getElementById("fontIncBtn").addEventListener("click", () => {
+          state.readerFontRem = Math.min(2.15, +(state.readerFontRem + 0.14).toFixed(2));
+          document.getElementById("readerBody").style.setProperty("--reader-size", `${state.readerFontRem}rem`);
+        });
+        document.getElementById("fontDecBtn").addEventListener("click", () => {
+          state.readerFontRem = Math.max(1.24, +(state.readerFontRem - 0.14).toFixed(2));
+          document.getElementById("readerBody").style.setProperty("--reader-size", `${state.readerFontRem}rem`);
+        });
+        document.getElementById("readerProgSlider").addEventListener("input", (e) => {
+          if (!state.readerId) return;
+          const v = Number(e.target.value);
+          state.progress[state.readerId] = v;
+          document.getElementById("readerProgVal").textContent = `${v}%`;
+          saveJSON(PROGRESS_KEY, state.progress);
+          renderContinue();
+        });
+        document.getElementById("readerMarkDone").addEventListener("click", () => {
+          if (!state.readerId) return;
+          state.progress[state.readerId] = 100;
+          document.getElementById("readerProgSlider").value = 100;
+          document.getElementById("readerProgVal").textContent = "100%";
+          saveJSON(PROGRESS_KEY, state.progress);
+          renderContinue();
+          showToast("Marked 100% finished");
+        });
+
+        // Cart Drawer Controls
+        document.getElementById("cartTrigger").addEventListener("click", openCart);
+        document.getElementById("cartCloseBtn").addEventListener("click", closeCart);
+        document.getElementById("cartBackdrop").addEventListener("click", closeCart);
+        document.getElementById("cartItems").addEventListener("click", (e) => {
+          const dec = e.target.closest("[data-qty-dec]");
+          const inc = e.target.closest("[data-qty-inc]");
+          const rem = e.target.closest("[data-qty-rem]");
+          if (dec) {
+            const it = state.cart.find((x) => x.id === dec.dataset.qtyDec);
+            if (it) {
+              it.qty -= 1;
+              if (it.qty <= 0) state.cart = state.cart.filter((x) => x.id !== it.id);
+            }
+          } else if (inc) {
+            const it = state.cart.find((x) => x.id === inc.dataset.qtyInc);
+            if (it) it.qty += 1;
+          } else if (rem) {
+            state.cart = state.cart.filter((x) => x.id !== rem.dataset.qtyRem);
+          } else {
+            return;
+          }
+          saveJSON(CART_KEY, state.cart);
+          syncBadges();
+          renderCart();
+        });
+
+        document.getElementById("checkoutBtn").addEventListener("click", () => {
+          if (!state.cart.length) return;
+          const total = state.cart.reduce((s, it) => s + byId(it.id).price * it.qty, 0);
+          const count = state.cart.reduce((s, it) => s + it.qty, 0);
+          const ref = `PKOG-${Math.floor(100000 + Math.random() * 899999)}`;
+          state.orderReceipt = { ref, count, total };
+          state.cart = [];
+          saveJSON(CART_KEY, state.cart);
+          syncBadges();
+          renderCart();
+          showToast(`Order ${ref} confirmed`);
+        });
+
+        // Keyboard shortcuts
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            closeReader();
+            closeCart();
+            lightPop.classList.remove("is-open");
+          } else if (!state.readerId && document.activeElement !== searchInput) {
+            if (e.key === "ArrowRight") stepHero(1);
+            else if (e.key === "ArrowLeft") stepHero(-1);
+          }
+        });
+
+        window.addEventListener("resize", () => requestAnimationFrame(positionTabPill));
+      }
+
+      // Subtle Spatial 3D Mouse Tilt (HAVEN)
+      function initParallax() {
+        const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const small = () => window.innerWidth <= 900;
+        if (reduce) return;
+
+        const rig = document.getElementById("spatialRig");
+        let tx = 0, ty = 0, rx = 0, ry = 0;
+
+        window.addEventListener("pointermove", (e) => {
+          if (small()) return;
+          const nx = (e.clientX / window.innerWidth) * 2 - 1;
+          const ny = (e.clientY / window.innerHeight) * 2 - 1;
+          ty = nx * 2.4;
+          tx = -ny * 1.8;
+        });
+
+        window.addEventListener("pointerleave", () => {
+          tx = 0;
+          ty = 0;
+        });
+
+        function tick() {
+          if (!small()) {
+            rx += (tx - rx) * 0.05;
+            ry += (ty - ry) * 0.05;
+            rig.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
+          } else {
+            rig.style.transform = "";
+          }
+          requestAnimationFrame(tick);
+        }
+        requestAnimationFrame(tick);
+      }
+
+      // Preload cover & spine art for smooth transitions
+      BOOKS.forEach((b) => {
+        const c = new Image(); c.src = b.cover;
+        const s = new Image(); s.src = b.spine;
+      });
+
+      // Boot
+      hydrateState();
+      applyBrightness(state.brightness, false);
+      wireEvents();
+      syncTabUI();
+      renderAll(false);
+      initParallax();
+      setTimeout(positionTabPill, 160);
+    })();
+  </script>
+</body>
+</html>

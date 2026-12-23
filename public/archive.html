@@ -1,0 +1,4610 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="referrer" content="no-referrer" />
+    <title>PKOG Library — Explore the Books</title>
+    <meta name="theme-color" content="#6DAAC4" id="meta-theme-color" />
+    <meta
+      name="description"
+      content="Explore the PKOG Library curved 3D bookshelf featuring books by Pst Kelvin Offeh-Gyimah."
+    />
+    <meta property="og:title" content="PKOG Library — Explore the Books" />
+    <meta
+      property="og:description"
+      content="Explore the PKOG Library curved 3D bookshelf featuring books by Pst Kelvin Offeh-Gyimah."
+    />
+    <meta property="og:type" content="website" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@400;500;600&family=Bebas+Neue&family=DM+Mono:wght@400;500&family=Inter+Tight:wght@500;600;800&family=Newsreader:ital,opsz,wght@0,6..72,400;1,6..72,400&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
+    />
+    <style>
+      /* Aero Drift animated theme color custom properties */
+      @property --bgA    { syntax: '<color>'; inherits: true; initial-value: #6DAAC4; }
+      @property --bgB    { syntax: '<color>'; inherits: true; initial-value: #DCF0F6; }
+      @property --bgDeep { syntax: '<color>'; inherits: true; initial-value: #3A7999; }
+      @property --glow   { syntax: '<color>'; inherits: true; initial-value: #F0FAFF; }
+      @property --ink    { syntax: '<color>'; inherits: true; initial-value: #0E2D3D; }
+      @property --sub    { syntax: '<color>'; inherits: true; initial-value: #285269; }
+      @property --esp    { syntax: '<color>'; inherits: true; initial-value: #0E2D3D; }
+      @property --gold   { syntax: '<color>'; inherits: true; initial-value: #6ED8D6; }
+      @property --burnt  { syntax: '<color>'; inherits: true; initial-value: #1B6470; }
+      @property --tip    { syntax: '<color>'; inherits: true; initial-value: #39B4B8; }
+      @property --pale   { syntax: '<color>'; inherits: true; initial-value: #E8F6FA; }
+      @property --sh     { syntax: '<color>'; inherits: true; initial-value: #0C2A3B; }
+      @property --disc   { syntax: '<color>'; inherits: true; initial-value: #E4F3F8; }
+      @property --keyInk { syntax: '<color>'; inherits: true; initial-value: #0E2D3D; }
+      @property --hexS   { syntax: '<color>'; inherits: true; initial-value: #0E2D3D; }
+
+      :root {
+        --bgA: #6DAAC4;
+        --bgB: #DCF0F6;
+        --bgDeep: #3A7999;
+        --glow: #F0FAFF;
+        --ink: #0E2D3D;
+        --sub: #285269;
+        --esp: #0E2D3D;
+        --gold: #6ED8D6;
+        --burnt: #1B6470;
+        --tip: #39B4B8;
+        --pale: #E8F6FA;
+        --sh: #0C2A3B;
+        --disc: #E4F3F8;
+        --keyInk: #0E2D3D;
+        --hexS: #0E2D3D;
+
+        --bg: var(--bgA);
+        --paper: var(--bgB);
+        --sheet: var(--bgB);
+        --muted: var(--sub);
+        --cobalt: var(--ink);
+        --accent: var(--burnt);
+        --rule: color-mix(in srgb, var(--ink) 52%, transparent);
+        --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        --H: min(47vh, 33vw);
+        --cy: 42%;
+        --ws: 70px;
+        --d: 210px;
+
+        transition:
+          --bgA 1.1s cubic-bezier(.45,0,.25,1),
+          --bgB 1.1s cubic-bezier(.45,0,.25,1),
+          --bgDeep 1.1s cubic-bezier(.45,0,.25,1),
+          --glow 1.1s cubic-bezier(.45,0,.25,1),
+          --ink 1.1s cubic-bezier(.45,0,.25,1),
+          --sub 1.1s cubic-bezier(.45,0,.25,1),
+          --esp 1.1s cubic-bezier(.45,0,.25,1),
+          --gold 1.1s cubic-bezier(.45,0,.25,1),
+          --burnt 1.1s cubic-bezier(.45,0,.25,1),
+          --tip 1.1s cubic-bezier(.45,0,.25,1),
+          --pale 1.1s cubic-bezier(.45,0,.25,1),
+          --sh 1.1s cubic-bezier(.45,0,.25,1),
+          --disc 1.1s cubic-bezier(.45,0,.25,1),
+          --keyInk 1.1s cubic-bezier(.45,0,.25,1),
+          --hexS 1.1s cubic-bezier(.45,0,.25,1);
+      }
+
+      :root.notr {
+        transition: none !important;
+      }
+
+      @media (max-width: 767px) {
+        :root {
+          --H: min(68vw, 39svh);
+          --cy: 42%;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        width: 100%;
+        height: 100%;
+        background: var(--bgA);
+        color: var(--ink);
+        font-family: "Inter Tight", system-ui, sans-serif;
+        overflow: hidden;
+        user-select: none;
+        -webkit-user-select: none;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        cursor: default;
+      }
+
+      button,
+      a,
+      .tl-hit,
+      .tape {
+        cursor: pointer;
+      }
+
+      button {
+        background: none;
+        border: 0;
+        padding: 0;
+        color: inherit;
+        font: inherit;
+      }
+
+      a {
+        color: inherit;
+        text-decoration: none;
+      }
+
+      button:focus-visible,
+      a:focus-visible,
+      [tabindex]:focus-visible {
+        outline: 1.5px solid var(--cobalt);
+        outline-offset: 4px;
+      }
+
+      /* Typography helpers */
+      .lbl {
+        font-family: "Inter Tight", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: 10.5px;
+        line-height: 1;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        white-space: nowrap;
+      }
+
+      .box {
+        display: inline-flex;
+        align-items: center;
+        height: 28px;
+        padding: 0 12px;
+        border: 1px solid var(--rule);
+      }
+
+      /* Paper grain overlay */
+      .grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        z-index: 40;
+        mix-blend-mode: multiply;
+        opacity: 0.28;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .38 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+        background-size: 220px 220px;
+      }
+
+      /* Aero Drift layered stage background driven by active category palette */
+      .aero-bg {
+        position: fixed;
+        inset: 0;
+        z-index: 0;
+        pointer-events: none;
+        background:
+          radial-gradient(62% 40% at 50% 0%, color-mix(in srgb, var(--bgDeep) 34%, transparent), transparent 72%),
+          radial-gradient(72% 30% at 50% 48%, color-mix(in srgb, var(--glow) 64%, transparent), transparent 76%),
+          radial-gradient(52% 24% at 50% 100%, color-mix(in srgb, var(--bgDeep) 28%, transparent), transparent 75%),
+          linear-gradient(180deg,
+            color-mix(in oklab, var(--bgA) 92%, var(--bgDeep)) 0%,
+            var(--bgA) 18%,
+            color-mix(in oklab, var(--bgA) 56%, var(--bgB)) 38%,
+            var(--bgB) 52%,
+            color-mix(in oklab, var(--bgA) 32%, var(--bgB)) 68%,
+            color-mix(in oklab, var(--bgA) 80%, var(--bgDeep)) 88%,
+            var(--bgDeep) 100%
+          );
+      }
+
+      /* PKOG Library Top Navigation Bar (matches landing page) */
+      header.nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 30;
+        display: flex;
+        align-items: center;
+        padding: clamp(18px, 2.4vw, 28px) clamp(18px, 3vw, 40px);
+        font: 400 14px/1 "Barlow Condensed", "Inter Tight", sans-serif;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .brand-lockup {
+        --logo-h: clamp(27px, 2.75vw, 35px);
+        display: inline-flex;
+        align-items: flex-start;
+        gap: clamp(7px, 0.7vw, 10px);
+        text-decoration: none;
+        color: var(--ink);
+        flex-shrink: 0;
+      }
+
+      .brand-logo-wrap {
+        position: relative;
+        display: inline-block;
+        flex-shrink: 0;
+        line-height: 0;
+      }
+
+      .brand-logo {
+        height: var(--logo-h);
+        width: auto;
+        display: block;
+        opacity: 0;
+      }
+
+      .brand-logo-wrap::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 1;
+        background: var(--ink);
+        -webkit-mask-image: url("/pkog-logo-ink.png");
+        mask-image: url("/pkog-logo-ink.png");
+        -webkit-mask-size: 100% 100%;
+        mask-size: 100% 100%;
+        -webkit-mask-repeat: no-repeat;
+        mask-repeat: no-repeat;
+        transition: background-color 1.1s cubic-bezier(.45,0,.25,1);
+      }
+
+      .brand-word {
+        font-family: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+        font-weight: 400;
+        font-size: calc(var(--logo-h) * 0.9);
+        line-height: 0.72;
+        letter-spacing: 0.09em;
+        color: var(--ink);
+        margin-top: calc(var(--logo-h) * 0.045);
+        transition: color 0.6s var(--ease), filter 0.6s var(--ease);
+      }
+
+      .nav-links {
+        display: flex;
+        align-items: center;
+        margin-left: auto;
+        gap: clamp(16px, 2.4vw, 34px);
+        margin-right: 0;
+        list-style: none;
+        padding: 0;
+      }
+
+      .nav-links > li {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+      }
+
+      .nav-links a,
+      .nav-links button {
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        padding: 8px 0;
+        color: var(--ink);
+        text-decoration: none;
+        border-bottom: 2px solid transparent;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        transition: color 0.55s var(--ease), border-color 0.35s var(--ease), background-color 0.3s var(--ease);
+        white-space: nowrap;
+      }
+
+      .nav-links a:hover,
+      .nav-links a[aria-current="page"],
+      .nav-links button:hover,
+      .nav-links button[aria-expanded="true"] {
+        border-bottom-color: currentColor;
+      }
+
+      .nav-sort-chev {
+        width: 11px;
+        height: 11px;
+        transition: transform 0.25s var(--ease);
+      }
+
+      .nav-sort-btn[aria-expanded="true"] .nav-sort-chev {
+        transform: rotate(180deg);
+      }
+
+      .nav-sort-menu {
+        position: absolute;
+        top: calc(100% + 10px);
+        right: 0;
+        min-width: 204px;
+        padding: 8px;
+        border-radius: 10px;
+        border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+        background: color-mix(in srgb, var(--bgB) 94%, transparent);
+        backdrop-filter: blur(16px);
+        -webkit-backdrop-filter: blur(16px);
+        box-shadow: 0 18px 40px -16px color-mix(in srgb, var(--sh) 36%, transparent);
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+        opacity: 0;
+        visibility: hidden;
+        transform: translateY(-6px);
+        transition: opacity 0.22s var(--ease), transform 0.24s var(--ease), visibility 0.22s;
+        z-index: 60;
+      }
+
+      .nav-sort-menu.open {
+        opacity: 1;
+        visibility: visible;
+        transform: translateY(0);
+      }
+
+      .nav-sort-menu button {
+        width: 100%;
+        justify-content: space-between;
+        padding: 10px 12px !important;
+        border: 0 !important;
+        border-radius: 6px;
+        font-size: 13px;
+        letter-spacing: 0.08em;
+        color: var(--ink);
+        background: transparent;
+      }
+
+      .nav-sort-menu button:hover {
+        background: color-mix(in srgb, var(--ink) 10%, transparent);
+      }
+
+      .nav-sort-menu button.is-active {
+        background: var(--ink);
+        color: var(--bgB);
+      }
+
+      .nav-order-btn {
+        min-height: 36px;
+        padding: 0 14px !important;
+        border: 1px solid var(--ink) !important;
+        border-radius: 999px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-weight: 500;
+      }
+
+      .nav-order-btn:hover {
+        background: var(--ink);
+        color: var(--bgB);
+      }
+
+      .nav-cart-icon {
+        width: 15px;
+        height: 15px;
+        flex-shrink: 0;
+      }
+
+      .cart-badge {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-width: 18px;
+        height: 18px;
+        padding: 0 5px;
+        border-radius: 999px;
+        background: var(--ink);
+        color: var(--bgB);
+        font-family: "Inter Tight", sans-serif;
+        font-size: 10px;
+        font-weight: 700;
+        line-height: 1;
+        letter-spacing: 0;
+        transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+      }
+
+      .nav-order-btn:hover .cart-badge {
+        background: var(--bgB);
+        color: var(--ink);
+      }
+
+      .cart-badge[hidden] {
+        display: none;
+      }
+
+      .nav-actions {
+        display: none;
+        align-items: center;
+        gap: 10px;
+        flex-shrink: 0;
+        margin-left: auto;
+      }
+
+      /* Mobile Hamburger Toggle & Drawer */
+      .nav-toggle {
+        display: none;
+        align-items: center;
+        justify-content: center;
+        flex-direction: column;
+        gap: 5px;
+        width: 38px;
+        height: 36px;
+        padding: 0;
+        border: 1px solid var(--ink);
+        background: transparent;
+        transition: border-color 0.45s var(--ease), background-color 0.45s var(--ease);
+      }
+
+      .nav-toggle span {
+        display: block;
+        width: 18px;
+        height: 1.5px;
+        background: var(--ink);
+        transition: transform 0.28s var(--ease), opacity 0.22s var(--ease), background-color 0.45s var(--ease);
+      }
+
+      .nav-toggle.open span:nth-child(1) {
+        transform: translateY(6.5px) rotate(45deg);
+      }
+
+      .nav-toggle.open span:nth-child(2) {
+        opacity: 0;
+      }
+
+      .nav-toggle.open span:nth-child(3) {
+        transform: translateY(-6.5px) rotate(-45deg);
+      }
+
+      .mobile-menu {
+        display: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        :root {
+          transition: none !important;
+        }
+      }
+
+      /* Floor shadow */
+      .floor-shadow {
+        position: fixed;
+        left: 50%;
+        top: calc(var(--cy) + var(--H) * 0.47);
+        transform: translateX(-50%);
+        width: min(96vw, calc(var(--H) * 3.6));
+        height: calc(var(--H) * 0.26);
+        background: radial-gradient(
+          50% 50% at 50% 40%,
+          color-mix(in srgb, var(--sh) 32%, transparent),
+          color-mix(in srgb, var(--sh) 11%, transparent) 55%,
+          transparent 72%
+        );
+        pointer-events: none;
+        z-index: 5;
+      }
+
+      /* Probe for exact H measurement */
+      #h-probe {
+        position: fixed;
+        left: -9999px;
+        top: 0;
+        width: 1px;
+        height: var(--H);
+        pointer-events: none;
+        visibility: hidden;
+      }
+
+      /* 3D Curved Shelf */
+      .shelf {
+        position: fixed;
+        left: 0;
+        right: 0;
+        top: calc(var(--cy) - var(--H) / 2 - 50px);
+        height: calc(var(--H) + 100px);
+        perspective: 2000px;
+        perspective-origin: 50% 50%;
+        z-index: 10;
+        touch-action: pan-y;
+      }
+
+      .stage {
+        position: absolute;
+        left: 50%;
+        top: 50%;
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+      }
+
+      .tape {
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 0;
+        height: 0;
+        transform-style: preserve-3d;
+        will-change: transform;
+      }
+
+      .face {
+        position: absolute;
+        height: var(--H);
+        top: calc(var(--H) * -0.5);
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 2px;
+        background-repeat: no-repeat;
+      }
+
+      .face::after {
+        content: "";
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        background: #000;
+        opacity: var(--shade, 0);
+        pointer-events: none;
+      }
+
+      .face.sp {
+        width: var(--ws);
+        left: calc(var(--ws) * -0.5);
+        transform: translateZ(calc(var(--d) * 0.5));
+      }
+
+      .face.cv {
+        width: var(--d);
+        left: calc(var(--d) * -0.5);
+        transform: rotateY(90deg) translateZ(calc(var(--ws) * 0.5));
+        box-shadow:
+          inset 10px 0 18px -10px rgba(0, 0, 0, 0.42),
+          0 28px 46px -26px color-mix(in srgb, var(--sh) 52%, transparent);
+      }
+
+      .face.pg {
+        width: var(--ws);
+        height: calc(var(--H) - 4px);
+        top: calc((var(--H) - 4px) * -0.5);
+        left: calc(var(--ws) * -0.5);
+        transform: rotateY(180deg) translateZ(calc(var(--d) * 0.5 - 2px));
+        background:
+          linear-gradient(
+            90deg,
+            rgba(48, 36, 26, 0.34) 0%,
+            rgba(255, 255, 255, 0) 14%,
+            rgba(255, 255, 255, 0) 86%,
+            rgba(48, 36, 26, 0.36) 100%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            #f8f5ee 0px,
+            #f8f5ee 1.5px,
+            #d6cfc2 1.5px,
+            #d6cfc2 2.5px,
+            #f0ece2 2.5px,
+            #f0ece2 4px
+          );
+        border-left: 2px solid rgba(36, 26, 18, 0.72);
+        border-right: 2px solid rgba(36, 26, 18, 0.72);
+        box-shadow: inset 0 2px 4px rgba(32, 24, 18, 0.2), inset 0 -2px 4px rgba(32, 24, 18, 0.2);
+      }
+
+      .face.pg-top,
+      .face.pg-bot {
+        width: var(--ws);
+        height: calc(var(--d) - 4px);
+        top: calc((var(--d) - 4px) * -0.5);
+        left: calc(var(--ws) * -0.5);
+        background:
+          linear-gradient(
+            180deg,
+            rgba(48, 36, 26, 0.3) 0%,
+            rgba(255, 255, 255, 0) 20%,
+            rgba(255, 255, 255, 0) 80%,
+            rgba(48, 36, 26, 0.32) 100%
+          ),
+          repeating-linear-gradient(
+            90deg,
+            #e7dfd0 0px,
+            #e7dfd0 1.5px,
+            #cabfa8 1.5px,
+            #cabfa8 2.5px,
+            #ddd4c3 2.5px,
+            #ddd4c3 4px
+          );
+        border-left: 2px solid rgba(36, 26, 18, 0.68);
+        border-right: 2px solid rgba(36, 26, 18, 0.68);
+        box-shadow: inset 0 0 6px rgba(32, 24, 18, 0.22);
+      }
+
+      .face.pg-top {
+        transform: rotateX(90deg) translateZ(calc(var(--H) * 0.5 - 2px));
+        visibility: hidden;
+      }
+
+      .face.pg-bot {
+        transform: rotateX(-90deg) translateZ(calc(var(--H) * 0.5 - 2px));
+        visibility: hidden;
+      }
+
+      /* Play ring */
+      .play-ring {
+        position: fixed;
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        border: 1px solid var(--cobalt);
+        background: color-mix(in srgb, var(--bgB) 88%, transparent);
+        color: var(--ink);
+        display: grid;
+        place-items: center;
+        z-index: 15;
+        pointer-events: none;
+        transform: translate(-50%, -50%) scale(0);
+        will-change: transform;
+      }
+
+      .play-ring svg {
+        transform: translateX(1px);
+      }
+
+      /* Caption */
+      .caption {
+        position: fixed;
+        left: 50%;
+        top: calc(var(--cy) + var(--H) / 2 + 2.8vh);
+        transform: translateX(-50%);
+        display: grid;
+        justify-items: center;
+        gap: 8px;
+        z-index: 15;
+        pointer-events: none;
+        text-align: center;
+      }
+
+      .mask {
+        position: relative;
+        overflow: hidden;
+        width: min(80vw, 640px);
+        display: grid;
+        place-items: center;
+      }
+
+      .mask > span {
+        grid-area: 1 / 1;
+        display: block;
+        will-change: transform;
+      }
+
+      .cap-title-mask {
+        min-height: 1.12em;
+      }
+
+      .cap-title {
+        font-family: "Inter Tight", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: clamp(28px, 3.4vw, 46px);
+        line-height: 1.08;
+        letter-spacing: -0.015em;
+        color: var(--cobalt);
+        white-space: nowrap;
+        transition: color 0.8s var(--ease);
+      }
+
+      .cap-sub {
+        font-size: 9.5px;
+        letter-spacing: 0.24em;
+        color: var(--cobalt);
+        transition: color 0.8s var(--ease);
+      }
+
+      .cap-rule {
+        width: 18px;
+        height: 1px;
+        background: var(--cobalt);
+        transition: background-color 0.8s var(--ease);
+      }
+
+      .cap-year {
+        font-family: "Inter Tight", system-ui, sans-serif;
+        font-weight: 500;
+        font-size: 10.5px;
+        line-height: 1;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+        transition: color 0.8s var(--ease);
+      }
+
+      /* Navigation Arrows */
+      .arrow-btn {
+        position: fixed;
+        top: calc(var(--cy) + var(--H) / 2 + 2.8vh);
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--cobalt);
+        z-index: 16;
+        transform: translateX(-50%);
+        transition: transform 0.25s var(--ease);
+      }
+
+      .arrow-prev {
+        left: calc(50% - min(19vw, 250px));
+      }
+
+      .arrow-next {
+        left: calc(50% + min(19vw, 250px));
+      }
+
+      .arrow-prev:hover {
+        transform: translateX(calc(-50% - 3px));
+      }
+
+      .arrow-next:hover {
+        transform: translateX(calc(-50% + 3px));
+      }
+
+      .arrow-btn.is-disabled {
+        opacity: 0.22;
+        pointer-events: none;
+      }
+
+      /* Empty category Coming Soon showcase */
+      .empty-stage {
+        position: fixed;
+        left: 50%;
+        top: 44%;
+        transform: translate(-50%, -48%);
+        width: min(88vw, 620px);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 14px;
+        z-index: 16;
+        padding: clamp(28px, 4vw, 44px) clamp(22px, 4vw, 42px);
+        border: 1px solid color-mix(in srgb, var(--ink) 20%, transparent);
+        background: color-mix(in srgb, var(--bgB) 46%, transparent);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        box-shadow: 0 28px 60px -32px color-mix(in srgb, var(--sh) 36%, transparent);
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.4s var(--ease), transform 0.45s var(--ease), border-color 0.6s var(--ease), background-color 0.6s var(--ease);
+      }
+
+      .empty-stage.is-visible {
+        opacity: 1;
+        pointer-events: auto;
+        transform: translate(-50%, -50%);
+      }
+
+      .empty-kicker {
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 600;
+        font-size: 10px;
+        letter-spacing: 0.2em;
+        text-transform: uppercase;
+        color: var(--sub);
+      }
+
+      .empty-title {
+        margin: 0;
+        font-family: "Playfair Display", Georgia, serif;
+        font-style: italic;
+        font-weight: 500;
+        font-size: clamp(38px, 5.4vw, 62px);
+        line-height: 1.02;
+        letter-spacing: -0.02em;
+        color: var(--ink);
+      }
+
+      .empty-cat {
+        margin: 0;
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 600;
+        font-size: clamp(14px, 1.5vw, 18px);
+        letter-spacing: -0.01em;
+        color: var(--ink);
+      }
+
+      .empty-sub {
+        margin: 0;
+        max-width: 42ch;
+        font-size: 13px;
+        line-height: 1.55;
+        color: var(--sub);
+      }
+
+      .empty-list {
+        list-style: none;
+        margin: 6px 0 4px;
+        padding: 12px 0 0;
+        width: 100%;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 12px;
+        font-size: 11px;
+        color: var(--sub);
+      }
+
+      .empty-list li {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+      }
+
+      .empty-list li::before {
+        content: "";
+        width: 4px;
+        height: 4px;
+        border-radius: 50%;
+        background: var(--gold);
+      }
+
+      .empty-cta {
+        margin-top: 6px;
+        display: inline-flex;
+        align-items: center;
+        height: 36px;
+        padding: 0 20px;
+        border: 1px solid var(--ink);
+        color: var(--ink);
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 600;
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        transition: background-color 0.25s var(--ease), color 0.25s var(--ease);
+      }
+
+      .empty-cta:hover {
+        background: var(--ink);
+        color: var(--bgB);
+      }
+
+      .empty-cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px;
+        margin-top: 6px;
+      }
+
+      .empty-cta-row .empty-cta {
+        margin-top: 0;
+      }
+
+      .empty-cta.is-solid {
+        background: var(--ink);
+        color: var(--bgB);
+      }
+
+      .empty-cta.is-solid:hover {
+        opacity: 0.88;
+      }
+
+      .archive-sheet.is-open.is-coming-soon {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 80px 20px 40px;
+        background: color-mix(in srgb, var(--bgA) 58%, transparent);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+      }
+
+      .archive-sheet.is-coming-soon .archive-inner {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 100%;
+      }
+
+      .archive-sheet.is-coming-soon .empty-stage {
+        position: relative;
+        left: auto;
+        top: auto;
+        transform: none;
+        opacity: 1;
+        pointer-events: auto;
+      }
+
+      .caption.is-hidden,
+      .floor-shadow.is-hidden {
+        opacity: 0 !important;
+        pointer-events: none !important;
+      }
+
+      .caption,
+      .floor-shadow {
+        transition: opacity 0.35s var(--ease);
+      }
+
+      /* Category Timeline ruler */
+      .timeline {
+        position: fixed;
+        left: 36px;
+        right: 36px;
+        bottom: 58px;
+        height: 54px;
+        z-index: 20;
+        touch-action: none;
+      }
+
+      .tl-line {
+        position: absolute;
+        left: 0;
+        right: 0;
+        top: 16px;
+        height: 2px;
+        background: color-mix(in srgb, var(--ink) 28%, transparent);
+        border-radius: 2px;
+        pointer-events: none;
+      }
+
+      .tl-fill {
+        position: absolute;
+        left: 0;
+        top: 16px;
+        height: 2px;
+        width: 0%;
+        background: var(--ink);
+        border-radius: 2px;
+        pointer-events: none;
+      }
+
+      .tl-tick {
+        position: absolute;
+        top: 12px;
+        width: 2px;
+        height: 10px;
+        border-radius: 1px;
+        background: color-mix(in srgb, var(--ink) 45%, transparent);
+        transform: translateX(-50%);
+        pointer-events: none;
+        transition: background-color 0.35s var(--ease), height 0.35s var(--ease);
+      }
+
+      .tl-tick.has-books {
+        height: 13px;
+        background: color-mix(in srgb, var(--ink) 72%, transparent);
+      }
+
+      .tl-tick.active {
+        height: 17px;
+        background: var(--ink);
+      }
+
+      .tl-year {
+        position: absolute;
+        bottom: 2px;
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 600;
+        font-size: 9.5px;
+        line-height: 1.15;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: color-mix(in srgb, var(--ink) 62%, transparent);
+        transform: translateX(-50%);
+        pointer-events: none;
+        white-space: nowrap;
+        transition: color 0.35s var(--ease), transform 0.35s var(--ease);
+      }
+
+      .tl-year.active {
+        color: var(--ink);
+        font-weight: 800;
+      }
+
+      .tl-year.first {
+        left: 0 !important;
+        transform: none;
+      }
+
+      .tl-year.last {
+        left: auto !important;
+        right: 0;
+        transform: none;
+      }
+
+      .tl-dot {
+        position: absolute;
+        top: 17px;
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: var(--esp);
+        border: 2.5px solid var(--gold);
+        box-shadow: 0 2px 8px color-mix(in srgb, var(--sh) 36%, transparent);
+        transform: translate(-50%, -50%);
+        pointer-events: none;
+        will-change: left;
+      }
+
+      .tl-active-mobile {
+        display: none;
+      }
+
+      .tl-hit {
+        position: absolute;
+        inset: -8px 0 0 0;
+        z-index: 2;
+      }
+
+      /* Footer */
+      .footer {
+        position: fixed;
+        left: 36px;
+        right: 36px;
+        bottom: 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: var(--ink);
+        z-index: 20;
+        gap: 12px;
+      }
+
+      .cat-drawer-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        height: 30px;
+        padding: 0 14px;
+        border-radius: 999px;
+        background: var(--esp);
+        color: var(--gold);
+        border: 1px solid color-mix(in srgb, var(--gold) 55%, transparent);
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 700;
+        font-size: 10.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        box-shadow: 0 3px 10px color-mix(in srgb, var(--sh) 26%, transparent);
+        transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+        white-space: nowrap;
+      }
+
+      .cat-drawer-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 6px 16px color-mix(in srgb, var(--sh) 34%, transparent);
+      }
+
+      .cat-status-btn {
+        margin-top: 2px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 26px;
+        padding: 0 12px;
+        border-radius: 999px;
+        border: 1px solid color-mix(in srgb, var(--ink) 40%, transparent);
+        background: color-mix(in srgb, var(--bgB) 55%, transparent);
+        color: var(--ink);
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 600;
+        font-size: 9.5px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        pointer-events: auto;
+        transition: background-color 0.25s var(--ease), border-color 0.25s var(--ease);
+      }
+
+      .cat-status-btn:hover {
+        background: var(--esp);
+        color: var(--gold);
+        border-color: var(--esp);
+      }
+
+      /* Floating side button to open all books grouped by category */
+      .side-books-tab {
+        position: fixed;
+        right: 0;
+        top: 50%;
+        transform: translateY(-50%);
+        z-index: 25;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 14px 10px;
+        writing-mode: vertical-rl;
+        text-orientation: mixed;
+        background: var(--esp);
+        color: var(--gold);
+        border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent);
+        border-right: 0;
+        border-radius: 10px 0 0 10px;
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 700;
+        font-size: 10.5px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        box-shadow: -4px 6px 20px color-mix(in srgb, var(--sh) 26%, transparent);
+        transition: padding-right 0.25s var(--ease), transform 0.25s var(--ease);
+      }
+
+      .side-books-tab:hover {
+        padding-right: 15px;
+      }
+
+      /* Side pop-up drawer showing all 11 categories & all books */
+      .books-drawer-backdrop {
+        position: fixed;
+        inset: 0;
+        z-index: 78;
+        background: rgba(12, 16, 24, 0.36);
+        backdrop-filter: blur(4px);
+        -webkit-backdrop-filter: blur(4px);
+        opacity: 0;
+        visibility: hidden;
+        transition: opacity 0.3s var(--ease), visibility 0.3s var(--ease);
+      }
+
+      .books-drawer-backdrop.open {
+        opacity: 1;
+        visibility: visible;
+      }
+
+      .books-drawer {
+        position: fixed;
+        top: 0;
+        right: 0;
+        bottom: 0;
+        width: min(460px, 100vw);
+        z-index: 80;
+        display: flex;
+        flex-direction: column;
+        background: var(--bgB);
+        color: var(--ink);
+        border-left: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+        box-shadow: -12px 0 42px color-mix(in srgb, var(--sh) 28%, transparent);
+        transform: translateX(102%);
+        transition: transform 0.38s var(--ease);
+      }
+
+      .books-drawer.open {
+        transform: translateX(0);
+      }
+
+      .books-drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 22px 24px 16px;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+        flex-shrink: 0;
+      }
+
+      .books-drawer-title {
+        margin: 0;
+        font-family: "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+        font-size: 30px;
+        letter-spacing: 0.05em;
+        line-height: 1;
+        color: var(--ink);
+      }
+
+      .books-drawer-sub {
+        display: block;
+        margin-top: 3px;
+        font-size: 10.5px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--sub);
+      }
+
+      .books-drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 12px 20px 36px;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      .cat-group {
+        margin-bottom: 20px;
+        border-radius: 10px;
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+        background: color-mix(in srgb, var(--glow) 38%, transparent);
+      }
+
+      .cat-group.is-active {
+        border-color: var(--ink);
+        box-shadow: 0 4px 14px color-mix(in srgb, var(--sh) 14%, transparent);
+      }
+
+      .cat-group-btn {
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 12px 14px;
+        text-align: left;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
+        background: color-mix(in srgb, var(--bgB) 65%, transparent);
+        color: var(--ink);
+      }
+
+      .cat-group-btn:hover {
+        background: color-mix(in srgb, var(--bgA) 26%, var(--bgB));
+      }
+
+      .cat-group-left {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        min-width: 0;
+      }
+
+      .cat-swatch {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        flex-shrink: 0;
+        border: 1.5px solid rgba(255, 255, 255, 0.7);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+      }
+
+      .cat-group-name {
+        font-weight: 700;
+        font-size: 13px;
+        letter-spacing: 0.01em;
+        line-height: 1.25;
+      }
+
+      .cat-group-count {
+        font-size: 10px;
+        font-weight: 700;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--sub);
+        flex-shrink: 0;
+      }
+
+      .cat-book-list {
+        list-style: none;
+        margin: 0;
+        padding: 4px 0;
+      }
+
+      .cat-book-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        padding: 8px 14px;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 6%, transparent);
+        font-size: 13.5px;
+        line-height: 1.3;
+      }
+
+      .cat-book-row:last-child {
+        border-bottom: 0;
+      }
+
+      .cat-book-title {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 14px;
+        color: var(--ink);
+        flex: 1;
+        min-width: 0;
+      }
+
+      .cat-book-right {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        flex-shrink: 0;
+      }
+
+      .cat-book-price {
+        font-family: "Inter Tight", sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        color: var(--sub);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Order Cart Drawer */
+      .cart-drawer-body {
+        flex: 1;
+        overflow-y: auto;
+        padding: 16px 22px 24px;
+        user-select: text;
+        -webkit-user-select: text;
+      }
+
+      .cart-empty {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 12px;
+        padding: 64px 16px;
+        color: var(--sub);
+      }
+
+      .cart-empty-title {
+        margin: 0;
+        font-family: "Playfair Display", Georgia, serif;
+        font-style: italic;
+        font-size: 28px;
+        color: var(--ink);
+      }
+
+      .cart-empty-sub {
+        margin: 0;
+        max-width: 28ch;
+        font-size: 13px;
+        line-height: 1.5;
+      }
+
+      .cart-item {
+        display: grid;
+        grid-template-columns: 58px 1fr;
+        gap: 14px;
+        padding: 14px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+      }
+
+      .cart-item-cover {
+        width: 58px;
+        height: 82px;
+        object-fit: cover;
+        border-radius: 4px;
+        background: color-mix(in srgb, var(--ink) 8%, transparent);
+        box-shadow: 0 6px 14px color-mix(in srgb, var(--sh) 22%, transparent);
+      }
+
+      .cart-item-info {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        min-width: 0;
+        gap: 6px;
+      }
+
+      .cart-item-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 10px;
+      }
+
+      .cart-item-title {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 15px;
+        line-height: 1.25;
+        color: var(--ink);
+      }
+
+      .cart-item-remove {
+        font-size: 18px;
+        line-height: 1;
+        color: var(--sub);
+        padding: 0 4px;
+      }
+
+      .cart-item-remove:hover {
+        color: var(--ink);
+      }
+
+      .cart-item-author {
+        font-size: 10px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--sub);
+      }
+
+      .cart-item-bottom {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        margin-top: 4px;
+      }
+
+      .cart-qty {
+        display: inline-flex;
+        align-items: center;
+        border: 1px solid color-mix(in srgb, var(--ink) 28%, transparent);
+        border-radius: 999px;
+        height: 28px;
+      }
+
+      .cart-qty button {
+        width: 28px;
+        height: 26px;
+        display: grid;
+        place-items: center;
+        font-size: 14px;
+        color: var(--ink);
+      }
+
+      .cart-qty span {
+        min-width: 22px;
+        text-align: center;
+        font-size: 12px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .cart-item-price {
+        font-size: 13.5px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+
+      .cart-drawer-foot {
+        padding: 18px 24px 24px;
+        border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+        background: color-mix(in srgb, var(--bgB) 88%, var(--bgA));
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        flex-shrink: 0;
+      }
+
+      .cart-subtotal-row {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        font-family: "Inter Tight", sans-serif;
+      }
+
+      .cart-subtotal-lbl {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--sub);
+      }
+
+      .cart-subtotal-val {
+        font-size: 22px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+
+      .cart-checkout-btn {
+        width: 100%;
+        height: 46px;
+        background: var(--ink);
+        color: var(--bgB);
+        font-family: "Inter Tight", sans-serif;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        border: 1px solid var(--ink);
+        transition: opacity 0.25s var(--ease), transform 0.2s var(--ease);
+      }
+
+      .cart-checkout-btn:hover {
+        opacity: 0.88;
+      }
+
+      .cart-confirm-box {
+        padding: 28px 18px;
+        border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+        background: color-mix(in srgb, var(--glow) 46%, transparent);
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .cart-confirm-box h3 {
+        margin: 0;
+        font-family: "Playfair Display", Georgia, serif;
+        font-style: italic;
+        font-size: 26px;
+        color: var(--ink);
+      }
+
+      .cart-confirm-box p {
+        margin: 0;
+        font-size: 13px;
+        line-height: 1.5;
+        color: var(--sub);
+      }
+
+      .mobile-sort-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 8px 0 18px;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+      }
+
+      .mobile-sort-chip {
+        padding: 7px 12px;
+        border: 1px solid color-mix(in srgb, var(--ink) 32%, transparent);
+        border-radius: 999px;
+        font-family: "Inter Tight", sans-serif;
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--ink);
+      }
+
+      .mobile-sort-chip.is-active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--bgB);
+      }
+
+      .cat-book-view {
+        flex-shrink: 0;
+        padding: 4px 9px;
+        border-radius: 999px;
+        background: var(--esp);
+        color: var(--gold);
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 700;
+        font-size: 9px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+      }
+
+      .cat-book-soon {
+        flex-shrink: 0;
+        font-size: 9px;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--sub);
+        opacity: 0.72;
+      }
+
+      /* Detail Sheet */
+      .detail {
+        position: fixed;
+        inset: 0;
+        background: var(--sheet);
+        z-index: 60;
+        display: none;
+        overflow: hidden;
+      }
+
+      .detail.is-open {
+        display: block;
+      }
+
+      .detail-close {
+        position: absolute;
+        left: 36px;
+        top: 28px;
+        z-index: 5;
+        color: var(--ink);
+        transition:
+          background-color 0.25s var(--ease),
+          color 0.25s var(--ease),
+          border-color 0.25s var(--ease);
+      }
+
+      .detail-close:hover {
+        background: var(--ink);
+        color: var(--sheet);
+      }
+
+      .detail-brand {
+        position: absolute;
+        right: 36px;
+        top: 28px;
+        z-index: 5;
+        color: var(--cobalt);
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+      }
+
+      .detail-brand .brand-line {
+        width: 32px;
+      }
+
+      .detail-grid {
+        width: 100%;
+        height: 100%;
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) auto;
+        align-items: center;
+        gap: 4vw;
+        padding: 110px 6vw 56px 7vw;
+      }
+
+      .detail-left {
+        max-width: 520px;
+        display: grid;
+        gap: 18px;
+        justify-items: start;
+      }
+
+      .d-mask {
+        overflow: hidden;
+        max-width: 100%;
+      }
+
+      .d-line {
+        display: block;
+        will-change: transform;
+      }
+
+      .detail-sub {
+        color: var(--cobalt);
+        letter-spacing: 0.22em;
+      }
+
+      .detail-title {
+        margin: 0;
+        font-family: "Inter Tight", system-ui, sans-serif;
+        font-weight: 600;
+        font-size: clamp(40px, 4.8vw, 72px);
+        line-height: 1.0;
+        letter-spacing: -0.03em;
+        color: var(--cobalt);
+      }
+
+      .detail-meta {
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 500;
+        font-size: 12px;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .detail-synopsis {
+        margin: 0;
+        font-family: "Newsreader", Georgia, serif;
+        font-weight: 400;
+        font-size: 17px;
+        line-height: 1.5;
+        color: var(--ink);
+        max-width: 42ch;
+      }
+
+      .detail-credit {
+        margin: 0;
+        font-family: "Newsreader", Georgia, serif;
+        font-style: italic;
+        font-weight: 400;
+        font-size: 15px;
+        line-height: 1.4;
+        color: var(--muted);
+      }
+
+      .detail-actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 12px;
+      }
+
+      .detail-watch {
+        height: 44px;
+        padding: 0 22px;
+        border: 1px solid var(--cobalt);
+        color: var(--cobalt);
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        transition:
+          background-color 0.25s var(--ease),
+          color 0.25s var(--ease);
+      }
+
+      .detail-watch:hover {
+        background: var(--cobalt);
+        color: var(--sheet);
+      }
+
+      .detail-cart-btn {
+        height: 44px;
+        padding: 0 24px;
+        border: 1px solid var(--cobalt);
+        background: var(--cobalt);
+        color: var(--sheet);
+        display: inline-flex;
+        align-items: center;
+        gap: 9px;
+        font-variant-numeric: tabular-nums;
+        transition:
+          opacity 0.25s var(--ease),
+          background-color 0.25s var(--ease),
+          color 0.25s var(--ease),
+          transform 0.2s var(--ease);
+      }
+
+      .detail-cart-btn:hover {
+        opacity: 0.88;
+      }
+
+      .detail-cart-btn.is-added {
+        background: var(--burnt);
+        border-color: var(--burnt);
+        color: var(--pale);
+      }
+
+      .detail-cart-btn svg {
+        width: 14px;
+        height: 14px;
+        flex-shrink: 0;
+      }
+
+      .detail-right {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        height: 100%;
+      }
+
+      .detail-poster {
+        height: min(100%, 78vh);
+        width: auto;
+        max-width: 100%;
+        display: block;
+        filter: drop-shadow(0 28px 46px color-mix(in srgb, var(--sh) 28%, transparent));
+      }
+
+      /* Secondary Archive Sheet (FILMS / ABOUT / JOURNAL / SCREENING) */
+      .archive-sheet {
+        position: fixed;
+        inset: 0;
+        background: var(--sheet);
+        z-index: 70;
+        display: none;
+        overflow-y: auto;
+        padding: 96px 6vw 64px 7vw;
+      }
+
+      .archive-sheet.is-open {
+        display: block;
+      }
+
+      .archive-inner {
+        max-width: 1080px;
+        margin: 0 auto;
+      }
+
+      .archive-header {
+        display: flex;
+        align-items: baseline;
+        justify-content: space-between;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+        padding-bottom: 18px;
+        margin-bottom: 28px;
+      }
+
+      .archive-heading {
+        margin: 0;
+        font-family: "Inter Tight", sans-serif;
+        font-weight: 600;
+        font-size: clamp(32px, 4vw, 56px);
+        letter-spacing: -0.025em;
+        color: var(--cobalt);
+      }
+
+      .film-index-list {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0 4vw;
+      }
+
+      .film-index-row {
+        display: grid;
+        grid-template-columns: 52px 1fr auto;
+        align-items: baseline;
+        gap: 16px;
+        padding: 15px 0;
+        border-bottom: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
+        text-align: left;
+        transition: color 0.2s var(--ease);
+      }
+
+      .film-index-row:hover {
+        color: var(--cobalt);
+      }
+
+      .film-index-year {
+        font-size: 11px;
+        font-weight: 600;
+        letter-spacing: 0.08em;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .film-index-title {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: -0.01em;
+      }
+
+      .film-index-jp {
+        display: block;
+        margin-top: 3px;
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        color: var(--muted);
+      }
+
+      .film-index-meta {
+        font-size: 10.5px;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--muted);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .editorial-cols {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 48px;
+        margin-top: 24px;
+      }
+
+      .editorial-prose {
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 18px;
+        line-height: 1.6;
+        color: var(--ink);
+        margin: 0 0 18px;
+      }
+
+      .editorial-note {
+        border-top: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
+        padding: 16px 0;
+      }
+
+      .editorial-note h3 {
+        margin: 0 0 6px;
+        font-family: "Inter Tight", sans-serif;
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--cobalt);
+      }
+
+      .editorial-note p {
+        margin: 0;
+        font-family: "Newsreader", Georgia, serif;
+        font-size: 15.5px;
+        line-height: 1.5;
+        color: var(--muted);
+      }
+
+      /* Screening player inside archive-sheet */
+      .screening-frame {
+        position: relative;
+        width: 100%;
+        aspect-ratio: 16 / 9;
+        background: #101218;
+        overflow: hidden;
+        border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
+        margin-bottom: 18px;
+      }
+
+      .screening-canvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+      }
+
+      .screening-controls {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        flex-wrap: wrap;
+      }
+
+      .screening-bar {
+        flex: 1;
+        min-width: 180px;
+        height: 2px;
+        background: color-mix(in srgb, var(--cobalt) 22%, transparent);
+        position: relative;
+      }
+
+      .screening-fill {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        background: var(--cobalt);
+        width: 0%;
+      }
+
+      /* Mobile rules (<= 767px) */
+      @media (max-width: 767px) {
+        header.nav {
+          padding: max(28px, calc(env(safe-area-inset-top) + 18px)) 18px 14px;
+          justify-content: space-between;
+          z-index: 32;
+        }
+
+        .brand-lockup {
+          --logo-h: 25px;
+          gap: 7px;
+          margin-top: 2px;
+        }
+
+        .nav-links {
+          display: none;
+        }
+
+        .nav-actions {
+          display: inline-flex;
+        }
+
+        .nav-toggle {
+          display: inline-flex;
+        }
+
+        .mobile-menu {
+          position: fixed;
+          inset: 0;
+          z-index: 31;
+          display: flex;
+          flex-direction: column;
+          justify-content: flex-start;
+          padding: calc(max(28px, env(safe-area-inset-top) + 18px) + 64px) 24px 36px;
+          background: color-mix(in srgb, var(--bgB) 96%, transparent);
+          backdrop-filter: blur(18px);
+          -webkit-backdrop-filter: blur(18px);
+          opacity: 0;
+          visibility: hidden;
+          transform: translateY(-10px);
+          transition: opacity 0.28s var(--ease), transform 0.32s var(--ease), visibility 0.28s var(--ease), background-color 0.6s var(--ease);
+        }
+
+        .mobile-menu.open {
+          opacity: 1;
+          visibility: visible;
+          transform: translateY(0);
+        }
+
+        .mobile-menu-list {
+          list-style: none;
+          margin: 0;
+          padding: 0;
+          display: flex;
+          flex-direction: column;
+          border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+        }
+
+        .mobile-menu-list a,
+        .mobile-menu-list button {
+          position: relative;
+          width: 100%;
+          text-align: left;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 18px 2px;
+          font: 400 clamp(30px, 8.2vw, 40px)/1 "Bebas Neue", "Arial Narrow", Impact, sans-serif;
+          letter-spacing: 0.04em;
+          color: var(--ink);
+          text-decoration: none;
+          border-bottom: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
+          opacity: 0;
+          transform: translateY(14px);
+          overflow: hidden;
+          transition:
+            color 0.28s var(--ease),
+            padding-left 0.32s var(--ease),
+            letter-spacing 0.32s var(--ease),
+            opacity 0.38s var(--ease),
+            transform 0.42s var(--ease);
+        }
+
+        .mobile-menu.open .mobile-menu-list a,
+        .mobile-menu.open .mobile-menu-list button {
+          opacity: 1;
+          transform: translateY(0);
+        }
+
+        .mobile-menu.open .mobile-menu-list li:nth-child(1) > * { transition-delay: 0.04s; }
+        .mobile-menu.open .mobile-menu-list li:nth-child(2) > * { transition-delay: 0.08s; }
+        .mobile-menu.open .mobile-menu-list li:nth-child(3) > * { transition-delay: 0.12s; }
+        .mobile-menu.open .mobile-menu-list li:nth-child(4) > * { transition-delay: 0.16s; }
+        .mobile-menu.open .mobile-menu-list li:nth-child(5) > * { transition-delay: 0.20s; }
+        .mobile-menu.open .mobile-menu-list li:nth-child(6) > * { transition-delay: 0.24s; }
+
+        .mobile-menu-list a::before,
+        .mobile-menu-list button::before {
+          content: "";
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: -1px;
+          height: 2px;
+          background: linear-gradient(90deg, #8a6116 0%, #d4a23c 50%, #f1d27b 100%);
+          transform: scaleX(0);
+          transform-origin: left center;
+          transition: transform 0.36s var(--ease);
+        }
+
+        .mobile-menu-list a::after,
+        .mobile-menu-list button::after {
+          content: "\2192";
+          font-family: "Barlow Condensed", sans-serif;
+          font-size: 22px;
+          opacity: 0.5;
+          transform: translateX(0);
+          transition: transform 0.32s var(--ease), opacity 0.28s var(--ease), color 0.28s var(--ease);
+        }
+
+        .mobile-menu-list a:hover,
+        .mobile-menu-list a:focus-visible,
+        .mobile-menu-list a:active,
+        .mobile-menu-list button:hover,
+        .mobile-menu-list button:focus-visible,
+        .mobile-menu-list button:active {
+          padding-left: 14px;
+          letter-spacing: 0.07em;
+          color: #8a6116;
+          transition-delay: 0s;
+        }
+
+        .mobile-menu-list a:hover::before,
+        .mobile-menu-list a:focus-visible::before,
+        .mobile-menu-list a:active::before,
+        .mobile-menu-list button:hover::before,
+        .mobile-menu-list button:focus-visible::before,
+        .mobile-menu-list button:active::before {
+          transform: scaleX(1);
+        }
+
+        .mobile-menu-list a:hover::after,
+        .mobile-menu-list a:focus-visible::after,
+        .mobile-menu-list a:active::after,
+        .mobile-menu-list button:hover::after,
+        .mobile-menu-list button:focus-visible::after,
+        .mobile-menu-list button:active::after {
+          transform: translateX(8px);
+          opacity: 1;
+          color: #b88725;
+        }
+
+        .mobile-menu-cta {
+          margin-top: 26px;
+        }
+
+        .mobile-menu-cta .nav-home-btn {
+          width: 100%;
+          min-height: 48px;
+          font-size: 15px;
+          background: var(--esp);
+          color: var(--gold);
+          border-color: var(--esp);
+        }
+
+        .cap-title {
+          font-size: 27px;
+        }
+
+        .arrow-btn {
+          top: auto;
+          bottom: 118px;
+          transform: none;
+        }
+
+        .arrow-prev {
+          left: 16px;
+        }
+
+        .arrow-next {
+          left: auto;
+          right: 16px;
+        }
+
+        .arrow-prev:hover {
+          transform: translateX(-3px);
+        }
+
+        .arrow-next:hover {
+          transform: translateX(3px);
+        }
+
+        .timeline {
+          left: 16px;
+          right: 16px;
+          bottom: 52px;
+          height: 46px;
+        }
+
+        .tl-year {
+          display: none;
+        }
+
+        .tl-active-mobile {
+          display: block;
+          position: absolute;
+          left: 0;
+          right: 0;
+          bottom: 0;
+          text-align: center;
+          font-size: 10.5px;
+          font-weight: 700;
+          letter-spacing: 0.1em;
+          text-transform: uppercase;
+          color: var(--ink);
+          pointer-events: none;
+        }
+
+        .side-books-tab {
+          display: none;
+        }
+
+        .footer {
+          left: 16px;
+          right: 16px;
+          bottom: 14px;
+          flex-wrap: wrap;
+        }
+
+        .footer .lbl {
+          font-size: 9px;
+          letter-spacing: 0.08em;
+        }
+
+        .detail.is-open {
+          overflow-y: auto;
+        }
+
+        .detail-close {
+          left: 16px;
+          top: 18px;
+        }
+
+        .detail-brand {
+          right: 16px;
+          top: 22px;
+          gap: 8px;
+        }
+
+        .detail-brand .brand-line {
+          width: 18px;
+        }
+
+        .detail-grid {
+          grid-template-columns: 1fr;
+          height: auto;
+          min-height: 100%;
+          padding: 76px 20px 48px;
+          gap: 28px;
+          align-content: start;
+        }
+
+        .detail-right {
+          order: -1;
+          height: auto;
+        }
+
+        .detail-poster {
+          height: 46svh;
+        }
+
+        .detail-title {
+          font-size: 42px;
+        }
+
+        .film-index-list,
+        .editorial-cols {
+          grid-template-columns: 1fr;
+        }
+
+        .archive-sheet {
+          padding: 76px 20px 48px;
+        }
+
+        .empty-stage {
+          top: 46%;
+          width: min(92vw, 440px);
+          padding: 24px 18px;
+          gap: 10px;
+        }
+
+        .empty-list {
+          max-height: 82px;
+          overflow: hidden;
+          font-size: 10.5px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="h-probe" aria-hidden="true"></div>
+    <div class="grain" aria-hidden="true"></div>
+
+    <!-- Aero Drift Category-Reactive Background -->
+    <div class="aero-bg" id="aeroBg" aria-hidden="true"></div>
+
+    <!-- PKOG Library Top Navigation Bar -->
+    <header class="nav">
+      <a href="/" class="brand-lockup" id="brand-home" aria-label="PKOG Library Home">
+        <span class="brand-logo-wrap"><img class="brand-logo" src="/pkog-logo-ink.png" alt="PKOG" /></span>
+        <span class="brand-word">Library</span>
+      </a>
+
+      <ul class="nav-links" aria-label="Primary Navigation">
+        <li><button type="button" id="nav-view-all">View all</button></li>
+        <li class="nav-sort-wrap">
+          <button
+            type="button"
+            class="nav-sort-btn"
+            id="nav-sort-btn"
+            aria-haspopup="menu"
+            aria-expanded="false"
+            aria-controls="nav-sort-menu"
+          >
+            <span>Sort by</span>
+            <svg class="nav-sort-chev" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+              <path d="M2.5 4.25L6 7.75L9.5 4.25" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+          </button>
+          <div class="nav-sort-menu" id="nav-sort-menu" role="menu">
+            <button type="button" role="menuitem" data-sort="category" class="is-active">Category Order</button>
+            <button type="button" role="menuitem" data-sort="title-asc">Title (A–Z)</button>
+            <button type="button" role="menuitem" data-sort="price-asc">Price: Low to High</button>
+            <button type="button" role="menuitem" data-sort="price-desc">Price: High to Low</button>
+          </div>
+        </li>
+        <li>
+          <button type="button" class="nav-order-btn" id="nav-order-btn" aria-controls="cart-drawer" aria-expanded="false">
+            <svg class="nav-cart-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="9" cy="20" r="1.5" />
+              <circle cx="18" cy="20" r="1.5" />
+              <path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.45-1.15L21 8H6.2" />
+            </svg>
+            <span>Order</span>
+            <span class="cart-badge" id="nav-cart-badge" hidden>0</span>
+          </button>
+        </li>
+      </ul>
+
+      <div class="nav-actions">
+        <button
+          type="button"
+          class="nav-toggle"
+          id="burger-btn"
+          aria-label="Open menu"
+          aria-expanded="false"
+          aria-controls="mobileMenu"
+        >
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </header>
+
+    <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile menu" aria-hidden="true">
+      <ul class="mobile-menu-list">
+        <li><button type="button" id="mobile-view-all">View all</button></li>
+        <li>
+          <button type="button" id="mobile-sort-toggle" aria-expanded="false">Sort by</button>
+          <div class="mobile-sort-row" id="mobile-sort-row" hidden>
+            <button type="button" class="mobile-sort-chip is-active" data-sort="category">Category</button>
+            <button type="button" class="mobile-sort-chip" data-sort="title-asc">Title A–Z</button>
+            <button type="button" class="mobile-sort-chip" data-sort="price-asc">Price ↑</button>
+            <button type="button" class="mobile-sort-chip" data-sort="price-desc">Price ↓</button>
+          </div>
+        </li>
+        <li>
+          <button type="button" id="mobile-order-btn">
+            <span style="display:inline-flex;align-items:center;gap:12px;">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="9" cy="20" r="1.5" />
+                <circle cx="18" cy="20" r="1.5" />
+                <path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.45-1.15L21 8H6.2" />
+              </svg>
+              Order
+            </span>
+            <span class="cart-badge" id="mobile-cart-badge" hidden>0</span>
+          </button>
+        </li>
+      </ul>
+    </nav>
+
+    <!-- Floor Shadow -->
+    <div class="floor-shadow" id="floor-shadow" aria-hidden="true"></div>
+
+    <!-- 3D Curved Bookshelf -->
+    <section class="shelf" id="shelf" aria-label="PKOG Library Bookshelf">
+      <div class="stage" id="stage"></div>
+    </section>
+
+    <!-- Empty Category Showcase -->
+    <div class="empty-stage" id="empty-stage" aria-live="polite" aria-hidden="true">
+      <span class="empty-kicker" id="empty-kicker">Category</span>
+      <h2 class="empty-title">Coming Soon</h2>
+      <p class="empty-cat" id="empty-cat"></p>
+      <p class="empty-sub">Books in this category will be coming soon.</p>
+      <ul class="empty-list" id="empty-list"></ul>
+      <button type="button" class="empty-cta" id="empty-cta">Browse All Categories</button>
+    </div>
+
+    <!-- Play Ring on Active Cover -->
+    <div class="play-ring" id="play-ring" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="none">
+        <path d="M2.5 1.5L10.5 6L2.5 10.5V1.5Z" fill="currentColor" />
+      </svg>
+    </div>
+
+    <!-- Caption -->
+    <div class="caption" id="caption" aria-live="polite">
+      <div class="mask cap-title-mask" id="cap-title"></div>
+      <div class="mask" id="cap-sub"></div>
+      <div class="cap-rule" aria-hidden="true"></div>
+      <div class="mask" id="cap-year"></div>
+      <button type="button" class="cat-status-btn" id="cap-cat-btn" style="display:none;"></button>
+    </div>
+
+    <!-- Step Arrows -->
+    <button
+      type="button"
+      class="arrow-btn arrow-prev"
+      id="prev-btn"
+      aria-label="Previous book"
+    >
+      <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+        <path
+          d="M6 1L1 6l5 5M1 6h23"
+          stroke="currentColor"
+          stroke-width="1.2"
+          stroke-linecap="square"
+        />
+      </svg>
+    </button>
+    <button
+      type="button"
+      class="arrow-btn arrow-next"
+      id="next-btn"
+      aria-label="Next book"
+    >
+      <svg width="24" height="12" viewBox="0 0 24 12" fill="none">
+        <path
+          d="M18 1l5 5-5 5M23 6H0"
+          stroke="currentColor"
+          stroke-width="1.2"
+          stroke-linecap="square"
+        />
+      </svg>
+    </button>
+
+    <!-- Bottom Category Timeline (11 PKOG Library Categories) -->
+    <div class="timeline" id="timeline" role="slider" aria-label="Book Categories Timeline" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1" tabindex="0">
+      <div class="tl-line"></div>
+      <div class="tl-fill" id="tl-fill"></div>
+      <div class="tl-dot" id="tl-dot"></div>
+      <div class="tl-active-mobile" id="tl-active-mobile"></div>
+      <div class="tl-hit" id="tl-hit"></div>
+    </div>
+
+    <!-- Floating right-edge button for all books by category -->
+    <button type="button" class="side-books-tab" id="side-books-tab" aria-controls="books-drawer" aria-expanded="false">
+      All Books
+    </button>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span class="lbl">© PKOG LIBRARY. SINCE 2026. ALL RIGHTS RESERVED.</span>
+      <button type="button" class="cat-drawer-btn" id="footer-books-btn" aria-controls="books-drawer" aria-expanded="false">
+        All Books
+      </button>
+    </footer>
+
+    <!-- Book Detail Sheet -->
+    <section class="detail" id="detail" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="d-title">
+      <button type="button" class="lbl box detail-close" id="detail-close">
+        CLOSE
+      </button>
+      <div class="detail-brand" aria-hidden="true">
+        <span class="lbl">PKOG</span>
+        <span class="brand-line"></span>
+        <span class="lbl">LIBRARY</span>
+      </div>
+
+      <div class="detail-grid">
+        <div class="detail-left">
+          <div class="d-mask">
+            <span class="d-line lbl detail-sub" id="d-sub"></span>
+          </div>
+          <div class="d-mask">
+            <h1 class="d-line detail-title" id="d-title"></h1>
+          </div>
+          <div class="d-mask">
+            <span class="d-line detail-meta" id="d-meta"></span>
+          </div>
+          <div class="d-mask">
+            <p class="d-line detail-synopsis" id="d-synopsis"></p>
+          </div>
+          <div class="d-mask">
+            <p class="d-line detail-credit">
+              Written by Pst Kelvin Offeh-Gyimah.
+            </p>
+          </div>
+          <div class="d-mask">
+            <div class="d-line detail-actions">
+              <button type="button" class="lbl detail-watch" id="d-watch">
+                Wall Video
+              </button>
+              <button type="button" class="lbl detail-cart-btn" id="d-add-cart">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="9" cy="20" r="1.5" />
+                  <circle cx="18" cy="20" r="1.5" />
+                  <path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.45-1.15L21 8H6.2" />
+                </svg>
+                <span id="d-add-cart-label">Add to Cart — $19.99</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="detail-right">
+          <svg
+            class="detail-poster"
+            viewBox="0 0 474 900"
+            width="474"
+            height="900"
+            aria-label="Book cover artwork"
+          >
+            <defs>
+              <clipPath id="poster-clip">
+                <rect width="474" height="900" />
+              </clipPath>
+              <filter
+                id="ink-bleed"
+                x="-20%"
+                y="-20%"
+                width="140%"
+                height="140%"
+              >
+                <feTurbulence
+                  type="fractalNoise"
+                  baseFrequency=".011"
+                  numOctaves="3"
+                  seed="7"
+                  result="noise"
+                />
+                <feDisplacementMap
+                  in="SourceGraphic"
+                  in2="noise"
+                  scale="120"
+                  xChannelSelector="R"
+                  yChannelSelector="G"
+                />
+              </filter>
+              <mask id="ink-mask">
+                <rect width="474" height="900" fill="black" />
+                <g filter="url(#ink-bleed)" id="ink-circles">
+                  <circle cx="150" cy="330" r="0" fill="white" data-delay="0" />
+                  <circle cx="340" cy="600" r="0" fill="white" data-delay="120" />
+                  <circle cx="250" cy="120" r="0" fill="white" data-delay="220" />
+                  <circle cx="90" cy="760" r="0" fill="white" data-delay="300" />
+                  <circle cx="400" cy="250" r="0" fill="white" data-delay="360" />
+                  <circle cx="260" cy="860" r="0" fill="white" data-delay="420" />
+                  <circle cx="230" cy="470" r="0" fill="white" data-delay="180" />
+                </g>
+              </mask>
+            </defs>
+            <g clip-path="url(#poster-clip)">
+              <image
+                id="detail-poster-img"
+                href=""
+                mask="url(#ink-mask)"
+                preserveAspectRatio="none"
+              />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Secondary Collection / Preview Overlay -->
+    <section class="archive-sheet" id="archive-sheet" aria-hidden="true" role="dialog" aria-modal="true">
+      <button type="button" class="lbl box detail-close" id="archive-close">
+        CLOSE
+      </button>
+      <div class="detail-brand" aria-hidden="true">
+        <span class="lbl">PKOG</span>
+        <span class="brand-line"></span>
+        <span class="lbl">LIBRARY</span>
+      </div>
+      <div class="archive-inner" id="archive-content"></div>
+    </section>
+
+    <!-- Side Pop-Up Drawer: All 11 Categories & Complete Book List -->
+    <div class="books-drawer-backdrop" id="books-drawer-backdrop" aria-hidden="true"></div>
+    <aside class="books-drawer" id="books-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="books-drawer-heading">
+      <div class="books-drawer-head">
+        <div>
+          <h2 class="books-drawer-title" id="books-drawer-heading">All Books by Category</h2>
+          <span class="books-drawer-sub" id="books-drawer-sub">11 Categories</span>
+        </div>
+        <button type="button" class="lbl box" id="books-drawer-close">CLOSE</button>
+      </div>
+      <div class="books-drawer-body" id="books-drawer-body"></div>
+    </aside>
+
+    <!-- Side Pop-Up Drawer: Order Cart -->
+    <div class="books-drawer-backdrop" id="cart-drawer-backdrop" aria-hidden="true"></div>
+    <aside class="books-drawer" id="cart-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-heading">
+      <div class="books-drawer-head">
+        <div>
+          <h2 class="books-drawer-title" id="cart-drawer-heading">Your Order</h2>
+          <span class="books-drawer-sub" id="cart-drawer-sub">0 Items</span>
+        </div>
+        <button type="button" class="lbl box" id="cart-drawer-close">CLOSE</button>
+      </div>
+      <div class="cart-drawer-body" id="cart-drawer-body"></div>
+      <div class="cart-drawer-foot" id="cart-drawer-foot" hidden>
+        <div class="cart-subtotal-row">
+          <span class="cart-subtotal-lbl">Subtotal</span>
+          <span class="cart-subtotal-val" id="cart-subtotal">$0.00</span>
+        </div>
+        <button type="button" class="cart-checkout-btn" id="cart-checkout-btn">Place Order</button>
+      </div>
+    </aside>
+    <script>
+      (() => {
+        const SHEET = {
+          cover_fire: ["/assets/aistudio/image_6166478a.png", 1280, 1792],
+          spine_fire: ["/books/spine-fire.png", 252, 1780],
+          cover_visioned: ["/assets/aistudio/image_d14fb712.png", 1280, 1792],
+          spine_visioned: ["/books/spine-visioned.png", 176, 1785],
+          cover_lingering: ["/assets/aistudio/image_f4a5cfbc.png", 1280, 1792],
+          spine_lingering: ["/books/spine-lingering.png", 508, 1788],
+          cover_fueling: ["/assets/aistudio/image_8e274185.png", 1280, 1792],
+          spine_fueling: ["/books/spine-fueling.png", 200, 1730],
+          cover_chosen: ["/assets/aistudio/image_b32cbdc9.png", 1280, 1792],
+          spine_chosen: ["/books/spine-chosen.png", 283, 1777],
+          cover_compendium: ["/assets/aistudio/image_11e4cf1f.png", 1280, 1792],
+          spine_compendium: ["/books/spine-compendium.png", 426, 1744],
+          cover_numbers: ["/assets/aistudio/image_5e1a182f.png", 1280, 1792],
+          spine_numbers: ["/books/spine-numbers.png", 164, 1716],
+          cover_star: ["/assets/aistudio/image_9d8ba511.png", 1280, 1792],
+          spine_star: ["/books/spine-star.png", 224, 1770],
+          cover_creatures: ["/assets/aistudio/image_1e5a1ed1.png", 1280, 1792],
+          spine_creatures: ["/books/spine-creatures.png", 166, 1656],
+          cover_women: ["/assets/aistudio/image_1658ea44.png", 1280, 1792],
+          spine_women: ["/books/spine-women.png", 236, 1770],
+        };
+
+        const CROP = {
+          "spine-fire": ["spine_fire", 0, 0, 252, 1780],
+          "cover-fire": ["cover_fire", 0, 0, 1280, 1792],
+          "spine-visioned": ["spine_visioned", 0, 0, 176, 1785],
+          "cover-visioned": ["cover_visioned", 0, 0, 1280, 1792],
+          "spine-lingering": ["spine_lingering", 0, 0, 508, 1788],
+          "cover-lingering": ["cover_lingering", 0, 0, 1280, 1792],
+          "spine-fueling": ["spine_fueling", 0, 0, 200, 1730],
+          "cover-fueling": ["cover_fueling", 0, 0, 1280, 1792],
+          "spine-chosen": ["spine_chosen", 0, 0, 283, 1777],
+          "cover-chosen": ["cover_chosen", 0, 0, 1280, 1792],
+          "spine-compendium": ["spine_compendium", 0, 0, 426, 1744],
+          "cover-compendium": ["cover_compendium", 0, 0, 1280, 1792],
+          "spine-numbers": ["spine_numbers", 0, 0, 164, 1716],
+          "cover-numbers": ["cover_numbers", 0, 0, 1280, 1792],
+          "spine-star": ["spine_star", 0, 0, 224, 1770],
+          "cover-star": ["cover_star", 0, 0, 1280, 1792],
+          "spine-creatures": ["spine_creatures", 0, 0, 166, 1656],
+          "cover-creatures": ["cover_creatures", 0, 0, 1280, 1792],
+          "spine-women": ["spine_women", 0, 0, 236, 1770],
+          "cover-women": ["cover_women", 0, 0, 1280, 1792],
+        };
+
+        // Curated gallery cyclorama colour palettes for the 11 PKOG Library categories
+        const THEMES = {
+          Glacier:   { bgA:"#B9CEE0", bgB:"#EDF3F8", bgDeep:"#7D9AB5", glow:"#F8FBFE", ink:"#16263A", sub:"#3E556F", esp:"#16263A", gold:"#9CC2E4", burnt:"#4D6E8C", tip:"#78A6D1", pale:"#F1F6FB", sh:"#122133", disc:"#EAF2F8", keyInk:"#16263A", hexS:"#16263A" },
+          Navy:      { bgA:"#182348", bgB:"#34467D", bgDeep:"#0E1630", glow:"#556DB0", ink:"#F6F1E4", sub:"#C0C8DE", esp:"#182348", gold:"#F0C65B", burnt:"#F0C65B", tip:"#F4D27A", pale:"#F7E4A6", sh:"#050814", disc:"#EAEFF7", keyInk:"#182348", hexS:"#F0C65B" },
+          Aqua:      { bgA:"#6DAAC4", bgB:"#DCF0F6", bgDeep:"#3A7999", glow:"#F0FAFF", ink:"#0E2D3D", sub:"#285269", esp:"#0E2D3D", gold:"#6ED8D6", burnt:"#1B6470", tip:"#39B4B8", pale:"#E8F6FA", sh:"#0C2A3B", disc:"#E4F3F8", keyInk:"#0E2D3D", hexS:"#0E2D3D" },
+          Sandstone: { bgA:"#D8B38E", bgB:"#F7E9D6", bgDeep:"#AE7F56", glow:"#FFF5E8", ink:"#332013", sub:"#694830", esp:"#332013", gold:"#E5BC8B", burnt:"#7C4D2B", tip:"#C98E59", pale:"#FCF1E3", sh:"#4D2C14", disc:"#F7EFE5", keyInk:"#332013", hexS:"#332013" },
+          Olive:     { bgA:"#9FAE8D", bgB:"#E8EDE0", bgDeep:"#6E7F5D", glow:"#F6F9F0", ink:"#232C1D", sub:"#48573E", esp:"#232C1D", gold:"#C8CFA0", burnt:"#566642", tip:"#8FA16D", pale:"#F1F4EA", sh:"#1F2918", disc:"#ECF0E6", keyInk:"#232C1D", hexS:"#232C1D" },
+          Lavender:  { bgA:"#A895D4", bgB:"#ECE6F8", bgDeep:"#7863AE", glow:"#F7F4FD", ink:"#241942", sub:"#4D3F73", esp:"#241942", gold:"#CBBDF0", burnt:"#644AA8", tip:"#957CE0", pale:"#F3EFFB", sh:"#1F143B", disc:"#F0ECF9", keyInk:"#241942", hexS:"#241942" },
+          Coral:     { bgA:"#DE8268", bgB:"#FADAD0", bgDeep:"#B5553E", glow:"#FFF0EB", ink:"#3D150F", sub:"#703025", esp:"#3D150F", gold:"#F5AE98", burnt:"#A83828", tip:"#E56F52", pale:"#FDEBE5", sh:"#611E14", disc:"#FAEEEC", keyInk:"#3D150F", hexS:"#3D150F" },
+          Burgundy:  { bgA:"#A85468", bgB:"#EED0D7", bgDeep:"#782C40", glow:"#FAECF0", ink:"#320D18", sub:"#5E2536", esp:"#320D18", gold:"#EABEC5", burnt:"#6B2034", tip:"#C96C81", pale:"#F6E5E9", sh:"#420D1C", disc:"#F5EAED", keyInk:"#320D18", hexS:"#320D18" },
+          Ember:     { bgA:"#DE7B4E", bgB:"#FBD6BC", bgDeep:"#B04822", glow:"#FFECE0", ink:"#2C160C", sub:"#61321E", esp:"#2C160C", gold:"#F5A967", burnt:"#B83E17", tip:"#F27D3B", pale:"#FDECE0", sh:"#5E210C", disc:"#F6ECE5", keyInk:"#2C160C", hexS:"#2C160C" },
+          Rose:      { bgA:"#DE9EB2", bgB:"#FAEAEE", bgDeep:"#B66A82", glow:"#FFF5F8", ink:"#3E1523", sub:"#73394C", esp:"#3E1523", gold:"#F4B7C8", burnt:"#B55572", tip:"#D97A96", pale:"#FDF0F4", sh:"#5C1E32", disc:"#FBF1F4", keyInk:"#3E1523", hexS:"#3E1523" },
+          Volt:      { bgA:"#1D2621", bgB:"#34423A", bgDeep:"#101512", glow:"#4B5E52", ink:"#F3F0E4", sub:"#B9C4BC", esp:"#1D2621", gold:"#C9DF72", burnt:"#C9DF72", tip:"#D4E68A", pale:"#EAF2C6", sh:"#050806", disc:"#ECEFE9", keyInk:"#1D2621", hexS:"#C9DF72" },
+        };
+
+        const CATEGORIES = [
+          {
+            id: "holy-spirit",
+            name: "The Holy Spirit and Prayer",
+            short: "Holy Spirit",
+            theme: "Glacier",
+            books: [
+              { title: "The Spirit of Jesus" },
+              { title: "The Language of the Spirit" },
+              { title: "The Voice of God" },
+              { title: "Synesthesia" },
+              { title: "Prayer Manual" },
+            ],
+          },
+          {
+            id: "mysteries",
+            name: "Mysteries of the Kingdom",
+            short: "Mysteries",
+            theme: "Navy",
+            books: [
+              { title: "The Mystery of the Gates" },
+              { title: "The Mystery of the Mountains" },
+              { title: "Keys" },
+              { title: "Bulwarks" },
+              { title: "The Gates and Doors of Your Body" },
+              { title: "Portals and Gates of Time" },
+              { title: "The Angelic Portfolio" },
+              { title: "The Visioned Christ by His Signified Angel", assetKey: "visioned" },
+            ],
+          },
+          {
+            id: "creation",
+            name: "Creation and the Heavens",
+            short: "Creation",
+            theme: "Aqua",
+            books: [
+              { title: "Compendium of the Stars Vol. 1", assetKey: "compendium" },
+              { title: "The Star of Bethlehem", assetKey: "star" },
+              { title: "Frequencies" },
+              { title: "The Elements" },
+              { title: "Living Creatures", assetKey: "creatures" },
+              { title: "The Biblical Perspective of the Continents of the World", assetKey: "lingering" },
+            ],
+          },
+          {
+            id: "foundations",
+            name: "Foundations of the Faith",
+            short: "Foundations",
+            theme: "Sandstone",
+            books: [
+              { title: "The Concept of Sin" },
+              { title: "The Concept of Righteousness" },
+              { title: "Zoe" },
+              { title: "Consciousness" },
+              { title: "Go On to Perfection" },
+              { title: "Baptisms" },
+              { title: "From Dust to Glory" },
+            ],
+          },
+          {
+            id: "word",
+            name: "The Word and Its World",
+            short: "The Word",
+            theme: "Olive",
+            books: [
+              { title: "The Summary of the Bible" },
+              { title: "The Letters of Paul" },
+              { title: "Chosen Words and its Pocket Dictionary", assetKey: "chosen" },
+              { title: "The Book of Numbers", assetKey: "numbers" },
+              { title: "Moedim" },
+              { title: "Traditions of Men" },
+            ],
+          },
+          {
+            id: "church",
+            name: "The Church and Sonship",
+            short: "Church",
+            theme: "Lavender",
+            books: [
+              { title: "Sonship" },
+              { title: "Spots, Wrinkles and Blemishes" },
+              { title: "The Man of God" },
+              { title: "The Blueprint of God" },
+              { title: "The Army of God" },
+            ],
+          },
+          {
+            id: "world",
+            name: "Reaching the World",
+            short: "World",
+            theme: "Coral",
+            books: [
+              { title: "Contending for the Faith" },
+              { title: "The Gospel to the Atheist" },
+              { title: "The Gospel to the Buddhist" },
+              { title: "The Gospel to the Hindu" },
+              { title: "The Gospel to the Jew" },
+              { title: "The Gospel to the Muslim" },
+              { title: "The Missionary Believer" },
+            ],
+          },
+          {
+            id: "leadership",
+            name: "Character and Leadership",
+            short: "Leadership",
+            theme: "Burgundy",
+            books: [
+              { title: "Biblical Leadership" },
+              { title: "Discipline That Makes a Disciple" },
+              { title: "An Excellent Spirit" },
+              { title: "Kavod" },
+              { title: "A Perfect Heart and a Willing Mind" },
+              { title: "Who Is Carrying You?" },
+              { title: "The Weight of the Shepherd's Robe" },
+              { title: "Women and the Work of the Ministry", assetKey: "women" },
+            ],
+          },
+          {
+            id: "mind-heart",
+            name: "Mind, Heart and Identity",
+            short: "Mind & Heart",
+            theme: "Ember",
+            books: [
+              { title: "The Mental Library" },
+              { title: "Emotional Intelligence" },
+              { title: "God's Original Design" },
+              { title: "The Fire", assetKey: "fire" },
+              { title: "Fueling Your Desires", assetKey: "fueling" },
+              { title: "The Excited State" },
+            ],
+          },
+          {
+            id: "marriage",
+            name: "Marriage and Family",
+            short: "Marriage",
+            theme: "Rose",
+            books: [
+              { title: "Before You Ask the Question" },
+              { title: "Before You Take His Hand" },
+              { title: "Before You Make the Vow" },
+              { title: "Biblical Perspective of Sex in Marriage" },
+              { title: "Don't Put Down That Ring Yet!" },
+              { title: "Mother of All Living" },
+              { title: "Biblical Parenting" },
+            ],
+          },
+          {
+            id: "money",
+            name: "Money and Work",
+            short: "Money",
+            theme: "Volt",
+            books: [
+              { title: "Biblical Finance" },
+              { title: "Principles of Wealth" },
+              { title: "My Seat Is Mine" },
+            ],
+          },
+        ];
+
+        const TOTAL_BOOKS_COUNT = CATEGORIES.reduce((sum, c) => sum + c.books.length, 0);
+
+        const PKOG_CORE = [
+          {
+            id: "visioned",
+            assetKey: "visioned",
+            catIdx: 1,
+            title: "The Visioned Christ by His Signified Angel",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 24.99,
+            genre: "Mysteries of the Kingdom",
+            min: 124,
+            synopsis:
+              "A radiant revelation of Christ beheld through heavenly light and angelic witness.",
+          },
+          {
+            id: "compendium",
+            assetKey: "compendium",
+            catIdx: 2,
+            title: "Compendium of the Stars Vol. 1",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 29.99,
+            genre: "Creation and the Heavens",
+            min: 140,
+            synopsis:
+              "A celestial compendium mapping constellations, divine order, and the wonder of the heavens.",
+          },
+          {
+            id: "star",
+            assetKey: "star",
+            catIdx: 2,
+            title: "The Star of Bethlehem",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 18.99,
+            genre: "Creation and the Heavens",
+            min: 96,
+            synopsis:
+              "A celestial study of light, promise, and the guiding star over Bethlehem.",
+          },
+          {
+            id: "creatures",
+            assetKey: "creatures",
+            catIdx: 2,
+            title: "Living Creatures",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 22.99,
+            genre: "Creation and the Heavens",
+            min: 118,
+            synopsis:
+              "An exploration of creation, wonder, and living beauty across the natural world.",
+          },
+          {
+            id: "lingering",
+            assetKey: "lingering",
+            catIdx: 2,
+            title: "The Biblical Perspective of the Continents of the World",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 26.99,
+            genre: "Creation and the Heavens",
+            min: 132,
+            synopsis:
+              "A sweeping global perspective tracing nations, continents, and enduring purpose across the earth.",
+          },
+          {
+            id: "chosen",
+            assetKey: "chosen",
+            catIdx: 4,
+            title: "Chosen Words and its Pocket Dictionary",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 21.99,
+            genre: "The Word and Its World",
+            min: 104,
+            synopsis:
+              "Speak life. Choose wisdom. Walk in purpose through intentional, life-giving speech.",
+          },
+          {
+            id: "numbers",
+            assetKey: "numbers",
+            catIdx: 4,
+            title: "The Book of Numbers",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 19.99,
+            genre: "The Word and Its World",
+            min: 101,
+            synopsis:
+              "A journey through sacred pattern, order, and revelation illuminated across ancient desert camps.",
+          },
+          {
+            id: "women",
+            assetKey: "women",
+            catIdx: 7,
+            title: "Women and the Work of the Ministry",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 20.99,
+            genre: "Character and Leadership",
+            min: 112,
+            synopsis:
+              "A reflection on calling, devotion, and the enduring work of women in the ministry.",
+          },
+          {
+            id: "fire",
+            assetKey: "fire",
+            catIdx: 8,
+            title: "The Fire",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 17.99,
+            genre: "Mind, Heart and Identity",
+            min: 108,
+            synopsis:
+              "Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.",
+          },
+          {
+            id: "fueling",
+            assetKey: "fueling",
+            catIdx: 8,
+            title: "Fueling Your Desires",
+            romaji: "PST KELVIN OFFEH-GYIMAH",
+            year: 2026,
+            price: 19.5,
+            genre: "Mind, Heart and Identity",
+            min: 98,
+            synopsis:
+              "Ignite your passion and pursue God's purpose with steadfast focus and living fire.",
+          },
+        ];
+
+        // Use all 10 unique PKOG books with covers across the curved shelf
+        const FILMS = PKOG_CORE;
+
+        // Preload sheets
+        for (const key of Object.keys(SHEET)) {
+          const img = new Image();
+          img.referrerPolicy = "no-referrer";
+          img.src = SHEET[key][0];
+        }
+
+        const P = 2000;
+        const EASE_STR = "cubic-bezier(.2,.8,.2,1)";
+        const CLIP_EASE = "cubic-bezier(.76,0,.18,1)";
+        const rmQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+        let reducedMotion = rmQuery.matches;
+        rmQuery.addEventListener("change", (e) => {
+          reducedMotion = e.matches;
+        });
+
+        // DOM references
+        const hProbe = document.getElementById("h-probe");
+        const shelfEl = document.getElementById("shelf");
+        const stageEl = document.getElementById("stage");
+        const floorShadowEl = document.getElementById("floor-shadow");
+        const emptyStageEl = document.getElementById("empty-stage");
+        const emptyKickerEl = document.getElementById("empty-kicker");
+        const emptyCatEl = document.getElementById("empty-cat");
+        const emptyListEl = document.getElementById("empty-list");
+        const emptyCtaEl = document.getElementById("empty-cta");
+        const captionEl = document.getElementById("caption");
+        const playRingEl = document.getElementById("play-ring");
+        const capTitleEl = document.getElementById("cap-title");
+        const capSubEl = document.getElementById("cap-sub");
+        const capYearEl = document.getElementById("cap-year");
+        const prevBtn = document.getElementById("prev-btn");
+        const nextBtn = document.getElementById("next-btn");
+        const timelineEl = document.getElementById("timeline");
+        const tlDotEl = document.getElementById("tl-dot");
+        const tlFillEl = document.getElementById("tl-fill");
+        const tlActiveMobileEl = document.getElementById("tl-active-mobile");
+        const tlHitEl = document.getElementById("tl-hit");
+        const capCatBtn = document.getElementById("cap-cat-btn");
+        const sideBooksTab = document.getElementById("side-books-tab");
+        const footerBooksBtn = document.getElementById("footer-books-btn");
+        const booksDrawer = document.getElementById("books-drawer");
+        const booksDrawerBackdrop = document.getElementById("books-drawer-backdrop");
+        const booksDrawerClose = document.getElementById("books-drawer-close");
+        const booksDrawerBody = document.getElementById("books-drawer-body");
+        const booksDrawerSub = document.getElementById("books-drawer-sub");
+        const metaThemeColor = document.getElementById("meta-theme-color");
+        const detailEl = document.getElementById("detail");
+        const detailCloseBtn = document.getElementById("detail-close");
+        const dSubEl = document.getElementById("d-sub");
+        const dTitleEl = document.getElementById("d-title");
+        const dMetaEl = document.getElementById("d-meta");
+        const dSynopsisEl = document.getElementById("d-synopsis");
+        const dWatchBtn = document.getElementById("d-watch");
+        const dAddCartBtn = document.getElementById("d-add-cart");
+        const dAddCartLabel = document.getElementById("d-add-cart-label");
+        const navViewAllBtn = document.getElementById("nav-view-all");
+        const navSortBtn = document.getElementById("nav-sort-btn");
+        const navSortMenu = document.getElementById("nav-sort-menu");
+        const navOrderBtn = document.getElementById("nav-order-btn");
+        const navCartBadge = document.getElementById("nav-cart-badge");
+        const mobileViewAllBtn = document.getElementById("mobile-view-all");
+        const mobileSortToggle = document.getElementById("mobile-sort-toggle");
+        const mobileSortRow = document.getElementById("mobile-sort-row");
+        const mobileOrderBtn = document.getElementById("mobile-order-btn");
+        const mobileCartBadge = document.getElementById("mobile-cart-badge");
+        const cartDrawer = document.getElementById("cart-drawer");
+        const cartDrawerBackdrop = document.getElementById("cart-drawer-backdrop");
+        const cartDrawerClose = document.getElementById("cart-drawer-close");
+        const cartDrawerBody = document.getElementById("cart-drawer-body");
+        const cartDrawerSub = document.getElementById("cart-drawer-sub");
+        const cartDrawerFoot = document.getElementById("cart-drawer-foot");
+        const cartSubtotalEl = document.getElementById("cart-subtotal");
+        const cartCheckoutBtn = document.getElementById("cart-checkout-btn");
+        const detailPosterImg = document.getElementById("detail-poster-img");
+        const inkCircles = Array.from(
+          document.querySelectorAll("#ink-circles circle")
+        );
+        const archiveSheetEl = document.getElementById("archive-sheet");
+        const archiveCloseBtn = document.getElementById("archive-close");
+        const archiveContentEl = document.getElementById("archive-content");
+        const burgerBtn = document.getElementById("burger-btn");
+        const brandHome = document.getElementById("brand-home");
+
+        // Geometry metrics
+        let W = window.innerWidth;
+        let H_VP = window.innerHeight;
+        let H = 400;
+        let ws = 68;
+        let d = 210;
+        let gap = 14;
+        let U = 520;
+        let cyPx = H_VP * 0.41;
+        let XS = new Float64Array(1);
+
+        function scl(u) {
+          return 1 / (1 + Math.pow(Math.abs(u) / U, 1.6));
+        }
+
+        function buildXS() {
+          const steps = Math.ceil((3 * U) / 2) + 2;
+          XS = new Float64Array(steps + 1);
+          let acc = 0;
+          XS[0] = 0;
+          for (let i = 1; i <= steps; i++) {
+            const uMid = (i - 0.5) * 2;
+            acc += 2 / (1 + Math.pow(uMid / U, 1.6));
+            XS[i] = acc;
+          }
+        }
+
+        function xsc(u) {
+          const absU = Math.abs(u);
+          const idx = absU / 2;
+          const i0 = Math.min(XS.length - 1, Math.floor(idx));
+          const i1 = Math.min(XS.length - 1, i0 + 1);
+          const t = idx - i0;
+          const val = XS[i0] + (XS[i1] - XS[i0]) * t;
+          return (u < 0 ? -1 : 1) * val;
+        }
+
+        function measure() {
+          W = window.innerWidth;
+          H_VP = window.innerHeight;
+          H = hProbe.getBoundingClientRect().height || Math.min(H_VP * 0.47, W * 0.33);
+          ws = H * 0.162;
+          d = H * 0.714;
+          gap = H * 0.035;
+          U = W < 768 ? H * 1.05 : H * 1.3;
+          cyPx = H_VP * (W < 768 ? 0.43 : 0.41);
+          document.documentElement.style.setProperty("--ws", `${ws.toFixed(2)}px`);
+          document.documentElement.style.setProperty("--d", `${d.toFixed(2)}px`);
+          buildXS();
+        }
+
+        measure();
+        window.addEventListener("resize", measure);
+
+        // Apply CSS background crop
+        function applyCrop(el, cropKey) {
+          const [sheetId, x, y, w, h] = CROP[cropKey];
+          const [url, W_s, H_s] = SHEET[sheetId];
+          el.style.backgroundImage = `url("${url}")`;
+          if (W_s === w && H_s === h) {
+            el.style.backgroundSize = "cover";
+            el.style.backgroundPosition = "center";
+          } else {
+            const px = W_s === w ? 50 : (x / (W_s - w)) * 100;
+            const py = H_s === h ? 50 : (y / (H_s - h)) * 100;
+            el.style.backgroundSize = `${((W_s / w) * 100).toFixed(4)}% ${((H_s / h) * 100).toFixed(4)}%`;
+            el.style.backgroundPosition = `${px.toFixed(4)}% ${py.toFixed(4)}%`;
+          }
+        }
+
+        // Build one pooled 3D book tape per available cover (strictly filtered per category on render)
+        const tapes = [];
+        const tapeById = new Map();
+        FILMS.forEach((film) => {
+          const tape = document.createElement("div");
+          tape.className = "tape";
+          tape.dataset.film = film.id;
+          tape.style.display = "none";
+
+          const sp = document.createElement("div");
+          sp.className = "face sp";
+          applyCrop(sp, `spine-${film.assetKey}`);
+
+          const cv = document.createElement("div");
+          cv.className = "face cv";
+          applyCrop(cv, `cover-${film.assetKey}`);
+
+          const pg = document.createElement("div");
+          pg.className = "face pg";
+
+          const pgTop = document.createElement("div");
+          pgTop.className = "face pg-top";
+
+          const pgBot = document.createElement("div");
+          pgBot.className = "face pg-bot";
+
+          tape.appendChild(sp);
+          tape.appendChild(cv);
+          tape.appendChild(pg);
+          tape.appendChild(pgTop);
+          tape.appendChild(pgBot);
+          stageEl.appendChild(tape);
+
+          const entry = {
+            film,
+            slot: -1,
+            el: tape,
+            sp,
+            cv,
+            pg,
+            pgTop,
+            pgBot,
+            lift: 0,
+          };
+          tapes.push(entry);
+          tapeById.set(film.id, entry);
+        });
+
+        // Category timeline ticks & labels (11 categories)
+        const CAT_COUNT = CATEGORIES.length;
+        const catTickEls = [];
+        const catLblEls = [];
+        CATEGORIES.forEach((cat, i) => {
+          const hasBooks = FILMS.some((f) => f.catIdx === i);
+          const pct = (i / Math.max(1, CAT_COUNT - 1)) * 100;
+          const tick = document.createElement("div");
+          tick.className = hasBooks ? "tl-tick has-books" : "tl-tick";
+          tick.style.left = `${pct}%`;
+          timelineEl.appendChild(tick);
+          catTickEls.push(tick);
+
+          const lbl = document.createElement("span");
+          lbl.className = "tl-year";
+          if (i === 0) lbl.classList.add("first");
+          if (i === CAT_COUNT - 1) lbl.classList.add("last");
+          lbl.style.left = `${pct}%`;
+          lbl.textContent = cat.short;
+          timelineEl.appendChild(lbl);
+          catLblEls.push(lbl);
+        });
+
+        // Theme applicator
+        function applyTheme(themeName, instant = false) {
+          const t = THEMES[themeName] || THEMES.Aqua;
+          if (instant) {
+            document.documentElement.classList.add("notr");
+          }
+          for (const [k, v] of Object.entries(t)) {
+            document.documentElement.style.setProperty(`--${k}`, v);
+          }
+          if (metaThemeColor) {
+            metaThemeColor.setAttribute("content", t.bgA);
+          }
+          if (instant) {
+            void document.documentElement.offsetHeight;
+            requestAnimationFrame(() => {
+              document.documentElement.classList.remove("notr");
+            });
+          }
+        }
+
+        // State (focus exact book when arriving from landing page ?book=<id>)
+        const requestedBook = new URLSearchParams(window.location.search).get("book");
+        const requestedFilm = requestedBook
+          ? FILMS.find((f) => f.assetKey === requestedBook)
+          : null;
+        let activeCatIdx = requestedFilm ? requestedFilm.catIdx : 2; // Start on Creation and the Heavens (4 books)
+        let activeBooks = FILMS.filter((f) => f.catIdx === activeCatIdx);
+        let activeIdx = requestedFilm
+          ? Math.max(0, activeBooks.findIndex((f) => f.id === requestedFilm.id))
+          : 0;
+        let T = activeIdx;
+        let s = T;
+        let tiltX = 0;
+        let tiltY = 0;
+
+        // Pointer & Drag state
+        let mx = W / 2;
+        let my = cyPx;
+        let pointerSeen = false;
+        let dragging = false;
+        let dragMoved = false;
+        let dragStartX = 0;
+        let dragT0 = T;
+        let hoveredTape = null;
+
+        // Detail & Overlay state
+        let detailOpen = false;
+        let detailClosing = false;
+        let detailAnims = [];
+        let inkAnimStart = -1;
+        let currentFilm = activeBooks[activeIdx] || FILMS[0];
+        let screeningRaf = 0;
+
+        function clampTarget(val) {
+          const max = Math.max(0, activeBooks.length - 1);
+          return Math.max(0, Math.min(max, val));
+        }
+
+        function rel(slot, sVal) {
+          return slot - sVal;
+        }
+
+        function smoothstep(t) {
+          const x = Math.max(0, Math.min(1, t));
+          return x * x * (3 - 2 * x);
+        }
+
+        function B(r) {
+          if (Math.abs(r) < 1) {
+            return (r + Math.sin(Math.PI * r) / Math.PI) * 0.5;
+          }
+          return r < 0 ? -0.5 : 0.5;
+        }
+
+        function F(r) {
+          return r * (ws + gap) + (d - ws + 1.4 * gap) * B(r);
+        }
+
+        // Mask slide caption swap
+        function swapLine(maskEl, text, className, dir, instant) {
+          const oldSpans = Array.from(maskEl.children);
+          const next = document.createElement("span");
+          next.className = className;
+          next.textContent = text;
+          maskEl.appendChild(next);
+
+          if (instant || reducedMotion) {
+            oldSpans.forEach((el) => el.remove());
+            return;
+          }
+
+          const sign = dir === 0 ? 1 : Math.sign(dir);
+          next.animate(
+            [
+              { transform: `translateY(${sign * 105}%)` },
+              { transform: "translateY(0%)" },
+            ],
+            {
+              duration: 650,
+              easing: EASE_STR,
+              fill: "both",
+            }
+          );
+
+          for (const old of oldSpans) {
+            const currentTransform = getComputedStyle(old).transform;
+            const from =
+              currentTransform && currentTransform !== "none"
+                ? currentTransform
+                : "translateY(0%)";
+            const anim = old.animate(
+              [
+                { transform: from },
+                { transform: `translateY(${-sign * 105}%)` },
+              ],
+              {
+                duration: 650,
+                easing: EASE_STR,
+                fill: "both",
+              }
+            );
+            anim.onfinish = () => old.remove();
+          }
+        }
+
+        function updateArrowButtons() {
+          const count = activeBooks.length;
+          const prevDisabled = count <= 1 || Math.round(T) <= 0;
+          const nextDisabled = count <= 1 || Math.round(T) >= count - 1;
+          prevBtn.classList.toggle("is-disabled", prevDisabled);
+          nextBtn.classList.toggle("is-disabled", nextDisabled);
+          prevBtn.disabled = prevDisabled;
+          nextBtn.disabled = nextDisabled;
+        }
+
+        function syncCategoryUI(catIdx, instantTheme = false) {
+          activeCatIdx = Math.max(0, Math.min(CAT_COUNT - 1, catIdx));
+          const cat = CATEGORIES[activeCatIdx];
+          applyTheme(cat.theme, instantTheme);
+          const pct = (activeCatIdx / Math.max(1, CAT_COUNT - 1)) * 100;
+          tlDotEl.style.left = `${pct}%`;
+          if (tlFillEl) tlFillEl.style.width = `${pct}%`;
+          if (tlActiveMobileEl) tlActiveMobileEl.textContent = cat.name;
+          catTickEls.forEach((el, idx) => el.classList.toggle("active", idx === activeCatIdx));
+          catLblEls.forEach((el, idx) => el.classList.toggle("active", idx === activeCatIdx));
+          timelineEl.setAttribute("aria-valuenow", String(activeCatIdx + 1));
+          timelineEl.setAttribute("aria-valuetext", cat.name);
+          document.querySelectorAll(".cat-group").forEach((g, idx) => {
+            g.classList.toggle("is-active", idx === activeCatIdx);
+          });
+          if (capCatBtn) {
+            capCatBtn.style.display = "inline-flex";
+            const avail = activeBooks.length;
+            capCatBtn.textContent =
+              avail > 0
+                ? `${avail} of ${cat.books.length} available · All Books →`
+                : `${cat.books.length} titles · View All →`;
+          }
+          updateArrowButtons();
+        }
+
+        function renderEmptyState(cat) {
+          if (!emptyStageEl) return;
+          if (emptyKickerEl) {
+            emptyKickerEl.textContent = `Category ${String(activeCatIdx + 1).padStart(2, "0")} · ${cat.books.length} Titles`;
+          }
+          if (emptyCatEl) emptyCatEl.textContent = cat.name;
+          if (emptyListEl) {
+            emptyListEl.innerHTML = cat.books.map((b) => `<li>${b.title}</li>`).join("");
+          }
+          emptyStageEl.classList.add("is-visible");
+          emptyStageEl.setAttribute("aria-hidden", "false");
+          if (captionEl) captionEl.classList.add("is-hidden");
+          if (floorShadowEl) floorShadowEl.classList.add("is-hidden");
+        }
+
+        function hideEmptyState() {
+          if (!emptyStageEl) return;
+          emptyStageEl.classList.remove("is-visible");
+          emptyStageEl.setAttribute("aria-hidden", "true");
+          if (captionEl) captionEl.classList.remove("is-hidden");
+          if (floorShadowEl) floorShadowEl.classList.remove("is-hidden");
+        }
+
+        function setCaption(film, dir, instant = false) {
+          currentFilm = film;
+          swapLine(capTitleEl, film.title, "cap-title", dir, instant);
+          swapLine(
+            capSubEl,
+            `${film.romaji}`,
+            "lbl cap-sub",
+            dir,
+            instant
+          );
+          const count = activeBooks.length;
+          const slotLabel = count > 0 ? ` · ${activeIdx + 1} OF ${count}` : "";
+          swapLine(
+            capYearEl,
+            `${film.genre.toUpperCase()}${slotLabel}`,
+            "cap-year",
+            dir,
+            instant
+          );
+          syncCategoryUI(activeCatIdx, instant);
+        }
+
+        // Update drawer button labels with accurate book count
+        if (sideBooksTab) sideBooksTab.textContent = `All Books (${TOTAL_BOOKS_COUNT})`;
+        if (footerBooksBtn) footerBooksBtn.textContent = `All Books (${TOTAL_BOOKS_COUNT})`;
+        if (booksDrawerSub) booksDrawerSub.textContent = `${CAT_COUNT} Categories · ${TOTAL_BOOKS_COUNT} Books`;
+
+        // Sorting & Cart state
+        let currentSort = "category";
+        const CART_STORAGE_KEY = "pkog_library_cart_v1";
+        let cartItems = [];
+        let orderConfirmed = null;
+        let addCartTimer = 0;
+
+        function formatPrice(value) {
+          return `$${Number(value || 0).toFixed(2)}`;
+        }
+
+        function getBookPrice(bookObj) {
+          if (bookObj.assetKey) {
+            const matched = FILMS.find((f) => f.assetKey === bookObj.assetKey);
+            if (matched && typeof matched.price === "number") return matched.price;
+          }
+          // Deterministic fallback price for upcoming titles
+          let hash = 0;
+          for (let i = 0; i < bookObj.title.length; i++) {
+            hash = (hash * 31 + bookObj.title.charCodeAt(i)) % 10;
+          }
+          return 16.99 + hash;
+        }
+
+        function loadCart() {
+          try {
+            const raw = localStorage.getItem(CART_STORAGE_KEY);
+            const parsed = raw ? JSON.parse(raw) : [];
+            cartItems = Array.isArray(parsed)
+              ? parsed.filter((it) => it && FILMS.some((f) => f.id === it.id) && it.qty > 0)
+              : [];
+          } catch (_) {
+            cartItems = [];
+          }
+        }
+
+        function saveCart() {
+          try {
+            localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
+          } catch (_) {}
+        }
+
+        function getCartCount() {
+          return cartItems.reduce((sum, it) => sum + it.qty, 0);
+        }
+
+        function getCartSubtotal() {
+          return cartItems.reduce((sum, it) => {
+            const book = FILMS.find((f) => f.id === it.id);
+            return sum + (book ? book.price * it.qty : 0);
+          }, 0);
+        }
+
+        function updateCartBadges() {
+          const count = getCartCount();
+          [navCartBadge, mobileCartBadge].forEach((badge) => {
+            if (!badge) return;
+            badge.textContent = String(count);
+            badge.hidden = count === 0;
+          });
+          if (cartDrawerSub) {
+            cartDrawerSub.textContent = count === 1 ? "1 Item" : `${count} Items`;
+          }
+        }
+
+        function renderCartDrawer() {
+          if (!cartDrawerBody) return;
+          updateCartBadges();
+
+          if (orderConfirmed) {
+            if (cartDrawerFoot) cartDrawerFoot.hidden = true;
+            cartDrawerBody.innerHTML = `
+              <div class="cart-confirm-box">
+                <span class="empty-kicker">Order #${orderConfirmed.number}</span>
+                <h3>Thank you for your order</h3>
+                <p>Your request for ${orderConfirmed.count} ${orderConfirmed.count === 1 ? "book" : "books"} (${formatPrice(orderConfirmed.total)}) has been recorded.</p>
+                <button type="button" class="empty-cta" id="cart-continue-btn" style="align-self:center;margin-top:8px;">Continue Browsing</button>
+              </div>
+            `;
+            const contBtn = document.getElementById("cart-continue-btn");
+            if (contBtn) {
+              contBtn.addEventListener("click", () => {
+                orderConfirmed = null;
+                closeCartDrawer();
+              });
+            }
+            return;
+          }
+
+          if (cartItems.length === 0) {
+            if (cartDrawerFoot) cartDrawerFoot.hidden = true;
+            cartDrawerBody.innerHTML = `
+              <div class="cart-empty">
+                <h3 class="cart-empty-title">Your cart is empty</h3>
+                <p class="cart-empty-sub">Select any book on the shelf to view its details and add it to your order.</p>
+                <button type="button" class="empty-cta" id="cart-browse-btn">View All Books</button>
+              </div>
+            `;
+            const browseBtn = document.getElementById("cart-browse-btn");
+            if (browseBtn) {
+              browseBtn.addEventListener("click", () => {
+                closeCartDrawer();
+                openBooksDrawer();
+              });
+            }
+            return;
+          }
+
+          cartDrawerBody.innerHTML = cartItems
+            .map((it) => {
+              const book = FILMS.find((f) => f.id === it.id);
+              if (!book) return "";
+              const coverSheet = SHEET[`cover_${book.assetKey}`];
+              const coverUrl = coverSheet ? coverSheet[0] : "";
+              return `
+                <div class="cart-item" data-cart-id="${book.id}">
+                  <img class="cart-item-cover" src="${coverUrl}" alt="${book.title}" />
+                  <div class="cart-item-info">
+                    <div>
+                      <div class="cart-item-top">
+                        <span class="cart-item-title">${book.title}</span>
+                        <button type="button" class="cart-item-remove" data-cart-remove="${book.id}" aria-label="Remove ${book.title}">&times;</button>
+                      </div>
+                      <span class="cart-item-author">${book.romaji}</span>
+                    </div>
+                    <div class="cart-item-bottom">
+                      <div class="cart-qty">
+                        <button type="button" data-cart-dec="${book.id}" aria-label="Decrease quantity">&minus;</button>
+                        <span>${it.qty}</span>
+                        <button type="button" data-cart-inc="${book.id}" aria-label="Increase quantity">+</button>
+                      </div>
+                      <span class="cart-item-price">${formatPrice(book.price * it.qty)}</span>
+                    </div>
+                  </div>
+                </div>
+              `;
+            })
+            .join("");
+
+          if (cartDrawerFoot) cartDrawerFoot.hidden = false;
+          if (cartSubtotalEl) cartSubtotalEl.textContent = formatPrice(getCartSubtotal());
+
+          cartDrawerBody.querySelectorAll("[data-cart-inc]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-cart-inc");
+              const found = cartItems.find((i) => i.id === id);
+              if (found) found.qty += 1;
+              saveCart();
+              renderCartDrawer();
+            });
+          });
+          cartDrawerBody.querySelectorAll("[data-cart-dec]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-cart-dec");
+              const idx = cartItems.findIndex((i) => i.id === id);
+              if (idx >= 0) {
+                if (cartItems[idx].qty > 1) cartItems[idx].qty -= 1;
+                else cartItems.splice(idx, 1);
+              }
+              saveCart();
+              renderCartDrawer();
+            });
+          });
+          cartDrawerBody.querySelectorAll("[data-cart-remove]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const id = btn.getAttribute("data-cart-remove");
+              cartItems = cartItems.filter((i) => i.id !== id);
+              saveCart();
+              renderCartDrawer();
+            });
+          });
+        }
+
+        function addBookToCart(book) {
+          if (!book) return;
+          orderConfirmed = null;
+          const existing = cartItems.find((it) => it.id === book.id);
+          if (existing) {
+            existing.qty += 1;
+          } else {
+            cartItems.push({ id: book.id, qty: 1 });
+          }
+          saveCart();
+          updateCartBadges();
+          if (dAddCartBtn && dAddCartLabel) {
+            dAddCartBtn.classList.add("is-added");
+            dAddCartLabel.textContent = "Added to Cart ✓";
+            clearTimeout(addCartTimer);
+            addCartTimer = setTimeout(() => {
+              dAddCartBtn.classList.remove("is-added");
+              if (currentFilm) {
+                dAddCartLabel.textContent = `Add to Cart — ${formatPrice(currentFilm.price)}`;
+              }
+            }, 1500);
+          }
+        }
+
+        function openCartDrawer() {
+          if (!cartDrawer) return;
+          closeBooksDrawer();
+          closeSortMenu();
+          renderCartDrawer();
+          cartDrawer.classList.add("open");
+          cartDrawer.setAttribute("aria-hidden", "false");
+          if (cartDrawerBackdrop) {
+            cartDrawerBackdrop.classList.add("open");
+            cartDrawerBackdrop.setAttribute("aria-hidden", "false");
+          }
+          if (navOrderBtn) navOrderBtn.setAttribute("aria-expanded", "true");
+          if (cartDrawerClose) cartDrawerClose.focus({ preventScroll: true });
+        }
+
+        function closeCartDrawer() {
+          if (!cartDrawer) return;
+          cartDrawer.classList.remove("open");
+          cartDrawer.setAttribute("aria-hidden", "true");
+          if (cartDrawerBackdrop) {
+            cartDrawerBackdrop.classList.remove("open");
+            cartDrawerBackdrop.setAttribute("aria-hidden", "true");
+          }
+          if (navOrderBtn) navOrderBtn.setAttribute("aria-expanded", "false");
+        }
+
+        function closeSortMenu() {
+          if (navSortMenu) navSortMenu.classList.remove("open");
+          if (navSortBtn) navSortBtn.setAttribute("aria-expanded", "false");
+        }
+
+        const SORT_LABELS = {
+          category: "Category Order",
+          "title-asc": "Title (A–Z)",
+          "price-asc": "Price: Low to High",
+          "price-desc": "Price: High to Low",
+        };
+
+        function setSortOrder(sortKey, openDrawerAfter = false) {
+          currentSort = SORT_LABELS[sortKey] ? sortKey : "category";
+          document.querySelectorAll("[data-sort]").forEach((el) => {
+            el.classList.toggle("is-active", el.getAttribute("data-sort") === currentSort);
+          });
+          buildBooksDrawer();
+          if (booksDrawerSub) {
+            booksDrawerSub.textContent =
+              currentSort === "category"
+                ? `${CAT_COUNT} Categories · ${TOTAL_BOOKS_COUNT} Books`
+                : `Sorted by ${SORT_LABELS[currentSort]} · ${TOTAL_BOOKS_COUNT} Books`;
+          }
+          if (openDrawerAfter) {
+            closeCartDrawer();
+            openBooksDrawer();
+          }
+        }
+
+        loadCart();
+        updateCartBadges();
+
+        // Populate Side Drawer with all 11 categories & all books (or flat sorted list)
+        function buildBooksDrawer() {
+          if (!booksDrawerBody) return;
+          if (currentSort === "category") {
+            booksDrawerBody.innerHTML = CATEGORIES.map((cat, idx) => {
+              const theme = THEMES[cat.theme] || THEMES.Aqua;
+              return `
+                <div class="cat-group${idx === activeCatIdx ? " is-active" : ""}" data-cat-group="${idx}">
+                  <button type="button" class="cat-group-btn" data-select-cat="${idx}">
+                    <span class="cat-group-left">
+                      <span class="cat-swatch" style="background:linear-gradient(135deg,${theme.bgA},${theme.bgDeep})"></span>
+                      <span class="cat-group-name">${idx + 1}. ${cat.name}</span>
+                    </span>
+                    <span class="cat-group-count">${cat.books.length}</span>
+                  </button>
+                  <ul class="cat-book-list">
+                    ${cat.books
+                      .map((b) => {
+                        const hasCover = Boolean(b.assetKey);
+                        const price = formatPrice(getBookPrice(b));
+                        return `
+                          <li class="cat-book-row">
+                            <span class="cat-book-title">${b.title}</span>
+                            <span class="cat-book-right">
+                              ${hasCover ? `<span class="cat-book-price">${price}</span>` : ""}
+                              ${
+                                hasCover
+                                  ? `<button type="button" class="cat-book-view" data-jump-asset="${b.assetKey}">View</button>`
+                                  : `<span class="cat-book-soon">Coming soon</span>`
+                              }
+                            </span>
+                          </li>
+                        `;
+                      })
+                      .join("")}
+                  </ul>
+                </div>
+              `;
+            }).join("");
+          } else {
+            const flat = [];
+            CATEGORIES.forEach((cat, idx) => {
+              const theme = THEMES[cat.theme] || THEMES.Aqua;
+              cat.books.forEach((b) => {
+                flat.push({
+                  ...b,
+                  catIdx: idx,
+                  catName: cat.name,
+                  swatchA: theme.bgA,
+                  swatchDeep: theme.bgDeep,
+                  priceNum: getBookPrice(b),
+                });
+              });
+            });
+            flat.sort((a, b) => {
+              if (currentSort === "title-asc") return a.title.localeCompare(b.title);
+              if (currentSort === "price-asc") return a.priceNum - b.priceNum || a.title.localeCompare(b.title);
+              if (currentSort === "price-desc") return b.priceNum - a.priceNum || a.title.localeCompare(b.title);
+              return 0;
+            });
+            booksDrawerBody.innerHTML = `
+              <div class="cat-group">
+                <ul class="cat-book-list">
+                  ${flat
+                    .map((b) => {
+                      const hasCover = Boolean(b.assetKey);
+                      return `
+                        <li class="cat-book-row">
+                          <span class="cat-book-title">${b.title}<br /><small style="font-family:'Inter Tight',sans-serif;font-size:10px;letter-spacing:0.08em;text-transform:uppercase;color:var(--sub);">${b.catName}</small></span>
+                          <span class="cat-book-right">
+                            ${hasCover ? `<span class="cat-book-price">${formatPrice(b.priceNum)}</span>` : ""}
+                            ${
+                              hasCover
+                                ? `<button type="button" class="cat-book-view" data-jump-asset="${b.assetKey}">View</button>`
+                                : `<span class="cat-book-soon">Coming soon</span>`
+                            }
+                          </span>
+                        </li>
+                      `;
+                    })
+                    .join("")}
+                </ul>
+              </div>
+            `;
+          }
+
+          booksDrawerBody.querySelectorAll("[data-select-cat]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const cIdx = Number(btn.getAttribute("data-select-cat"));
+              selectCategory(cIdx);
+            });
+          });
+
+          booksDrawerBody.querySelectorAll("[data-jump-asset]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+              const key = btn.getAttribute("data-jump-asset");
+              const target = FILMS.find((f) => f.assetKey === key);
+              if (target) {
+                closeBooksDrawer();
+                if (detailOpen) closeDetail();
+                selectCategory(target.catIdx, key);
+              }
+            });
+          });
+        }
+
+        function openBooksDrawer(scrollToCatIdx = null) {
+          if (!booksDrawer) return;
+          booksDrawer.classList.add("open");
+          booksDrawer.setAttribute("aria-hidden", "false");
+          if (booksDrawerBackdrop) {
+            booksDrawerBackdrop.classList.add("open");
+            booksDrawerBackdrop.setAttribute("aria-hidden", "false");
+          }
+          if (sideBooksTab) sideBooksTab.setAttribute("aria-expanded", "true");
+          if (footerBooksBtn) footerBooksBtn.setAttribute("aria-expanded", "true");
+          const targetIdx = scrollToCatIdx !== null ? scrollToCatIdx : activeCatIdx;
+          const grp = booksDrawerBody.querySelector(`[data-cat-group="${targetIdx}"]`);
+          if (grp) {
+            grp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+          if (booksDrawerClose) booksDrawerClose.focus({ preventScroll: true });
+        }
+
+        function closeBooksDrawer() {
+          if (!booksDrawer) return;
+          booksDrawer.classList.remove("open");
+          booksDrawer.setAttribute("aria-hidden", "true");
+          if (booksDrawerBackdrop) {
+            booksDrawerBackdrop.classList.remove("open");
+            booksDrawerBackdrop.setAttribute("aria-hidden", "true");
+          }
+          if (sideBooksTab) sideBooksTab.setAttribute("aria-expanded", "false");
+          if (footerBooksBtn) footerBooksBtn.setAttribute("aria-expanded", "false");
+        }
+
+        function selectCategory(catIdx, focusAssetKey = null, instantTheme = false) {
+          const clamped = Math.max(0, Math.min(CAT_COUNT - 1, catIdx));
+          activeCatIdx = clamped;
+          activeBooks = FILMS.filter((f) => f.catIdx === clamped);
+          hoveredTape = null;
+
+          // Assign slots strictly to books in the active category
+          tapes.forEach((t) => {
+            t.slot = -1;
+            t.lift = 0;
+          });
+          activeBooks.forEach((f, idx) => {
+            const entry = tapeById.get(f.id);
+            if (entry) entry.slot = idx;
+          });
+
+          const cat = CATEGORIES[clamped];
+          if (activeBooks.length === 0) {
+            T = 0;
+            s = 0;
+            activeIdx = 0;
+            syncCategoryUI(clamped, instantTheme);
+            renderEmptyState(cat);
+            return;
+          }
+
+          hideEmptyState();
+          const targetSlot = focusAssetKey
+            ? Math.max(0, activeBooks.findIndex((f) => f.assetKey === focusAssetKey))
+            : 0;
+          activeIdx = targetSlot;
+          T = targetSlot;
+          s = targetSlot;
+          syncCategoryUI(clamped, instantTheme);
+          setCaption(activeBooks[activeIdx], 1, instantTheme);
+        }
+
+        buildBooksDrawer();
+        selectCategory(activeCatIdx, requestedFilm ? requestedFilm.assetKey : null, true);
+
+        // Active cover lookup
+        function getActiveTape() {
+          const film = activeBooks[activeIdx];
+          return film ? tapeById.get(film.id) : null;
+        }
+
+        // Detail Sheet Open & Close
+        function aimPoster(filmId) {
+          const [sheetId, x, y, w, h] = CROP[`cover-${filmId}`];
+          const [url, W_s, H_s] = SHEET[sheetId];
+          detailPosterImg.setAttribute("href", url);
+          if (W_s === w && H_s === h) {
+            detailPosterImg.setAttribute("x", "0");
+            detailPosterImg.setAttribute("y", "0");
+            detailPosterImg.setAttribute("width", "474");
+            detailPosterImg.setAttribute("height", "900");
+            detailPosterImg.setAttribute("preserveAspectRatio", "xMidYMid meet");
+          } else {
+            detailPosterImg.setAttribute("x", String((-x * 474) / w));
+            detailPosterImg.setAttribute("y", String((-y * 900) / h));
+            detailPosterImg.setAttribute("width", String((W_s * 474) / w));
+            detailPosterImg.setAttribute("height", String((H_s * 900) / h));
+            detailPosterImg.setAttribute("preserveAspectRatio", "none");
+          }
+        }
+
+        function getCoverInset() {
+          const active = getActiveTape();
+          const rect = active.cv.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) {
+            const top = cyPx - H * 0.5;
+            const left = W * 0.5 - d * 0.5;
+            return `inset(${top}px ${W - (left + d)}px ${H_VP - (top + H)}px ${left}px round 3px)`;
+          }
+          const top = Math.max(0, rect.top);
+          const right = Math.max(0, W - rect.right);
+          const bottom = Math.max(0, H_VP - rect.bottom);
+          const left = Math.max(0, rect.left);
+          return `inset(${top}px ${right}px ${bottom}px ${left}px round 3px)`;
+        }
+
+        function clearDetailAnims() {
+          for (const a of detailAnims) {
+            try {
+              a.cancel();
+            } catch (_) {}
+          }
+          detailAnims = [];
+        }
+
+        function openDetail() {
+          if (detailOpen || detailClosing || activeBooks.length === 0) return;
+          // Snap shelf before measuring cover
+          T = clampTarget(Math.round(T));
+          s = T;
+          const idx = Math.max(0, Math.min(activeBooks.length - 1, Math.round(s)));
+          if (idx !== activeIdx) {
+            activeIdx = idx;
+            setCaption(activeBooks[activeIdx], 1, true);
+          }
+          renderShelf(0);
+
+          const film = activeBooks[activeIdx];
+          if (!film) return;
+          currentFilm = film;
+          dSubEl.textContent = film.romaji;
+          dTitleEl.textContent = film.title;
+          dMetaEl.textContent = `${film.year} / ${film.genre.toUpperCase()} / ${formatPrice(film.price)}`;
+          dSynopsisEl.textContent = film.synopsis;
+          if (dAddCartBtn && dAddCartLabel) {
+            clearTimeout(addCartTimer);
+            dAddCartBtn.classList.remove("is-added");
+            dAddCartLabel.textContent = `Add to Cart — ${formatPrice(film.price)}`;
+          }
+          aimPoster(film.assetKey);
+
+          for (const c of inkCircles) {
+            c.setAttribute("r", "0");
+          }
+
+          clearDetailAnims();
+          detailEl.classList.add("is-open");
+          detailEl.setAttribute("aria-hidden", "false");
+          detailOpen = true;
+
+          const startClip = getCoverInset();
+          const dur = reducedMotion ? 1 : 1050;
+          const sheetAnim = detailEl.animate(
+            [{ clipPath: startClip }, { clipPath: "inset(0px 0px 0px 0px round 0px)" }],
+            {
+              duration: dur,
+              easing: CLIP_EASE,
+              fill: "both",
+            }
+          );
+          detailAnims.push(sheetAnim);
+
+          const lines = Array.from(detailEl.querySelectorAll(".d-line"));
+          lines.forEach((line, i) => {
+            const anim = line.animate(
+              [
+                { transform: "translateY(110%)" },
+                { transform: "translateY(0%)" },
+              ],
+              {
+                duration: reducedMotion ? 1 : 900,
+                delay: reducedMotion ? 0 : 620 + i * 75,
+                easing: EASE_STR,
+                fill: "both",
+              }
+            );
+            detailAnims.push(anim);
+          });
+
+          inkAnimStart = reducedMotion ? performance.now() - 5000 : performance.now();
+          detailCloseBtn.focus({ preventScroll: true });
+        }
+
+        function closeDetail() {
+          if (!detailOpen || detailClosing) return;
+          detailClosing = true;
+          renderShelf(0);
+          const endClip = getCoverInset();
+          const dur = reducedMotion ? 1 : 850;
+          const sheetAnim = detailEl.animate(
+            [
+              { clipPath: "inset(0px 0px 0px 0px round 0px)" },
+              { clipPath: endClip },
+            ],
+            {
+              duration: dur,
+              easing: CLIP_EASE,
+              fill: "both",
+            }
+          );
+          detailAnims.push(sheetAnim);
+          sheetAnim.onfinish = () => {
+            detailEl.classList.remove("is-open");
+            detailEl.setAttribute("aria-hidden", "true");
+            clearDetailAnims();
+            detailOpen = false;
+            detailClosing = false;
+            inkAnimStart = -1;
+            detailEl.style.clipPath = "";
+          };
+        }
+
+        detailCloseBtn.addEventListener("click", closeDetail);
+
+        // Secondary Archive Overlays (FILMS, ABOUT, JOURNAL, WATCH)
+        function openArchivePanel(kind) {
+          stopScreening();
+          archiveSheetEl.classList.add("is-open");
+          archiveSheetEl.setAttribute("aria-hidden", "false");
+          burgerBtn.setAttribute("aria-expanded", "true");
+
+          const isComingSoon = kind === "devotionals" || kind === "journals";
+          archiveSheetEl.classList.toggle("is-coming-soon", isComingSoon);
+          if (isComingSoon) {
+            closeSortMenu();
+            closeBooksDrawer();
+            closeCartDrawer();
+          }
+
+          if (kind === "books" || kind === "films") {
+            archiveContentEl.innerHTML = `
+              <div class="archive-header">
+                <h2 class="archive-heading">PKOG Library Collection</h2>
+                <span class="lbl" style="color:var(--muted)">${FILMS.length} TITLES</span>
+              </div>
+              <div class="film-index-list">
+                ${FILMS.map(
+                  (f, idx) => `
+                  <button type="button" class="film-index-row" data-jump="${idx}">
+                    <span class="film-index-year">${String(idx + 1).padStart(2, "0")}</span>
+                    <span>
+                      <span class="film-index-title">${f.title}</span>
+                      <span class="film-index-jp">${f.romaji}</span>
+                    </span>
+                    <span class="film-index-meta">${f.year}</span>
+                  </button>
+                `
+                ).join("")}
+              </div>
+            `;
+            archiveContentEl.querySelectorAll("[data-jump]").forEach((btn) => {
+              btn.addEventListener("click", () => {
+                const idx = Number(btn.getAttribute("data-jump"));
+                closeArchivePanel();
+                if (detailOpen) closeDetail();
+                jumpToFilmIndex(idx);
+              });
+            });
+          } else if (kind === "devotionals") {
+            archiveContentEl.innerHTML = `
+              <div class="empty-stage is-visible" role="status">
+                <span class="empty-kicker">PKOG Library · Section</span>
+                <h2 class="empty-title">Coming Soon</h2>
+                <p class="empty-cat">Devotionals</p>
+                <p class="empty-sub">Daily reflections, guided prayers, and short readings will be coming soon.</p>
+                <ul class="empty-list">
+                  <li>Morning Reflections</li>
+                  <li>Guided Prayers</li>
+                  <li>Scripture Readings</li>
+                </ul>
+                <div class="empty-cta-row">
+                  <button type="button" class="empty-cta is-solid" data-soon-browse="1">Browse All Categories</button>
+                  <button type="button" class="empty-cta" data-soon-close="1">Back to Shelf</button>
+                </div>
+              </div>
+            `;
+          } else if (kind === "journals") {
+            archiveContentEl.innerHTML = `
+              <div class="empty-stage is-visible" role="status">
+                <span class="empty-kicker">PKOG Library · Section</span>
+                <h2 class="empty-title">Coming Soon</h2>
+                <p class="empty-cat">Journals</p>
+                <p class="empty-sub">Prayer journals, sermon notebooks, and guided reflection editions will be coming soon.</p>
+                <ul class="empty-list">
+                  <li>Prayer Journals</li>
+                  <li>Sermon Notebooks</li>
+                  <li>Study Companions</li>
+                </ul>
+                <div class="empty-cta-row">
+                  <button type="button" class="empty-cta is-solid" data-soon-browse="1">Browse All Categories</button>
+                  <button type="button" class="empty-cta" data-soon-close="1">Back to Shelf</button>
+                </div>
+              </div>
+            `;
+          } else if (kind === "watch") {
+            const f = currentFilm;
+            archiveContentEl.innerHTML = `
+              <div class="archive-header">
+                <h2 class="archive-heading">${f.title}</h2>
+                <span class="lbl" style="color:var(--muted)">${f.year} · ${f.romaji}</span>
+              </div>
+              <div class="screening-frame">
+                <canvas class="screening-canvas" id="screening-canvas" width="960" height="540"></canvas>
+              </div>
+              <div class="screening-controls">
+                <button type="button" class="lbl box" id="screen-play-btn">PAUSE</button>
+                <div class="screening-bar"><div class="screening-fill" id="screen-fill"></div></div>
+                <span class="lbl" id="screen-tc" style="color:var(--cobalt);font-variant-numeric:tabular-nums">00:00:00</span>
+              </div>
+              <p class="editorial-prose" style="margin-top:24px;max-width:60ch">${f.synopsis}</p>
+            `;
+            startScreening(f);
+          }
+          archiveCloseBtn.focus({ preventScroll: true });
+        }
+
+        function stopScreening() {
+          if (screeningRaf) {
+            cancelAnimationFrame(screeningRaf);
+            screeningRaf = 0;
+          }
+        }
+
+        function startScreening(film) {
+          const canvas = document.getElementById("screening-canvas");
+          const playBtn = document.getElementById("screen-play-btn");
+          const fillEl = document.getElementById("screen-fill");
+          const tcEl = document.getElementById("screen-tc");
+          if (!canvas) return;
+          const ctx = canvas.getContext("2d");
+          let playing = true;
+          let elapsed = 0;
+          let last = performance.now();
+
+          playBtn.addEventListener("click", () => {
+            playing = !playing;
+            playBtn.textContent = playing ? "PAUSE" : "PLAY";
+          });
+
+          function drawFrame(now) {
+            const dt = Math.min(0.05, (now - last) / 1000);
+            last = now;
+            if (playing) elapsed += dt;
+
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.fillStyle = "#12151e";
+            ctx.fillRect(0, 0, w, h);
+
+            // Subtle cobalt & cream duotone atmospheric bands
+            const grad = ctx.createRadialGradient(
+              w * (0.5 + Math.sin(elapsed * 0.3) * 0.08),
+              h * 0.45,
+              40,
+              w * 0.5,
+              h * 0.5,
+              w * 0.65
+            );
+            grad.addColorStop(0, "rgba(31, 63, 176, 0.38)");
+            grad.addColorStop(0.55, "rgba(236, 232, 224, 0.08)");
+            grad.addColorStop(1, "rgba(12, 13, 18, 0.95)");
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            // VHS scanlines & tracking jitter
+            ctx.fillStyle = "rgba(236, 232, 224, 0.04)";
+            for (let y = 0; y < h; y += 4) {
+              ctx.fillRect(0, y, w, 1);
+            }
+            const trackY = ((elapsed * 48) % (h + 60)) - 30;
+            ctx.fillStyle = "rgba(236, 232, 224, 0.07)";
+            ctx.fillRect(0, trackY, w, 14);
+
+            // Title card typography
+            ctx.textAlign = "center";
+            ctx.fillStyle = "rgba(236, 232, 224, 0.9)";
+            ctx.font = '600 13px "Inter Tight", sans-serif';
+            ctx.fillText(
+              `PKOG LIBRARY — ${film.year}`,
+              w / 2,
+              h * 0.36
+            );
+
+            ctx.font = '600 44px "Inter Tight", sans-serif';
+            ctx.fillText(film.title.toUpperCase(), w / 2, h * 0.5);
+
+            ctx.fillStyle = "rgba(236, 232, 224, 0.65)";
+            ctx.font = '500 14px "Inter Tight", sans-serif';
+            ctx.fillText(film.romaji, w / 2, h * 0.59);
+
+            // Corner status
+            ctx.textAlign = "left";
+            ctx.font = '600 12px "Inter Tight", monospace';
+            ctx.fillStyle = "rgba(236, 232, 224, 0.72)";
+            ctx.fillText(playing ? "PREVIEW" : "PAUSED", 36, 44);
+
+            const sec = Math.floor(elapsed);
+            const mm = String(Math.floor(sec / 60)).padStart(2, "0");
+            const ss = String(sec % 60).padStart(2, "0");
+            const ff = String(Math.floor((elapsed * 24) % 24)).padStart(2, "0");
+            tcEl.textContent = `00:${mm}:${ss}`;
+            fillEl.style.width = `${Math.min(100, (elapsed / 90) * 100)}%`;
+
+            screeningRaf = requestAnimationFrame(drawFrame);
+          }
+
+          screeningRaf = requestAnimationFrame(drawFrame);
+        }
+
+        function closeArchivePanel() {
+          stopScreening();
+          archiveSheetEl.classList.remove("is-open", "is-coming-soon");
+          archiveSheetEl.setAttribute("aria-hidden", "true");
+          burgerBtn.setAttribute("aria-expanded", "false");
+        }
+
+        const mobileMenu = document.getElementById("mobileMenu");
+
+        function setMobileMenu(open) {
+          if (!mobileMenu) return;
+          mobileMenu.classList.toggle("open", open);
+          mobileMenu.setAttribute("aria-hidden", String(!open));
+          burgerBtn.classList.toggle("open", open);
+          burgerBtn.setAttribute("aria-expanded", String(open));
+          burgerBtn.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+        }
+
+        archiveCloseBtn.addEventListener("click", closeArchivePanel);
+        archiveSheetEl.addEventListener("click", (e) => {
+          if (archiveSheetEl.classList.contains("is-coming-soon") && (e.target === archiveSheetEl || e.target === archiveContentEl)) {
+            closeArchivePanel();
+          }
+        });
+        archiveContentEl.addEventListener("click", (e) => {
+          if (e.target.closest("[data-soon-close]")) {
+            closeArchivePanel();
+          } else if (e.target.closest("[data-soon-browse]")) {
+            closeArchivePanel();
+            openBooksDrawer();
+          }
+        });
+        document.querySelectorAll("[data-panel]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            setMobileMenu(false);
+            const panel = btn.getAttribute("data-panel");
+            if (panel === "books") {
+              openBooksDrawer();
+              return;
+            }
+            openArchivePanel(panel);
+          });
+        });
+        burgerBtn.addEventListener("click", () => {
+          const isOpen = mobileMenu && mobileMenu.classList.contains("open");
+          if (archiveSheetEl.classList.contains("is-open")) {
+            closeArchivePanel();
+            return;
+          }
+          setMobileMenu(!isOpen);
+        });
+        if (mobileMenu) {
+          mobileMenu.querySelectorAll("a").forEach((link) => {
+            link.addEventListener("click", () => setMobileMenu(false));
+          });
+        }
+        window.addEventListener("resize", () => {
+          if (window.innerWidth > 767) setMobileMenu(false);
+        });
+        dWatchBtn.addEventListener("click", () => openArchivePanel("watch"));
+        if (dAddCartBtn) {
+          dAddCartBtn.addEventListener("click", () => addBookToCart(currentFilm));
+        }
+
+        if (navViewAllBtn) {
+          navViewAllBtn.addEventListener("click", () => {
+            closeSortMenu();
+            closeCartDrawer();
+            openBooksDrawer();
+          });
+        }
+        if (mobileViewAllBtn) {
+          mobileViewAllBtn.addEventListener("click", () => {
+            setMobileMenu(false);
+            openBooksDrawer();
+          });
+        }
+        if (navSortBtn && navSortMenu) {
+          navSortBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const isOpen = navSortMenu.classList.toggle("open");
+            navSortBtn.setAttribute("aria-expanded", String(isOpen));
+          });
+          document.addEventListener("click", (e) => {
+            if (!navSortMenu.contains(e.target) && e.target !== navSortBtn) {
+              closeSortMenu();
+            }
+          });
+        }
+        if (mobileSortToggle && mobileSortRow) {
+          mobileSortToggle.addEventListener("click", () => {
+            const expanded = mobileSortRow.hidden;
+            mobileSortRow.hidden = !expanded;
+            mobileSortToggle.setAttribute("aria-expanded", String(expanded));
+          });
+        }
+        document.querySelectorAll("[data-sort]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            const sortKey = btn.getAttribute("data-sort");
+            closeSortMenu();
+            setMobileMenu(false);
+            setSortOrder(sortKey, true);
+          });
+        });
+
+        if (navOrderBtn) navOrderBtn.addEventListener("click", openCartDrawer);
+        if (mobileOrderBtn) {
+          mobileOrderBtn.addEventListener("click", () => {
+            setMobileMenu(false);
+            openCartDrawer();
+          });
+        }
+        if (cartDrawerClose) cartDrawerClose.addEventListener("click", closeCartDrawer);
+        if (cartDrawerBackdrop) cartDrawerBackdrop.addEventListener("click", closeCartDrawer);
+        if (cartCheckoutBtn) {
+          cartCheckoutBtn.addEventListener("click", () => {
+            const count = getCartCount();
+            const total = getCartSubtotal();
+            if (count === 0) return;
+            orderConfirmed = {
+              number: `PK-${String(Date.now()).slice(-5)}`,
+              count,
+              total,
+            };
+            cartItems = [];
+            saveCart();
+            renderCartDrawer();
+          });
+        }
+
+        if (sideBooksTab) sideBooksTab.addEventListener("click", () => openBooksDrawer());
+        if (footerBooksBtn) footerBooksBtn.addEventListener("click", () => openBooksDrawer());
+        if (emptyCtaEl) emptyCtaEl.addEventListener("click", () => openBooksDrawer(activeCatIdx));
+        if (capCatBtn) capCatBtn.addEventListener("click", () => openBooksDrawer(activeCatIdx));
+        if (booksDrawerClose) booksDrawerClose.addEventListener("click", closeBooksDrawer);
+        if (booksDrawerBackdrop) booksDrawerBackdrop.addEventListener("click", closeBooksDrawer);
+
+        // Navigation helpers
+        function stepTarget(delta) {
+          if (detailOpen || activeBooks.length <= 1) return;
+          T = clampTarget(Math.round(T) + delta);
+          updateArrowButtons();
+        }
+
+        function jumpToFilmIndex(idx) {
+          const film = FILMS[idx];
+          if (film) selectCategory(film.catIdx, film.assetKey);
+        }
+
+        prevBtn.addEventListener("click", () => stepTarget(-1));
+        nextBtn.addEventListener("click", () => stepTarget(1));
+
+        // Keyboard controls
+        window.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") {
+            if (cartDrawer && cartDrawer.classList.contains("open")) {
+              closeCartDrawer();
+            } else if (navSortMenu && navSortMenu.classList.contains("open")) {
+              closeSortMenu();
+            } else if (booksDrawer && booksDrawer.classList.contains("open")) {
+              closeBooksDrawer();
+            } else if (mobileMenu && mobileMenu.classList.contains("open")) {
+              setMobileMenu(false);
+            } else if (archiveSheetEl.classList.contains("is-open")) {
+              closeArchivePanel();
+            } else if (detailOpen) {
+              closeDetail();
+            }
+            return;
+          }
+          if (cartDrawer && cartDrawer.classList.contains("open")) return;
+          if (booksDrawer && booksDrawer.classList.contains("open")) return;
+          if (archiveSheetEl.classList.contains("is-open")) return;
+          if (detailOpen) return;
+
+          if (e.key === "ArrowLeft") {
+            e.preventDefault();
+            stepTarget(-1);
+          } else if (e.key === "ArrowRight") {
+            e.preventDefault();
+            stepTarget(1);
+          } else if (e.key === "Enter") {
+            if (document.activeElement === timelineEl) return;
+            e.preventDefault();
+            openDetail();
+          }
+        });
+
+        // Category Timeline click & drag scrubbing
+        let tlDragging = false;
+        let lastScrubCat = -1;
+        function scrubTimelineAt(clientX) {
+          const rect = timelineEl.getBoundingClientRect();
+          const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
+          const targetCatIdx = Math.round(frac * Math.max(1, CAT_COUNT - 1));
+          if (targetCatIdx !== lastScrubCat) {
+            lastScrubCat = targetCatIdx;
+            selectCategory(targetCatIdx);
+          }
+        }
+
+        tlHitEl.addEventListener("pointerdown", (e) => {
+          if (detailOpen) return;
+          tlDragging = true;
+          lastScrubCat = -1;
+          try { tlHitEl.setPointerCapture(e.pointerId); } catch (_) {}
+          scrubTimelineAt(e.clientX);
+        });
+
+        tlHitEl.addEventListener("pointermove", (e) => {
+          if (!tlDragging) return;
+          scrubTimelineAt(e.clientX);
+        });
+
+        function endTlDrag(e) {
+          if (!tlDragging) return;
+          tlDragging = false;
+          if (e && tlHitEl.hasPointerCapture && tlHitEl.hasPointerCapture(e.pointerId)) {
+            tlHitEl.releasePointerCapture(e.pointerId);
+          }
+        }
+        tlHitEl.addEventListener("pointerup", endTlDrag);
+        tlHitEl.addEventListener("pointercancel", endTlDrag);
+
+        // Shelf click & drag
+        let activePointerId = null;
+        shelfEl.addEventListener("pointerdown", (e) => {
+          if (detailOpen || e.button > 0) return;
+          dragging = true;
+          dragMoved = false;
+          dragStartX = e.clientX;
+          dragT0 = T;
+          activePointerId = e.pointerId;
+        });
+
+        shelfEl.addEventListener("pointermove", (e) => {
+          if (!dragging || e.pointerId !== activePointerId) return;
+          const dx = e.clientX - dragStartX;
+          if (!dragMoved && Math.abs(dx) > 5) {
+            dragMoved = true;
+            try {
+              shelfEl.setPointerCapture(e.pointerId);
+            } catch (_) {}
+          }
+          if (dragMoved && activeBooks.length > 1) {
+            T = clampTarget(dragT0 - dx / (ws + gap));
+          }
+        });
+
+        function endDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          if (dragMoved) {
+            T = clampTarget(Math.round(T));
+            updateArrowButtons();
+            setTimeout(() => {
+              dragMoved = false;
+            }, 0);
+          }
+          if (
+            e &&
+            shelfEl.hasPointerCapture &&
+            shelfEl.hasPointerCapture(e.pointerId)
+          ) {
+            shelfEl.releasePointerCapture(e.pointerId);
+          }
+          activePointerId = null;
+        }
+
+        shelfEl.addEventListener("pointerup", endDrag);
+        shelfEl.addEventListener("pointercancel", endDrag);
+
+        // Tape clicks
+        tapes.forEach((t) => {
+          t.el.addEventListener("click", () => {
+            if (dragMoved || detailOpen || t.slot < 0) return;
+            const r = rel(t.slot, s);
+            if (Math.abs(r) < 0.5) {
+              openDetail();
+            } else {
+              T = clampTarget(t.slot);
+              updateArrowButtons();
+            }
+          });
+        });
+
+        shelfEl.addEventListener("pointerleave", () => {
+          hoveredTape = null;
+        });
+
+        // Wheel scrub within the active category
+        let wheelTimer = 0;
+        window.addEventListener(
+          "wheel",
+          (e) => {
+            if (detailOpen || archiveSheetEl.classList.contains("is-open") || activeBooks.length <= 1) return;
+            const delta =
+              Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+            if (!delta) return;
+            T = clampTarget(T + (delta / (ws + gap)) * 0.5);
+            clearTimeout(wheelTimer);
+            wheelTimer = setTimeout(() => {
+              T = clampTarget(Math.round(T));
+              updateArrowButtons();
+            }, 160);
+          },
+          { passive: true }
+        );
+
+        // Pointer tracking for hover lift & cover tilt
+        window.addEventListener("pointermove", (e) => {
+          mx = e.clientX;
+          my = e.clientY;
+          pointerSeen = true;
+
+          const target = e.target;
+          const tapeEl =
+            target && target.closest ? target.closest(".tape") : null;
+          hoveredTape = tapeEl ? tapeById.get(tapeEl.dataset.film) || null : null;
+        });
+
+        // Single requestAnimationFrame loop
+        let lastTime = performance.now();
+
+        function renderShelf(dt) {
+          const count = activeBooks.length;
+
+          // Empty category: hide all books and play ring
+          if (count === 0) {
+            for (const t of tapes) {
+              t.el.style.display = "none";
+            }
+            playRingEl.style.transform = "translate(-50%, -50%) scale(0)";
+            return;
+          }
+
+          // 1. Spring (clamped strictly inside active category)
+          T = clampTarget(T);
+          if (reducedMotion) {
+            s = T;
+          } else {
+            const k = dragging ? 18 : 5.2;
+            s += (T - s) * (1 - Math.exp(-k * dt));
+          }
+
+          // 2. Active book check -> caption swap
+          const newActive = Math.max(0, Math.min(count - 1, Math.round(s)));
+          if (newActive !== activeIdx) {
+            const dir = T - s;
+            activeIdx = newActive;
+            setCaption(activeBooks[activeIdx], dir);
+          }
+
+          // 3. Cover tilt
+          const settled = Math.abs(T - s) < 0.3;
+          const onCover =
+            !detailOpen &&
+            !archiveSheetEl.classList.contains("is-open") &&
+            settled &&
+            pointerSeen &&
+            Math.abs(mx - W * 0.5) <= 0.55 * d &&
+            Math.abs(my - cyPx) <= 0.55 * H;
+
+          let targetTiltY = -10 - ((mx - W * 0.5) / W) * 8;
+          let targetTiltX = 0;
+          if (onCover) {
+            targetTiltY = -((mx - W * 0.5) / (0.55 * d)) * 24;
+            targetTiltX = ((my - cyPx) / (H * 0.5)) * 7;
+          }
+          const tiltEase = reducedMotion ? 1 : 1 - Math.exp(-7 * dt);
+          tiltY += (targetTiltY - tiltY) * tiltEase;
+          tiltX += (targetTiltX - tiltX) * tiltEase;
+
+          // 4. Render ONLY books in the active category along the curved arc
+          for (const t of tapes) {
+            if (t.slot < 0) {
+              t.el.style.display = "none";
+              continue;
+            }
+            const r = rel(t.slot, s);
+            const u = F(r);
+            if (Math.abs(u) > U * 1.95) {
+              t.el.style.display = "none";
+              continue;
+            }
+            t.el.style.display = "block";
+
+            const o = smoothstep(Math.max(0, 1 - Math.abs(r)));
+            const oTurn = Math.exp(-r * r * 1.95);
+            const sc = scl(u);
+            const k = 1 / sc;
+
+            const isHoverSpine = hoveredTape === t && Math.abs(r) > 0.5 && !detailOpen;
+            const targetLift = isHoverSpine ? 1 : 0;
+            if (reducedMotion) {
+              t.lift = targetLift;
+            } else {
+              t.lift += (targetLift - t.lift) * (1 - Math.exp(-12 * dt));
+            }
+
+            const z = P * (1 - k) + o * H * 0.12;
+            const x = xsc(u) * k;
+            const y =
+              (H * 0.5 * (1 - sc) * 0.42 + o * H * 0.01 - t.lift * H * 0.05) *
+              k;
+
+            const camAngle = (Math.atan2(xsc(u), P) * 180) / Math.PI;
+            const spineYaw = -camAngle - 0.5;
+            const rotY = spineYaw * (1 - oTurn) - 90 * oTurn + tiltY * o;
+            const rotX = tiltX * o;
+
+            t.el.style.transform = `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, ${z.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg)`;
+            t.el.style.zIndex = String(Math.round(3000 + z));
+
+            const spShade = Math.min(0.45, o * 0.22 + (1 - sc) * 0.26);
+            const cvShade = (1 - oTurn) * 0.36;
+            t.sp.style.setProperty("--shade", spShade.toFixed(3));
+            t.cv.style.setProperty("--shade", cvShade.toFixed(3));
+            if (t.pgTop) t.pgTop.style.visibility = rotX < -1.2 ? "visible" : "hidden";
+            if (t.pgBot) t.pgBot.style.visibility = rotX > 1.2 ? "visible" : "hidden";
+          }
+
+          // 5. Play ring position & scale
+          const ringScale =
+            detailOpen || archiveSheetEl.classList.contains("is-open") || (booksDrawer && booksDrawer.classList.contains("open"))
+              ? 0
+              : smoothstep(Math.max(0, 1 - Math.abs(T - s) * 3));
+          playRingEl.style.left = `${(W * 0.5 - d * 0.5 - 6).toFixed(1)}px`;
+          playRingEl.style.top = `${(cyPx + 0.36 * H).toFixed(1)}px`;
+          playRingEl.style.transform = `translate(-50%, -50%) scale(${ringScale.toFixed(3)})`;
+        }
+
+        function updateInkBleed(now) {
+          if (inkAnimStart < 0) return;
+          const elapsed = now - inkAnimStart;
+          let allDone = true;
+          for (const c of inkCircles) {
+            const delay = 520 + Number(c.dataset.delay || 0);
+            const t = (elapsed - delay) / 1250;
+            if (t <= 0) {
+              c.setAttribute("r", "0");
+              allDone = false;
+            } else if (t >= 1) {
+              c.setAttribute("r", "720");
+            } else {
+              const eased = 1 - Math.pow(1 - t, 3);
+              c.setAttribute("r", (eased * 720).toFixed(1));
+              allDone = false;
+            }
+          }
+          if (allDone) {
+            inkAnimStart = -1;
+          }
+        }
+
+        function tick(now) {
+          const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
+          lastTime = now;
+          renderShelf(dt);
+          updateInkBleed(now);
+          requestAnimationFrame(tick);
+        }
+
+        // Open Devotionals / Journals Coming Soon panel when linked from main landing page navbar
+        const requestedCat = new URLSearchParams(window.location.search).get("category");
+        if (requestedCat === "devotionals" || requestedCat === "journals") {
+          openArchivePanel(requestedCat);
+        }
+
+        renderShelf(0.016);
+        requestAnimationFrame(tick);
+      })();
+    </script>
+  </body>
+</html>

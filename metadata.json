@@ -1,0 +1,6 @@
+{
+  "name": "PKOG Library",
+  "description": "Interactive PKOG Library landing experience, 3D curved book archive, and spatial Ebooks reading room.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
