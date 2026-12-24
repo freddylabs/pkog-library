@@ -332,7 +332,7 @@ interface BookShelfProps {
   revealProgressRef: React.MutableRefObject<number>;
   /** Reference to the mouse-scrubbed character video element for exact live edge tracking */
   videoRef: React.RefObject<HTMLVideoElement | null>;
-  /** Smooth fade navigation to the full lined-up books & year timeline page (/archive.html) */
+  /** Smooth fade navigation to the full lined-up books & year timeline page (/bookshelf.html) */
   onOpenArchive: () => void;
   /** Ambient night progress (0 = day, 1 = night) for subtle lighting sync */
   isNight?: boolean;
@@ -713,7 +713,7 @@ export default function BookShelf({
       return;
     }
 
-    // Clicking ANY visible book opens the full lined-up archive timeline page (/archive.html)
+    // Clicking ANY visible book opens the full lined-up archive timeline page (/bookshelf.html)
     if (clickedV >= 0) {
       const clickedEl = tapeRefs.current[clickedV];
       if (!clickedEl || clickedEl.style.visibility === 'hidden') return;
