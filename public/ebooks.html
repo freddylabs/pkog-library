@@ -2,25 +2,43 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4e3c2c" />
   <title>Ebooks — PKOG Library</title>
   <meta name="description" content="Explore and read PKOG Library ebooks in a serene spatial frosted-glass reading room." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <style>
+  <link href="https://fonts.googleapis.com/css2?family=Allura&family=Jost:wght@400;500;600&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/app.css" />
+<script src="/app.js"></script>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/png" href="/app-icon-192.png" />
+<link rel="apple-touch-icon" href="/app-icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="PKOG Library" />
+<style>
+  /* Smooth cross-page navigation: pages crossfade and the logo stays put (ignored by browsers without support) */
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root) { animation: pageOut .26s ease both; }
+  ::view-transition-new(root) { animation: pageIn .42s cubic-bezier(.22, 1, .36, 1) both; }
+  @keyframes pageOut { to { opacity: 0; } }
+  @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } }
+  @media (prefers-reduced-motion: reduce) {
+    @view-transition { navigation: none; }
+  }
+
     :root {
       --grad: linear-gradient(135deg, #e3fbb0 0%, #8ef0d6 45%, #3cc4b4 100%);
       --m1: #e3fbb0;
       --m2: #7ee8d0;
       --m3: #3cc4b4;
-      --glass-bg: rgba(86, 90, 82, 0.38);
-      --glass-bg-deep: rgba(44, 48, 43, 0.56);
+      --glass-bg: rgba(78, 60, 44, 0.62);
+      --glass-bg-deep: rgba(48, 35, 25, 0.68);
       --card-bg: rgba(255, 255, 255, 0.075);
       --card-border: rgba(255, 255, 255, 0.14);
       --glass-border: rgba(255, 255, 255, 0.22);
       --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.64);
+      --muted: rgba(255, 246, 234, 0.8);
       --muted-soft: rgba(255, 255, 255, 0.44);
       --out: cubic-bezier(0.16, 1, 0.3, 1);
       --ease: cubic-bezier(0.65, 0, 0.35, 1);
@@ -37,10 +55,11 @@
 
     html {
       font-size: min(calc(100vw / 144), calc(100vh / 81));
-      font-family: "Manrope", system-ui, -apple-system, sans-serif;
+      font-family: "Jost", "Century Gothic", system-ui, sans-serif;
       color: var(--text);
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
+      font-variant-numeric: lining-nums;
     }
 
     body {
@@ -679,12 +698,13 @@
     }
 
     .panel-title {
+      font-family: "Playfair Display", Georgia, serif;
       display: inline-flex;
       align-items: center;
       gap: 0.65rem;
-      font-size: 1.42rem;
+      font-size: 1.63rem;
       font-weight: 600;
-      letter-spacing: -0.01em;
+      letter-spacing: 0;
     }
 
     .panel-title svg {
@@ -781,7 +801,8 @@
     }
 
     .row-title {
-      font-size: 1.22rem;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 1.34rem;
       font-weight: 600;
       line-height: 1.22;
       white-space: nowrap;
@@ -936,6 +957,7 @@
     }
 
     .hero-title {
+      font-family: "Playfair Display", Georgia, serif;
       font-size: 3.45rem;
       font-weight: 700;
       line-height: 1.08;
@@ -1175,9 +1197,10 @@
     }
 
     .shelf-title {
-      font-size: 1.9rem;
+      font-family: "Playfair Display", Georgia, serif;
+      font-size: 2.18rem;
       font-weight: 600;
-      letter-spacing: -0.015em;
+      letter-spacing: 0;
     }
 
     .shelf-meta {
@@ -1328,6 +1351,7 @@
     }
 
     .card-title {
+      font-family: "Playfair Display", Georgia, serif;
       font-size: 1.24rem;
       font-weight: 700;
       line-height: 1.22;
@@ -1467,6 +1491,7 @@
     }
 
     .reader-meta-title {
+      font-family: "Playfair Display", Georgia, serif;
       font-size: 1.7rem;
       font-weight: 700;
       line-height: 1.22;
@@ -1785,16 +1810,23 @@
       .stage {
         position: relative;
         inset: auto;
-        padding: 1.4rem 1.2rem 9rem;
+        padding: 1.4rem 1.2rem 11rem;
         min-height: 100vh;
         display: block;
+        perspective: none;
       }
 
       .spatial-rig {
         flex-direction: column;
         max-height: none;
         gap: 1.4rem;
+        align-items: stretch;
+        /* these would pin the fixed bottom menu to the page instead of the screen */
         transform: none !important;
+        transform-style: flat;
+        will-change: auto;
+        animation: none;
+        opacity: 1;
       }
 
       .rail-wrap {
@@ -1807,18 +1839,36 @@
 
       .rail {
         flex-direction: row;
-        padding: 0.7rem 1rem;
-        gap: 0.6rem;
+        padding: 0.7rem;
+        gap: 0.2rem;
+        border-radius: 2.4rem;
+        background: rgba(52, 38, 27, 0.92);
       }
 
-      .rail-divider,
-      .rail-tip {
+      .rail-divider {
         display: none;
       }
 
       .rail-btn {
-        width: 4.1rem;
-        height: 4.1rem;
+        width: 6.4rem;
+        height: 5.4rem;
+        border-radius: 1.8rem;
+        align-content: center;
+        justify-items: center;
+        gap: 0.4rem;
+      }
+
+      .rail-tip,
+      .rail-btn:hover .rail-tip {
+        position: static;
+        transform: none;
+        padding: 0;
+        border: 0;
+        background: none;
+        backdrop-filter: none;
+        opacity: 1;
+        font-size: 1.1rem;
+        line-height: 1;
       }
 
       .light-popover {
@@ -1832,6 +1882,8 @@
       }
 
       .window {
+        flex: none;
+        width: 100%;
         height: auto;
         border-radius: 2.4rem;
         padding: 1.6rem 1.4rem 1.8rem;
@@ -1864,7 +1916,7 @@
       }
 
       .body-grid {
-        grid-template-columns: 1fr;
+        grid-template-columns: minmax(0, 1fr);
         gap: 1.6rem;
       }
 
@@ -1938,7 +1990,33 @@
         transition-duration: 0.01ms !important;
       }
     }
+  
+    /* Phones: same place and shape as the tab bar on the other pages */
+    @media (max-width: 900px) {
+      .rail-wrap {
+        left: 14px;
+        right: 14px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        transform: none;
+        view-transition-name: pkog-tabs;
+      }
+
+      .rail {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        width: 100%;
+        padding: 6px;
+        gap: 4px;
+        border-radius: 24px;
+      }
+
+      .rail-btn { width: auto; height: 52px; border-radius: 18px; }
+      .rail-btn svg { width: 22px; height: 22px; }
+      .rail-tip, .rail-btn:hover .rail-tip { font-size: 12px; }
+    }
   </style>
+<link rel="stylesheet" href="/glass.css" />
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <!-- Full-bleed looping Scandinavian room video (HAVEN backdrop) -->
@@ -1974,7 +2052,7 @@
       <!-- Floating Left Icon Rail -->
       <aside class="rail-wrap" aria-label="Ebooks navigation">
         <nav class="rail glass">
-          <a class="rail-btn" href="/" aria-label="PKOG Library Home">
+          <a class="rail-btn" href="/landing.html" aria-label="PKOG Library Home">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M3 10.5 12 3l9 7.5" />
               <path d="M5 9.5V20a1 1 0 0 0 1 1h4.5v-6h3V21H18a1 1 0 0 0 1-1V9.5" />
@@ -1998,12 +2076,12 @@
             <span class="rail-tip">Saved</span>
           </button>
 
-          <a class="rail-btn" href="/archive.html" aria-label="3D Library Shelf">
+          <a class="rail-btn" href="/bookshelf.html" aria-label="Bookshelf">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 6h16M4 12h16M4 18h10" />
               <rect x="3" y="3" width="18" height="18" rx="3" stroke-opacity="0" />
             </svg>
-            <span class="rail-tip">3D Shelf</span>
+            <span class="rail-tip">Bookshelf</span>
           </a>
 
           <div class="rail-divider" aria-hidden="true"></div>
@@ -2013,7 +2091,7 @@
               <circle cx="12" cy="12" r="4" />
               <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
             </svg>
-            <span class="rail-tip">Room Light</span>
+            <span class="rail-tip">Light</span>
           </button>
         </nav>
 
@@ -2100,7 +2178,7 @@
               <span class="cart-count is-zero tabular" id="cartCount">0</span>
             </button>
 
-            <a class="brand-link" href="/" aria-label="Back to PKOG Library">
+            <a class="brand-link" href="/landing.html" aria-label="Back to PKOG Library">
               <span class="brand-avatar">
                 <img src="/pkog-logo-ink.png" alt="PKOG" />
               </span>
@@ -2123,15 +2201,14 @@
                     <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
                     <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
                   </svg>
-                  New Releases
+                  <span class="lk-line"><span>New</span> <b>Releases</b></span>
                 </h2>
                 <label class="sort-wrap">
                   <span>Sort</span>
                   <select id="sortSelect" class="sort-select" aria-label="Sort ebooks">
-                    <option value="latest">Latest</option>
+                    <option value="released">Release date</option>
+                    <option value="category">Category</option>
                     <option value="title">A–Z</option>
-                    <option value="price-asc">Price ↑</option>
-                    <option value="price-desc">Price ↓</option>
                   </select>
                 </label>
               </div>
@@ -2140,7 +2217,7 @@
 
             <section class="panel panel-continue" aria-label="Continue Reading">
               <div class="panel-head">
-                <h2 class="panel-title">Continue Reading</h2>
+                <h2 class="panel-title"><span class="lk-line"><span>Continue</span> <b>Reading</b></span></h2>
                 <span class="sort-wrap tabular" id="continueCount">3 active</span>
               </div>
               <div class="scroll-list" id="continueList"></div>
@@ -2209,10 +2286,10 @@
             <section class="shelf-section" aria-label="Recommended ebooks">
               <div class="shelf-head">
                 <div>
-                  <span class="shelf-title" id="shelfHeading">You might like</span>
+                  <span class="shelf-title" id="shelfHeading"><span class="lk-line"><span>You might</span> <b>like</b></span></span>
                   <span class="shelf-meta tabular" id="shelfCount">10 titles</span>
                 </div>
-                <a class="see-all" href="/archive.html">See all</a>
+                <a class="see-all" href="/bookshelf.html">See all</a>
               </div>
               <div class="cards-scroller" id="cardsRow"></div>
             </section>
@@ -2503,7 +2580,7 @@
       let state = {
         tab: "all",
         search: "",
-        sort: "latest",
+        sort: "released",
         featuredId: "compendium",
         savedIds: [],
         progress: { fire: 56, star: 32, chosen: 71 },
@@ -2595,10 +2672,14 @@
 
         if (state.sort === "title") {
           list = [...list].sort((a, b) => a.title.localeCompare(b.title));
-        } else if (state.sort === "price-asc") {
-          list = [...list].sort((a, b) => a.price - b.price);
-        } else if (state.sort === "price-desc") {
-          list = [...list].sort((a, b) => b.price - a.price);
+        } else if (state.sort === "category") {
+          // Same category order as the bookshelf
+          const order = ["mysteries", "creation", "word", "leadership", "mind-heart"];
+          list = [...list].sort((a, b) => order.indexOf(a.tab) - order.indexOf(b.tab));
+        } else {
+          // Newest first: "released" (YYYY-MM-DD) on a book when set, otherwise its year
+          const released = (b) => String(b.released || b.year);
+          list = [...list].sort((a, b) => released(b).localeCompare(released(a)));
         }
         return list;
       }
@@ -2723,7 +2804,11 @@
 
       // Render Horizontal Cards Row ("You might like")
       function renderCardsRow(list) {
-        document.getElementById("shelfHeading").textContent = TAB_LABELS[state.tab] || "You might like";
+        // Last word in capitals, the words before it handwritten
+        const label = (TAB_LABELS[state.tab] || "You might like").replace(/&/g, "&amp;");
+        const cut = label.lastIndexOf(" ");
+        document.getElementById("shelfHeading").innerHTML =
+          `<span class="lk-line">${cut > 0 ? `<span>${label.slice(0, cut)}</span> ` : ""}<b>${label.slice(cut + 1)}</b></span>`;
         document.getElementById("shelfCount").textContent = `${list.length} ${list.length === 1 ? "title" : "titles"}`;
         const row = document.getElementById("cardsRow");
 
@@ -2828,7 +2913,7 @@
         if (state.readerId === id) updateReaderSaveBtn();
       }
 
-      // Cart Functions (shared with /archive.html)
+      // Cart Functions (shared with /bookshelf.html)
       function addToCart(id) {
         const book = byId(id);
         state.orderReceipt = null;
