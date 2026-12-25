@@ -12,10 +12,26 @@
   color: #6b4617;
   font-family: 'Jost', 'Century Gothic', system-ui, sans-serif;
   cursor: default;
-  transition: opacity .7s ease;
 }
 .intro-on .intro.is-tall { --ar: .5625; }
-.intro-on .intro.is-leaving { opacity: 0; pointer-events: none; }
+.intro-on .intro.is-leaving { background: none; pointer-events: none; }
+.intro.is-leaving > :not(.intro-door) { visibility: hidden; }
+
+/* Two doors, each holding its half of the last picture */
+.intro-door {
+  position: absolute;
+  inset: 0 50% 0 0;
+  overflow: hidden;
+  background: #f3f0e7;
+  transition: transform 1.35s cubic-bezier(.76, 0, .24, 1), box-shadow .5s ease;
+}
+.intro-door.is-right { inset: 0 0 0 50%; }
+.intro-view { position: absolute; inset: 0 auto 0 0; width: 100vw; }
+.is-right > .intro-view { left: -50vw; }
+.intro-door .intro-film { transition: none; }
+.is-open > .intro-door { box-shadow: 0 0 46px rgba(60, 38, 14, .34); }
+.is-open > .is-left { transform: translateX(calc(-100% - 50px)); }
+.is-open > .is-right { transform: translateX(calc(100% + 50px)); }
 
 /* As large as fits, at most 4% past the edges; standing on the bottom edge like the people in it */
 .intro-film {

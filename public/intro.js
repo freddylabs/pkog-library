@@ -39,6 +39,29 @@
     play();
   };
 
+  /* The picture on screen splits down the middle and slides apart, uncovering the site */
+  const openDoors = () => {
+    for (const side of ['left', 'right']) {
+      const door = document.createElement('div');
+      const view = document.createElement('div');
+      door.className = 'intro-door is-' + side;
+      view.className = 'intro-view';
+      if (film.videoWidth && box.classList.contains('is-playing')) {
+        const still = document.createElement('canvas');
+        still.className = 'intro-film';
+        still.width = film.videoWidth;
+        still.height = film.videoHeight;
+        still.getContext('2d').drawImage(film, 0, 0);
+        view.append(still);
+      }
+      door.append(view);
+      box.append(door);
+    }
+    box.classList.add('is-leaving');
+    box.offsetWidth; /* settle the closed doors before moving them */
+    box.classList.add('is-open');
+  };
+
   const close = () => {
     if (done) return;
     done = true;
@@ -47,12 +70,14 @@
     upright.removeEventListener('change', load);
     removeEventListener('keydown', onKey, true);
     for (const el of document.body.children) if (el !== box) el.inert = false;
-    box.classList.add('is-leaving');
-    root.classList.remove('intro-hold');
-    dispatchEvent(new Event('introdone'));
+    openDoors();
+    setTimeout(() => {
+      root.classList.remove('intro-hold');
+      dispatchEvent(new Event('introdone'));
+    }, 500);
     const from = film.volume, t0 = performance.now();
     const fade = setInterval(() => {
-      const k = Math.min(1, (performance.now() - t0) / 700);
+      const k = Math.min(1, (performance.now() - t0) / 1400);
       film.volume = from * (1 - k);
       if (k < 1) return;
       clearInterval(fade);
