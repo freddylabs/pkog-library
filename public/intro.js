@@ -1,0 +1,99 @@
+/* Opening film: plays once per visit, with sound where the browser allows it. Add ?intro to the address to see it again. */
+(() => {
+  const root = document.documentElement;
+  const box = document.getElementById('intro');
+  const again = new URLSearchParams(location.search).has('intro');
+  let seen = false;
+  try { seen = !!sessionStorage.getItem('pkog-intro'); } catch (e) {}
+  if (!box || (!again && (seen || matchMedia('(prefers-reduced-motion: reduce)').matches))) { if (box) box.remove(); return; }
+
+  const film = box.querySelector('video');
+  const line = box.querySelector('.intro-line');
+  const skip = box.querySelector('.intro-skip');
+  const sound = box.querySelector('.intro-sound');
+  const label = sound.querySelector('span');
+  const upright = matchMedia('(orientation: portrait)');
+  let done = false, timer;
+
+  const showSound = () => {
+    sound.classList.toggle('is-muted', film.muted);
+    label.textContent = film.muted ? 'Tap for sound' : 'Sound on';
+    sound.setAttribute('aria-pressed', String(!film.muted));
+  };
+
+  /* Sound first; if the browser refuses until the visitor taps, play silently and offer it */
+  const play = () => film.play().catch((e) => {
+    if (done || e.name !== 'NotAllowedError') return;
+    if (film.muted) return close();
+    film.muted = true;
+    showSound();
+    return play();
+  });
+
+  /* Upright screens get the tall film, wide screens the wide one; turning the screen keeps the place */
+  const load = () => {
+    const at = film.currentTime || 0;
+    box.classList.toggle('is-tall', upright.matches);
+    film.src = upright.matches ? '/pkog-intro-tall.mp4' : '/pkog-intro-wide.mp4';
+    if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
+    play();
+  };
+
+  const close = () => {
+    if (done) return;
+    done = true;
+    clearTimeout(timer);
+    try { sessionStorage.setItem('pkog-intro', '1'); } catch (e) {}
+    upright.removeEventListener('change', load);
+    removeEventListener('keydown', onKey, true);
+    for (const el of document.body.children) if (el !== box) el.inert = false;
+    box.classList.add('is-leaving');
+    root.classList.remove('intro-hold');
+    dispatchEvent(new Event('introdone'));
+    const from = film.volume, t0 = performance.now();
+    const fade = setInterval(() => {
+      const k = Math.min(1, (performance.now() - t0) / 700);
+      film.volume = from * (1 - k);
+      if (k < 1) return;
+      clearInterval(fade);
+      film.pause();
+      film.removeAttribute('src');
+      film.load();
+      root.classList.remove('intro-on');
+      box.remove();
+    }, 40);
+  };
+
+  const onKey = (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); close(); }
+  };
+
+  root.classList.add('intro-on', 'intro-hold');
+  document.addEventListener('DOMContentLoaded', () => {
+    if (done) return;
+    for (const el of document.body.children) if (el !== box) el.inert = true;
+  });
+
+  /* Never keep anyone waiting: no picture after 8 seconds means straight to the site */
+  timer = setTimeout(close, 8000);
+  film.addEventListener('playing', () => { clearTimeout(timer); box.classList.add('is-playing'); });
+  film.addEventListener('timeupdate', () => { if (film.duration) line.style.transform = `scaleX(${film.currentTime / film.duration})`; });
+  film.addEventListener('ended', close);
+  film.addEventListener('error', () => { if (film.getAttribute('src')) close(); });
+
+  skip.addEventListener('click', close);
+  /* The first tap anywhere turns the sound on; after that only the button changes it */
+  box.addEventListener('click', (e) => {
+    if (done || skip.contains(e.target)) return;
+    if (!film.muted && !sound.contains(e.target)) return;
+    film.muted = !film.muted;
+    showSound();
+    if (film.paused) play();
+  });
+  addEventListener('keydown', onKey, true);
+  upright.addEventListener('change', load);
+
+  showSound();
+  load();
+  skip.focus({ preventScroll: true });
+})();

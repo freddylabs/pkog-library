@@ -4,28 +4,28 @@
   --sg-fill: linear-gradient(135deg, rgba(255, 255, 255, .82) 0%, rgba(222, 227, 233, .46) 42%, rgba(255, 255, 255, .66) 70%, rgba(200, 207, 215, .54) 100%);
   --sg-fill-strong: linear-gradient(135deg, #fff 0%, #d5dae0 38%, #f8f9fa 62%, #bcc4cd 100%);
   --sg-edge: rgba(255, 255, 255, .9);
-  --sg-shadow: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(110, 121, 134, .3), 0 0 0 1px rgba(118, 129, 142, .32), 0 10px 24px -12px rgba(44, 54, 66, .5);
-  --sg-shadow-up: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(110, 121, 134, .3), 0 0 0 1px rgba(118, 129, 142, .5), 0 16px 30px -12px rgba(44, 54, 66, .58);
+  --sg-shadow: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(110, 121, 134, .3), 0 8px 20px -12px rgba(44, 54, 66, .5);
+  --sg-shadow-up: inset 0 1px 0 #fff, inset 0 -1px 2px rgba(110, 121, 134, .3), 0 14px 26px -12px rgba(44, 54, 66, .58);
   --sg-blur: blur(16px) saturate(1.35);
 }
 
 /* Buttons on the light pages */
 :is(.btn, .nav-toggle, .modal-close, .empty-cta, .nav-order-btn, .cat-drawer-btn, .side-books-tab, .cat-status-btn,
   .cart-checkout-btn, .detail-cart-btn, .detail-watch, .lbl.box):is(a, button) {
-  border: 1px solid var(--sg-edge);
-  background: var(--sg-fill);
+  border: 1px solid transparent;
+  background: var(--sg-fill) border-box;
   -webkit-backdrop-filter: var(--sg-blur);
   backdrop-filter: var(--sg-blur);
   box-shadow: var(--sg-shadow);
   color: var(--ink);
 }
 
-:is(.btn.fill, .empty-cta.is-solid, .cart-checkout-btn, .detail-cart-btn):is(a, button) { background: var(--sg-fill-strong); }
-:is(.soon-open, .empty-cta-row, body) .empty-cta.is-solid:is(a, button, :hover) { border-color: var(--sg-edge); background: var(--sg-fill-strong); color: var(--ink); }
+:is(.btn.fill, .empty-cta.is-solid, .cart-checkout-btn, .detail-cart-btn):is(a, button) { background: var(--sg-fill-strong) border-box; }
+:is(.soon-open, .empty-cta-row, body) .empty-cta.is-solid:is(a, button, :hover) { border-color: transparent; background: var(--sg-fill-strong) border-box; color: var(--ink); }
 
 /* Book arrows: round glass */
 .arrow-btn {
-  border: 1px solid var(--sg-edge);
+  border: 0;
   border-radius: 50%;
   background: var(--sg-fill);
   -webkit-backdrop-filter: var(--sg-blur);
@@ -37,31 +37,14 @@
 @media (hover: hover) {
   :is(.btn, .nav-toggle, .modal-close, .empty-cta, .nav-order-btn, .cat-drawer-btn, .side-books-tab, .cat-status-btn,
     .cart-checkout-btn, .detail-cart-btn, .detail-watch, .lbl.box):is(a, button):hover {
-    background: var(--sg-fill-strong);
+    border-color: transparent;
+    background: var(--sg-fill-strong) border-box;
     box-shadow: var(--sg-shadow-up);
     color: var(--ink);
   }
 }
 
-/* Top menu: one floating glass bar */
-@media (min-width: 761px) {
-  header.nav::before {
-    content: '';
-    position: absolute;
-    inset: 8px calc(var(--pad, 28px) - 18px);
-    z-index: -1;
-    border: 1px solid var(--sg-edge);
-    border-radius: 999px;
-    background: var(--sg-fill);
-    -webkit-backdrop-filter: var(--sg-blur);
-    backdrop-filter: var(--sg-blur);
-    box-shadow: var(--sg-shadow);
-    pointer-events: none;
-  }
-}
-
-/* The Explore header is taller: keep the bar the same height as on the landing page */
-@media (min-width: 761px) { body:not(.silver-theme) header.nav::before { inset-block: 18px; } }
+.nav-right { display: flex; align-items: center; margin-left: auto; }
 
 /* Drop-down, phone menu and phone tab bar */
 .nav-sort-menu,
@@ -113,3 +96,14 @@ body:has(.rail-wrap) :is(.btn-primary, .btn-mint, .tab-btn.is-active, .rail-btn.
 
 /* Order bag and book page buttons: rounded like the rest */
 :is(.cart-checkout-btn, .empty-cta, .detail-cart-btn, .detail-watch):is(a, button) { border-radius: 999px; }
+
+/* The slide-up mask on the book page: leave room so it never cuts the button shadows into a box */
+.d-mask:has(> .detail-actions) { margin: -14px -26px -34px; padding: 14px 26px 34px; }
+
+/* No outline on the menu, close and book page buttons, whatever the older rules say */
+button:is(.nav-order-btn, .lbl.box, .detail-watch, .detail-cart-btn):is(button, :hover) { border-color: transparent !important; outline-offset: 3px; }
+
+/* No focus ring on buttons and links after a click or tap; it comes back with the keyboard */
+html.by-pointer :is(button, a):focus-visible { outline: none; }
+
+.play-ring { border-color: transparent; box-shadow: var(--sg-shadow); }
