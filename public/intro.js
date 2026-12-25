@@ -13,7 +13,7 @@
   const sound = box.querySelector('.intro-sound');
   const label = sound.querySelector('span');
   const upright = matchMedia('(orientation: portrait)');
-  let done = false, timer;
+  let done = false, timer, at = 0, tries = 0;
 
   const showSound = () => {
     sound.classList.toggle('is-muted', film.muted);
@@ -32,7 +32,7 @@
 
   /* Upright screens get the tall film, wide screens the wide one; turning the screen keeps the place */
   const load = () => {
-    const at = film.currentTime || 0;
+    at = film.currentTime || at;
     box.classList.toggle('is-tall', upright.matches);
     film.src = upright.matches ? '/pkog-intro-tall.mp4' : '/pkog-intro-wide.mp4';
     if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
@@ -102,9 +102,14 @@
   /* Never keep anyone waiting: no picture after 8 seconds means straight to the site */
   timer = setTimeout(close, 8000);
   film.addEventListener('playing', () => { clearTimeout(timer); box.classList.add('is-playing'); });
-  film.addEventListener('timeupdate', () => { if (film.duration) line.style.transform = `scaleX(${film.currentTime / film.duration})`; });
+  film.addEventListener('timeupdate', () => { at = film.currentTime || at; if (film.duration) line.style.transform = `scaleX(${film.currentTime / film.duration})`; });
   film.addEventListener('ended', close);
-  film.addEventListener('error', () => { if (film.getAttribute('src')) close(); });
+  /* A dropped connection gets two more tries, carrying on from the same spot */
+  film.addEventListener('error', () => {
+    if (done || !film.getAttribute('src')) return;
+    if (++tries > 2) return close();
+    setTimeout(() => { if (!done) load(); }, 400 * tries);
+  });
 
   skip.addEventListener('click', close);
   /* The first tap anywhere turns the sound on; after that only the button changes it */
