@@ -8,3 +8,7 @@ for (const type of ['pageswap', 'pagereveal']) {
 addEventListener('unhandledrejection', (e) => {
   if (/^Transition was (aborted|skipped)/.test(e.reason?.message || '')) e.preventDefault();
 });
+
+/* Focus rings are for keyboard users: remember whether the last input was a mouse/finger or a key */
+addEventListener('pointerdown', () => document.documentElement.classList.add('by-pointer'), true);
+addEventListener('keydown', () => document.documentElement.classList.remove('by-pointer'), true);
