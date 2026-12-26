@@ -1660,176 +1660,6 @@
         -webkit-user-select: text;
       }
 
-      .drawer-tools {
-        display: grid;
-        gap: 12px;
-        padding: 16px 24px;
-        border-bottom: 1px solid color-mix(in srgb, var(--ink) 10%, transparent);
-      }
-
-      .drawer-search {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-        height: 46px;
-        padding: 0 16px;
-        border: 1px solid color-mix(in srgb, var(--ink) 18%, transparent);
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--glow) 80%, transparent);
-      }
-
-      .drawer-search:focus-within { border-color: var(--ink); }
-
-      .drawer-search input {
-        flex: 1;
-        min-width: 0;
-        border: 0;
-        outline: 0;
-        background: none;
-        color: var(--ink);
-        font: 400 16px/1.2 "Jost", "Century Gothic", system-ui, sans-serif;
-        user-select: text;
-        -webkit-user-select: text;
-      }
-
-      .drawer-search input::placeholder { color: var(--sub); opacity: .85; }
-
-      .drawer-filters {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-      }
-
-      .drawer-seg {
-        display: inline-flex;
-        padding: 3px;
-        border-radius: 999px;
-        background: color-mix(in srgb, var(--ink) 8%, transparent);
-      }
-
-      .drawer-seg button,
-      .drawer-avail {
-        min-height: 34px;
-        padding: 0 13px;
-        border-radius: 999px;
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--ink);
-        white-space: nowrap;
-      }
-
-      .drawer-seg button.is-active,
-      .drawer-avail[aria-pressed="true"] { background: var(--ink); color: var(--glow); }
-
-      .drawer-avail { border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent); }
-
-      .drawer-none { padding: 40px 0; text-align: center; font-size: 16px; color: var(--sub); }
-
-      .cat-group {
-        margin-bottom: 10px;
-        border-radius: 18px;
-        border: 1px solid color-mix(in srgb, var(--ink) 8%, transparent);
-        background: color-mix(in srgb, var(--glow) 62%, transparent);
-        overflow: hidden;
-        transition: background-color .3s var(--ease), box-shadow .3s var(--ease);
-      }
-
-      .cat-group.is-open {
-        background: var(--glow);
-        box-shadow: 0 12px 28px -18px color-mix(in srgb, var(--sh) 60%, transparent);
-      }
-
-      .cat-group-btn {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 12px 16px 12px 12px;
-        text-align: left;
-        color: var(--ink);
-      }
-
-      .cat-group-btn:hover { background: color-mix(in srgb, var(--tone) 18%, transparent); }
-
-      .cat-group-btn > .ico { width: 20px; height: 20px; transition: transform .35s var(--ease); }
-      .cat-group.is-open .cat-group-btn > .ico { transform: rotate(180deg); }
-
-      .cat-badge {
-        display: grid;
-        place-items: center;
-        width: 42px;
-        height: 42px;
-        flex-shrink: 0;
-        border-radius: 14px;
-        background: linear-gradient(140deg, var(--tone-soft), var(--tone));
-      }
-
-      .cat-badge .ico { width: 22px; height: 22px; }
-
-      .cat-group-text { flex: 1; min-width: 0; display: grid; gap: 2px; }
-      .cat-group-text b { font-size: 16px; font-weight: 500; line-height: 1.2; }
-      .cat-group-text small { font-size: 13px; color: var(--sub); }
-
-      .cat-fold {
-        display: grid;
-        grid-template-rows: 0fr;
-        visibility: hidden;
-        transition: grid-template-rows .4s var(--ease), visibility .4s;
-      }
-
-      .cat-group.is-open .cat-fold { grid-template-rows: 1fr; visibility: visible; }
-      .cat-fold > div { min-height: 0; overflow: hidden; padding: 0 12px; }
-
-      .book-list { list-style: none; margin: 0; padding: 0; }
-
-      .book-row { color: var(--ink); }
-      .book-row small { font-size: 13px; line-height: 1.3; color: var(--sub); }
-      .book-row-title { font-family: "Playfair Display", Georgia, serif; font-size: 16px; font-weight: 600; line-height: 1.25; }
-
-      button.book-row {
-        width: 100%;
-        display: flex;
-        align-items: center;
-        gap: 14px;
-        padding: 8px;
-        border-radius: 14px;
-        text-align: left;
-        transition: background-color .25s var(--ease);
-      }
-
-      button.book-row:hover { background: color-mix(in srgb, var(--bgA) 26%, transparent); }
-
-      .book-row img {
-        width: 44px;
-        height: 62px;
-        flex-shrink: 0;
-        object-fit: cover;
-        border-radius: 5px;
-        box-shadow: 0 6px 12px -4px color-mix(in srgb, var(--sh) 55%, transparent);
-      }
-
-      .book-row-text { flex: 1; min-width: 0; display: grid; gap: 3px; }
-      .book-row > .ico { width: 18px; height: 18px; opacity: .6; }
-
-      .book-list-label { margin: 12px 8px 4px; font-size: 13px; font-weight: 500; color: var(--sub); }
-
-      .book-row.is-soon { display: grid; padding: 6px 8px; }
-      .is-soon .book-row-title { font-family: inherit; font-size: 15px; font-weight: 400; }
-
-      .cat-shelf-link {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        margin: 10px 8px 16px;
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--ink);
-        text-decoration: underline;
-        text-underline-offset: 4px;
-      }
-
       /* Order Cart Drawer */
       .cart-drawer-body {
         flex: 1;
@@ -2777,10 +2607,9 @@
          "LAUNCHING" face with a big first letter, the author's name handwritten.
          Descriptions, prices and typing fields stay in the plain reading font. */
       :is(.cap-title, .detail-title, .archive-heading, .empty-stage .empty-cat, .cap-year, .detail-meta, .tl-year,
-        .tl-active-mobile, .cat-status-btn, .cat-drawer-btn, .side-books-tab, .footer > .lbl, .nav-sort-menu button,
-        .cat-group-text b, .soon-open b, .soon-tabs button, .soon-pill, .empty-stage .empty-kicker, .empty-stage .empty-cta,
-        .drawer-seg button, .drawer-avail, .cat-shelf-link, .books-drawer-sub, .cart-subtotal-lbl, .cart-checkout-btn,
-        .detail-watch, .detail-cart-btn, .detail-close, #books-drawer-close, #cart-drawer-close, .mobile-sort-chip) {
+        .tl-active-mobile, .footer > .lbl, .nav-sort-menu button,
+        .soon-open b, .soon-tabs button, .soon-pill, .empty-stage .empty-kicker,
+        .books-drawer-sub, .cart-subtotal-lbl) {
         font-family: "Playfair Display", Georgia, serif;
         font-weight: 600;
         font-variant-caps: small-caps;
@@ -2803,26 +2632,20 @@
       .caption { gap: 5px; }
       :is(.tl-year, .footer > .lbl) { font-size: 13.5px; }
       .tl-active-mobile { font-size: 17px; }
-      :is(.cat-status-btn, .cat-drawer-btn, .side-books-tab, .mobile-sort-chip) { font-size: 15px; }
-      .cat-status-btn { height: 30px; padding: 0 15px; }
+      .mobile-sort-chip { font-size: 15px; }
       .nav-sort-menu button { font-size: 16px; letter-spacing: .02em; }
-      .cat-group-text b { font-size: 18.5px; line-height: 1.12; }
-      .is-soon .book-row-title { font-family: "Playfair Display", Georgia, serif; font-weight: 500; }
       .books-drawer-sub { font-size: 15px; }
-      :is(.drawer-seg button, .drawer-avail, .cat-shelf-link) { font-size: 16px; }
       .soon-open b { font-size: 19px; }
       .soon-tabs button { font-size: 15.5px; }
       .soon-pill { letter-spacing: .16em; font-size: 16px; }
       .empty-stage .empty-kicker { font-size: 15px; letter-spacing: .06em; }
-      .empty-stage .empty-cta { font-size: 17px; }
-      :is(.cart-subtotal-lbl, .cart-checkout-btn, .detail-watch, .detail-cart-btn, .detail-close, #books-drawer-close, #cart-drawer-close) { font-size: 16.5px; }
+      .cart-subtotal-lbl { font-size: 16.5px; }
 
       @media (max-width: 760px) {
         .cap-title { font-size: clamp(23px, 6.8vw, 28px); }
         .detail-title { font-size: 38px; }
         .soon-tabs button { font-size: 14px; padding-inline: 6px; letter-spacing: 0; }
         .soon-open b { font-size: 17px; }
-        .empty-stage .empty-cta { padding: 0 12px; font-size: 14px; letter-spacing: 0; }
       }
 
       /* Ordinary laptop heights: keep the caption clear of the timeline */
@@ -2841,6 +2664,15 @@
 
       @media (min-width: 761px) and (max-height: 720px) {
         :root { --H: min(41vh, 33vw); --cy: 36%; }
+      }
+
+      /* Phones held sideways: smaller book and one short caption, clear of the timeline */
+      @media (min-width: 761px) and (max-height: 520px) {
+        :root { --H: 40vh; --cy: 39%; }
+        .footer, #cap-year { display: none; }
+        .timeline { bottom: 8px; }
+        .cap-title { font-size: 24px; }
+        .cap-sub { font-size: 17px; }
       }
 
       /* Tablets: only the current category is named, so labels never collide */
@@ -2883,7 +2715,7 @@
             </svg>
           </button>
           <div class="nav-sort-menu" id="nav-sort-menu" role="menu">
-            <button type="button" role="menuitem" data-sort="category" class="is-active">Category</button>
+            <button type="button" role="menuitem" data-sort="category">Category</button>
             <button type="button" role="menuitem" data-sort="title-asc">Title (A–Z)</button>
             <button type="button" role="menuitem" data-sort="released">Release Date</button>
           </div>
@@ -2925,7 +2757,7 @@
         <li>
           <button type="button" id="mobile-sort-toggle" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Sort By</button>
           <div class="mobile-sort-row" id="mobile-sort-row" hidden>
-            <button type="button" class="mobile-sort-chip is-active" data-sort="category">Category</button>
+            <button type="button" class="mobile-sort-chip" data-sort="category">Category</button>
             <button type="button" class="mobile-sort-chip" data-sort="title-asc">A–Z</button>
             <button type="button" class="mobile-sort-chip" data-sort="released">Release date</button>
           </div>
@@ -2947,7 +2779,7 @@
 
 <nav class="tabbar" aria-label="App">
   <a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a>
-  <a href="/books" aria-current="page"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>Books</a>
+  <a href="/books"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>Books</a>
   <a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a>
   <button type="button" id="tabMenu"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Menu</button>
 </nav>
@@ -2968,7 +2800,7 @@
       <ul class="empty-list" id="empty-list"></ul>
       <p class="soon-open-label"><span>While you wait, explore what’s open now</span></p>
       <div class="empty-cta-row">
-        <a class="empty-cta is-solid" href="/books">Explore Newest Release</a>
+        <a class="empty-cta is-solid" href="/explore">Explore Newest Release</a>
         <button type="button" class="empty-cta" id="empty-cta">Browse All Books</button>
       </div>
     </div>
@@ -3031,14 +2863,14 @@
     </div>
 
     <!-- Floating right-edge button for all books by category -->
-    <button type="button" class="side-books-tab" id="side-books-tab" aria-controls="books-drawer" aria-expanded="false">
+    <button type="button" class="side-books-tab" id="side-books-tab">
       All Books
     </button>
 
     <!-- Footer -->
     <footer class="footer">
       <span class="lbl">© PKOG Library. Since 2026. All Rights Reserved.</span>
-      <button type="button" class="cat-drawer-btn" id="footer-books-btn" aria-controls="books-drawer" aria-expanded="false">
+      <button type="button" class="cat-drawer-btn" id="footer-books-btn">
         All Books
       </button>
     </footer>
@@ -3157,33 +2989,6 @@
       <div class="archive-inner" id="archive-content"></div>
     </section>
 
-    <!-- Side Pop-Up Drawer: All 11 Categories & Complete Book List -->
-    <div class="books-drawer-backdrop" id="books-drawer-backdrop" aria-hidden="true"></div>
-    <aside class="books-drawer" id="books-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="books-drawer-heading">
-      <div class="books-drawer-head">
-        <div>
-          <h2 class="books-drawer-title" id="books-drawer-heading"><span class="lk-line"><span>All</span> <b>Books</b></span></h2>
-          <span class="books-drawer-sub" id="books-drawer-sub">11 Categories</span>
-        </div>
-        <button type="button" class="lbl box" id="books-drawer-close">Close</button>
-      </div>
-      <div class="drawer-tools">
-        <label class="drawer-search">
-          <svg class="ico" aria-hidden="true"><use href="/icons.svg#search"/></svg>
-          <input type="search" id="drawer-search" placeholder="Search titles or categories" autocomplete="off" aria-label="Search all books" />
-        </label>
-        <div class="drawer-filters">
-          <div class="drawer-seg" role="group" aria-label="Sort books">
-            <button type="button" data-sort="category" class="is-active">Category</button>
-            <button type="button" data-sort="title-asc">A–Z</button>
-            <button type="button" data-sort="released">Release date</button>
-          </div>
-          <button type="button" class="drawer-avail" id="drawer-avail" aria-pressed="false">Available now</button>
-        </div>
-      </div>
-      <div class="books-drawer-body" id="books-drawer-body"></div>
-    </aside>
-
     <!-- Side Pop-Up Drawer: Order Cart -->
     <div class="books-drawer-backdrop" id="cart-drawer-backdrop" aria-hidden="true"></div>
     <aside class="books-drawer" id="cart-drawer" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="cart-drawer-heading">
@@ -3203,30 +3008,10 @@
         <button type="button" class="cart-checkout-btn" id="cart-checkout-btn">Place Order</button>
       </div>
     </aside>
+    <script src="/catalogue.js"></script>
     <script>
       (() => {
-        const SHEET = {
-          cover_fire: ["/assets/aistudio/image_6166478a.webp", 1280, 1792],
-          spine_fire: ["/books/spine-fire.webp", 252, 1780],
-          cover_visioned: ["/assets/aistudio/image_d14fb712.webp", 1280, 1792],
-          spine_visioned: ["/books/spine-visioned.webp", 176, 1785],
-          cover_lingering: ["/assets/aistudio/image_f4a5cfbc.webp", 1280, 1792],
-          spine_lingering: ["/books/spine-lingering.webp", 508, 1788],
-          cover_fueling: ["/assets/aistudio/image_8e274185.webp", 1280, 1792],
-          spine_fueling: ["/books/spine-fueling.webp", 200, 1730],
-          cover_chosen: ["/assets/aistudio/image_b32cbdc9.webp", 1280, 1792],
-          spine_chosen: ["/books/spine-chosen.webp", 283, 1777],
-          cover_compendium: ["/assets/aistudio/image_11e4cf1f.webp", 1280, 1792],
-          spine_compendium: ["/books/spine-compendium.webp", 426, 1744],
-          cover_numbers: ["/assets/aistudio/image_5e1a182f.webp", 1280, 1792],
-          spine_numbers: ["/books/spine-numbers.webp", 164, 1716],
-          cover_star: ["/assets/aistudio/image_9d8ba511.webp", 1280, 1792],
-          spine_star: ["/books/spine-star.webp", 224, 1770],
-          cover_creatures: ["/assets/aistudio/image_1e5a1ed1.webp", 1280, 1792],
-          spine_creatures: ["/books/spine-creatures.webp", 166, 1656],
-          cover_women: ["/assets/aistudio/image_1658ea44.webp", 1280, 1792],
-          spine_women: ["/books/spine-women.webp", 236, 1770],
-        };
+        const { SHEET, THEMES, CATEGORIES, BOOKS: FILMS } = window.PKOG;
 
         const CROP = {
           "spine-fire": ["spine_fire", 0, 0, 252, 1780],
@@ -3251,332 +3036,7 @@
           "cover-women": ["cover_women", 0, 0, 1280, 1792],
         };
 
-        // Curated gallery cyclorama colour palettes for the 11 PKOG Library categories
-        // One tonal family: every category has the same lightness and softness, only the hue changes.
-        // Light tones lean towards cream, like lamplight, to keep every shelf warm.
-        const THEMES = {
-          Glacier:   { bgA:"#A8BBD0", bgB:"#ECEDEE", bgDeep:"#8BA1B8", glow:"#FCF6EC", ink:"#14283C", sub:"#2B445F", esp:"#14283C", gold:"#C6DAEF", burnt:"#2A5885", tip:"#6197CD", pale:"#F8F4EE", sh:"#122334", disc:"#EDF1F5", keyInk:"#14283C", hexS:"#14283C" },
-          Navy:      { bgA:"#A3B8EC", bgB:"#EBECF4", bgDeep:"#869DD7", glow:"#FCF5ED", ink:"#1D253D", sub:"#364160", esp:"#1D253D", gold:"#C7D7FE", burnt:"#405287", tip:"#7890D0", pale:"#F7F4F1", sh:"#192135", disc:"#EBF0FB", keyInk:"#1D253D", hexS:"#1D253D" },
-          // Same cream, silver and brown as the landing page, so Explore opens without a change of colour
-          Ivory:     { bgA:"#E4DFD4", bgB:"#F4F1EB", bgDeep:"#CBCABD", glow:"#FBF9F5", ink:"#6B4617", sub:"#7A5321", esp:"#5A3A12", gold:"#E7CF9C", burnt:"#84581F", tip:"#B98A3C", pale:"#F8F5EF", sh:"#3A2A16", disc:"#F2EEE6", keyInk:"#6B4617", hexS:"#6B4617", tone:"#DCC08A" },
-          Aqua:      { bgA:"#8BC2DA", bgB:"#E4EFF1", bgDeep:"#69A9C3", glow:"#FAF6EC", ink:"#082B37", sub:"#1D4859", esp:"#082B37", gold:"#A9E1F9", burnt:"#005E7A", tip:"#429FC1", pale:"#F4F5EF", sh:"#082530", disc:"#E7F2F7", keyInk:"#082B37", hexS:"#082B37" },
-          Sandstone: { bgA:"#D2B38E", bgB:"#F9EBDB", bgDeep:"#BA986D", glow:"#FEF5E8", ink:"#34230B", sub:"#553D1F", esp:"#34230B", gold:"#F2D2AB", burnt:"#744C0E", tip:"#B88848", pale:"#FCF3E6", sh:"#2D1E0A", disc:"#F5EFE7", keyInk:"#34230B", hexS:"#34230B" },
-          Olive:     { bgA:"#B0C09E", bgB:"#EEEFDF", bgDeep:"#94A67F", glow:"#FCF6E9", ink:"#202B12", sub:"#3A4827", esp:"#202B12", gold:"#CEDEBB", burnt:"#475E23", tip:"#809E5A", pale:"#F8F4E8", sh:"#1C2510", disc:"#EEF1EA", keyInk:"#202B12", hexS:"#202B12" },
-          Lavender:  { bgA:"#BDB0E3", bgB:"#F1EAF4", bgDeep:"#A394CD", glow:"#FDF5ED", ink:"#28223A", sub:"#453C5C", esp:"#28223A", gold:"#DBD0FE", burnt:"#5A4A81", tip:"#9885C9", pale:"#FAF3F0", sh:"#231D33", disc:"#F1EEF9", keyInk:"#28223A", hexS:"#28223A" },
-          Coral:     { bgA:"#E6A798", bgB:"#FFE8DD", bgDeep:"#D08A79", glow:"#FFF5E9", ink:"#391E17", sub:"#5C372F", esp:"#391E17", gold:"#FEC9BC", burnt:"#7F4132", tip:"#C87B69", pale:"#FFF2E8", sh:"#321A15", disc:"#FAEDE9", keyInk:"#391E17", hexS:"#391E17" },
-          Burgundy:  { bgA:"#E1A7B0", bgB:"#FEE7E4", bgDeep:"#CA8A95", glow:"#FFF5EA", ink:"#391D22", sub:"#5C363D", esp:"#391D22", gold:"#FEC7CF", burnt:"#7E3E4C", tip:"#C67886", pale:"#FEF2EA", sh:"#32191E", disc:"#F9ECEE", keyInk:"#391D22", hexS:"#391D22" },
-          Ember:     { bgA:"#E1AC8A", bgB:"#FEE9D9", bgDeep:"#CA8F68", glow:"#FFF5E8", ink:"#372010", sub:"#593A25", esp:"#372010", gold:"#FECBAB", burnt:"#7B461F", tip:"#C28155", pale:"#FEF2E6", sh:"#301C0E", disc:"#F9EEE7", keyInk:"#372010", hexS:"#372010" },
-          Rose:      { bgA:"#D8AABD", bgB:"#FBE8E8", bgDeep:"#C18DA3", glow:"#FEF5EB", ink:"#371D29", sub:"#593645", esp:"#371D29", gold:"#F8C8DC", burnt:"#7A3F5A", tip:"#C17899", pale:"#FDF2EC", sh:"#301924", disc:"#F7EDF1", keyInk:"#371D29", hexS:"#371D29" },
-          Volt:      { bgA:"#9DC4AE", bgB:"#E9F0E3", bgDeep:"#7EAA92", glow:"#FBF6EA", ink:"#0F2D1F", sub:"#264B38", esp:"#0F2D1F", gold:"#BBE3CC", burnt:"#1A6444", tip:"#55A57D", pale:"#F6F5EA", sh:"#0E271B", disc:"#EBF2EE", keyInk:"#0F2D1F", hexS:"#0F2D1F" },
-        };
-
-        const CATEGORIES = [
-          {
-            id: "holy-spirit",
-            name: "The Holy Spirit and Prayer",
-            short: "Holy Spirit",
-            icon: "holy-spirit",
-            theme: "Glacier",
-            books: [
-              { title: "The Spirit of Jesus" },
-              { title: "The Language of the Spirit" },
-              { title: "The Voice of God" },
-              { title: "Synesthesia" },
-              { title: "Prayer Manual" },
-            ],
-          },
-          {
-            id: "mysteries",
-            name: "Mysteries of the Kingdom",
-            short: "Mysteries",
-            icon: "mysteries",
-            theme: "Navy",
-            books: [
-              { title: "The Mystery of the Gates" },
-              { title: "The Mystery of the Mountains" },
-              { title: "Keys" },
-              { title: "Bulwarks" },
-              { title: "The Gates and Doors of Your Body" },
-              { title: "Portals and Gates of Time" },
-              { title: "The Angelic Portfolio" },
-              { title: "The Visioned Christ by His Signified Angel", assetKey: "visioned" },
-            ],
-          },
-          {
-            id: "creation",
-            name: "Creation and the Heavens",
-            short: "Creation",
-            icon: "creation",
-            theme: "Ivory",
-            books: [
-              { title: "Compendium of the Stars Vol. 1", assetKey: "compendium" },
-              { title: "The Star of Bethlehem", assetKey: "star" },
-              { title: "Frequencies" },
-              { title: "The Elements" },
-              { title: "Living Creatures", assetKey: "creatures" },
-              { title: "The Biblical Perspective of the Continents of the World", assetKey: "lingering" },
-            ],
-          },
-          {
-            id: "foundations",
-            name: "Foundations of the Faith",
-            short: "Foundations",
-            icon: "foundations",
-            theme: "Sandstone",
-            books: [
-              { title: "The Concept of Sin" },
-              { title: "The Concept of Righteousness" },
-              { title: "Zoe" },
-              { title: "Consciousness" },
-              { title: "Go On to Perfection" },
-              { title: "Baptisms" },
-              { title: "From Dust to Glory" },
-            ],
-          },
-          {
-            id: "word",
-            name: "The Word and Its World",
-            short: "The Word",
-            icon: "word",
-            theme: "Olive",
-            books: [
-              { title: "The Summary of the Bible" },
-              { title: "The Letters of Paul" },
-              { title: "Chosen Words and its Pocket Dictionary", assetKey: "chosen" },
-              { title: "The Book of Numbers", assetKey: "numbers" },
-              { title: "Moedim" },
-              { title: "Traditions of Men" },
-            ],
-          },
-          {
-            id: "church",
-            name: "The Church and Sonship",
-            short: "Church",
-            icon: "church",
-            theme: "Lavender",
-            books: [
-              { title: "Sonship" },
-              { title: "Spots, Wrinkles and Blemishes" },
-              { title: "The Man of God" },
-              { title: "The Blueprint of God" },
-              { title: "The Army of God" },
-            ],
-          },
-          {
-            id: "world",
-            name: "Reaching the World",
-            short: "World",
-            icon: "world",
-            theme: "Coral",
-            books: [
-              { title: "Contending for the Faith" },
-              { title: "The Gospel to the Atheist" },
-              { title: "The Gospel to the Buddhist" },
-              { title: "The Gospel to the Hindu" },
-              { title: "The Gospel to the Jew" },
-              { title: "The Gospel to the Muslim" },
-              { title: "The Missionary Believer" },
-            ],
-          },
-          {
-            id: "leadership",
-            name: "Character and Leadership",
-            short: "Leadership",
-            icon: "leadership",
-            theme: "Burgundy",
-            books: [
-              { title: "Biblical Leadership" },
-              { title: "Discipline That Makes a Disciple" },
-              { title: "An Excellent Spirit" },
-              { title: "Kavod" },
-              { title: "A Perfect Heart and a Willing Mind" },
-              { title: "Who Is Carrying You?" },
-              { title: "The Weight of the Shepherd's Robe" },
-              { title: "Women and the Work of the Ministry", assetKey: "women" },
-            ],
-          },
-          {
-            id: "mind-heart",
-            name: "Mind, Heart and Identity",
-            short: "Mind & Heart",
-            icon: "mind",
-            theme: "Ember",
-            books: [
-              { title: "The Mental Library" },
-              { title: "Emotional Intelligence" },
-              { title: "God's Original Design" },
-              { title: "The Fire", assetKey: "fire" },
-              { title: "Fueling Your Desires", assetKey: "fueling" },
-              { title: "The Excited State" },
-            ],
-          },
-          {
-            id: "marriage",
-            name: "Marriage and Family",
-            short: "Marriage",
-            icon: "marriage",
-            theme: "Rose",
-            books: [
-              { title: "Before You Ask the Question" },
-              { title: "Before You Take His Hand" },
-              { title: "Before You Make the Vow" },
-              { title: "Biblical Perspective of Sex in Marriage" },
-              { title: "Don't Put Down That Ring Yet!" },
-              { title: "Mother of All Living" },
-              { title: "Biblical Parenting" },
-            ],
-          },
-          {
-            id: "money",
-            name: "Money and Work",
-            short: "Money",
-            icon: "money",
-            theme: "Volt",
-            books: [
-              { title: "Biblical Finance" },
-              { title: "Principles of Wealth" },
-              { title: "My Seat Is Mine" },
-            ],
-          },
-        ];
-
         const TOTAL_BOOKS_COUNT = CATEGORIES.reduce((sum, c) => sum + c.books.length, 0);
-
-        const PKOG_CORE = [
-          {
-            id: "visioned",
-            assetKey: "visioned",
-            catIdx: 1,
-            title: "The Visioned Christ by His Signified Angel",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 24.99,
-            genre: "Mysteries of the Kingdom",
-            min: 124,
-            synopsis:
-              "A radiant revelation of Christ beheld through heavenly light and angelic witness.",
-          },
-          {
-            id: "compendium",
-            assetKey: "compendium",
-            catIdx: 2,
-            title: "Compendium of the Stars Vol. 1",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 29.99,
-            genre: "Creation and the Heavens",
-            min: 140,
-            synopsis:
-              "A celestial compendium mapping constellations, divine order, and the wonder of the heavens.",
-          },
-          {
-            id: "star",
-            assetKey: "star",
-            catIdx: 2,
-            title: "The Star of Bethlehem",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 18.99,
-            genre: "Creation and the Heavens",
-            min: 96,
-            synopsis:
-              "A celestial study of light, promise, and the guiding star over Bethlehem.",
-          },
-          {
-            id: "creatures",
-            assetKey: "creatures",
-            catIdx: 2,
-            title: "Living Creatures",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 22.99,
-            genre: "Creation and the Heavens",
-            min: 118,
-            synopsis:
-              "An exploration of creation, wonder, and living beauty across the natural world.",
-          },
-          {
-            id: "lingering",
-            assetKey: "lingering",
-            catIdx: 2,
-            title: "The Biblical Perspective of the Continents of the World",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 26.99,
-            genre: "Creation and the Heavens",
-            min: 132,
-            synopsis:
-              "A sweeping global perspective tracing nations, continents, and enduring purpose across the earth.",
-          },
-          {
-            id: "chosen",
-            assetKey: "chosen",
-            catIdx: 4,
-            title: "Chosen Words and its Pocket Dictionary",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 21.99,
-            genre: "The Word and Its World",
-            min: 104,
-            synopsis:
-              "Speak life. Choose wisdom. Walk in purpose through intentional, life-giving speech.",
-          },
-          {
-            id: "numbers",
-            assetKey: "numbers",
-            catIdx: 4,
-            title: "The Book of Numbers",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 19.99,
-            genre: "The Word and Its World",
-            min: 101,
-            synopsis:
-              "A journey through sacred pattern, order, and revelation illuminated across ancient desert camps.",
-          },
-          {
-            id: "women",
-            assetKey: "women",
-            catIdx: 7,
-            title: "Women and the Work of the Ministry",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 20.99,
-            genre: "Character and Leadership",
-            min: 112,
-            synopsis:
-              "A reflection on calling, devotion, and the enduring work of women in the ministry.",
-          },
-          {
-            id: "fire",
-            assetKey: "fire",
-            catIdx: 8,
-            title: "The Fire",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 17.99,
-            genre: "Mind, Heart and Identity",
-            min: 108,
-            synopsis:
-              "Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.",
-          },
-          {
-            id: "fueling",
-            assetKey: "fueling",
-            catIdx: 8,
-            title: "Fueling Your Desires",
-            romaji: "Pst Kelvin Offeh-Gyimah",
-            year: 2026,
-            price: 19.5,
-            genre: "Mind, Heart and Identity",
-            min: 98,
-            synopsis:
-              "Ignite your passion and pursue God's purpose with steadfast focus and living fire.",
-          },
-        ];
-
-        // Use all 10 unique PKOG books with covers across the curved shelf
-        const FILMS = PKOG_CORE;
 
         // Preload sheets
         for (const key of Object.keys(SHEET)) {
@@ -3663,11 +3123,6 @@
         const capCatBtn = document.getElementById("cap-cat-btn");
         const sideBooksTab = document.getElementById("side-books-tab");
         const footerBooksBtn = document.getElementById("footer-books-btn");
-        const booksDrawer = document.getElementById("books-drawer");
-        const booksDrawerBackdrop = document.getElementById("books-drawer-backdrop");
-        const booksDrawerClose = document.getElementById("books-drawer-close");
-        const booksDrawerBody = document.getElementById("books-drawer-body");
-        const booksDrawerSub = document.getElementById("books-drawer-sub");
         const metaThemeColor = document.getElementById("meta-theme-color");
         const detailEl = document.getElementById("detail");
         const detailCloseBtn = document.getElementById("detail-close");
@@ -3994,9 +3449,6 @@
           catLblEls.forEach((el, idx) => el.classList.toggle("active", idx === activeCatIdx));
           timelineEl.setAttribute("aria-valuenow", String(activeCatIdx + 1));
           timelineEl.setAttribute("aria-valuetext", cat.name);
-          document.querySelectorAll(".cat-group").forEach((g, idx) => {
-            g.classList.toggle("is-active", idx === activeCatIdx);
-          });
           if (capCatBtn) {
             capCatBtn.style.display = "inline-flex";
             const avail = activeBooks.length;
@@ -4058,10 +3510,8 @@
         // Update drawer button labels with accurate book count
         if (sideBooksTab) sideBooksTab.textContent = `All Books (${TOTAL_BOOKS_COUNT})`;
         if (footerBooksBtn) footerBooksBtn.textContent = `All Books (${TOTAL_BOOKS_COUNT})`;
-        if (booksDrawerSub) booksDrawerSub.textContent = `${CAT_COUNT} Categories · ${TOTAL_BOOKS_COUNT} Books`;
 
         // Sorting & Cart state
-        let currentSort = "category";
         const CART_STORAGE_KEY = "pkog_library_cart_v1";
         let cartItems = [];
         let orderConfirmed = null;
@@ -4069,19 +3519,6 @@
 
         function formatPrice(value) {
           return `$${Number(value || 0).toFixed(2)}`;
-        }
-
-        function getBookPrice(bookObj) {
-          if (bookObj.assetKey) {
-            const matched = FILMS.find((f) => f.assetKey === bookObj.assetKey);
-            if (matched && typeof matched.price === "number") return matched.price;
-          }
-          // Deterministic fallback price for upcoming titles
-          let hash = 0;
-          for (let i = 0; i < bookObj.title.length; i++) {
-            hash = (hash * 31 + bookObj.title.charCodeAt(i)) % 10;
-          }
-          return 16.99 + hash;
         }
 
         function loadCart() {
@@ -4162,7 +3599,7 @@
             if (browseBtn) {
               browseBtn.addEventListener("click", () => {
                 closeCartDrawer();
-                openBooksDrawer();
+                goToBooks();
               });
             }
             return;
@@ -4259,7 +3696,6 @@
 
         function openCartDrawer() {
           if (!cartDrawer) return;
-          closeBooksDrawer();
           closeSortMenu();
           renderCartDrawer();
           cartDrawer.classList.add("open");
@@ -4288,201 +3724,12 @@
           if (navSortBtn) navSortBtn.setAttribute("aria-expanded", "false");
         }
 
-        const SORT_LABELS = {
-          category: "Category",
-          "title-asc": "Title (A–Z)",
-          released: "Release Date",
-        };
-
-        // Release date of a book: "released" (YYYY-MM-DD) in PKOG_CORE when set, otherwise its year.
-        // Titles that are not out yet have none, so they come last.
-        function getReleased(bookObj) {
-          const film = bookObj.assetKey && FILMS.find((f) => f.assetKey === bookObj.assetKey);
-          return film ? String(film.released || film.year || "") : "";
-        }
-
-        function formatReleased(value) {
-          if (!value) return "Not yet released";
-          if (value.length < 10) return `Released ${value}`;
-          const day = new Date(`${value}T00:00:00`);
-          return `Released ${day.toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}`;
-        }
-
-        function setSortOrder(sortKey, openDrawerAfter = false) {
-          currentSort = SORT_LABELS[sortKey] ? sortKey : "category";
-          document.querySelectorAll("[data-sort]").forEach((el) => {
-            el.classList.toggle("is-active", el.getAttribute("data-sort") === currentSort);
-          });
-          buildBooksDrawer();
-          if (booksDrawerSub) {
-            booksDrawerSub.textContent =
-              currentSort === "category"
-                ? `${CAT_COUNT} Categories · ${TOTAL_BOOKS_COUNT} Books`
-                : `Sorted by ${SORT_LABELS[currentSort]} · ${TOTAL_BOOKS_COUNT} Books`;
-          }
-          if (openDrawerAfter) {
-            closeCartDrawer();
-            openBooksDrawer();
-          }
-        }
-
         loadCart();
         updateCartBadges();
 
-        // All Books panel: one category open at a time, books you can read now first, plus search and an "available" filter
-        let drawerOpenCat = -1;
-        let drawerQuery = "";
-        let drawerAvailable = false;
-        const drawerSearchEl = document.getElementById("drawer-search");
-        const drawerAvailEl = document.getElementById("drawer-avail");
-        const drawerIcon = (name) => `<svg class="ico" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
-
-        function drawerRow(b, note) {
-          if (!b.assetKey) {
-            return `<li class="book-row is-soon"><span class="book-row-title">${b.title}</span>${note ? `<small>${note}</small>` : ""}</li>`;
-          }
-          return `
-            <li>
-              <button type="button" class="book-row" data-jump-asset="${b.assetKey}">
-                <img src="${SHEET[`cover_${b.assetKey}`][0]}" alt="" loading="lazy" decoding="async" />
-                <span class="book-row-text">
-                  <span class="book-row-title">${b.title}</span>
-                  <small>${note ? `${note} · ` : ""}${formatPrice(getBookPrice(b))}</small>
-                </span>
-                ${drawerIcon("arrow")}
-              </button>
-            </li>`;
-        }
-
-        // Available books, then a quieter "Coming soon" list
-        function drawerList(books, noteOf = () => "") {
-          const now = books.filter((b) => b.assetKey);
-          const later = books.filter((b) => !b.assetKey);
-          return `<ul class="book-list">${now.map((b) => drawerRow(b, noteOf(b))).join("")}</ul>${
-            later.length
-              ? `<p class="book-list-label">Coming soon</p><ul class="book-list is-soon">${later.map((b) => drawerRow(b, noteOf(b))).join("")}</ul>`
-              : ""
-          }`;
-        }
-
-        function buildBooksDrawer() {
-          if (!booksDrawerBody) return;
-          const q = drawerQuery.trim().toLowerCase();
-          const groups = CATEGORIES.map((cat, idx) => ({
-            cat,
-            idx,
-            books: cat.books.filter(
-              (b) =>
-                (!drawerAvailable || b.assetKey) &&
-                (!q || b.title.toLowerCase().includes(q) || cat.name.toLowerCase().includes(q))
-            ),
-          })).filter((g) => g.books.length);
-
-          if (!groups.length) {
-            booksDrawerBody.innerHTML = `<p class="drawer-none">No books match your search. Try a shorter word.</p>`;
-          } else if (currentSort === "category") {
-            booksDrawerBody.innerHTML = groups
-              .map(({ cat, idx, books }) => {
-                const theme = THEMES[cat.theme] || THEMES.Aqua;
-                const open = Boolean(q) || drawerAvailable || idx === drawerOpenCat;
-                const now = books.filter((b) => b.assetKey).length;
-                const soon = books.length - now;
-                const count = [now && `${now} available`, soon && `${soon} coming soon`].filter(Boolean).join(" · ");
-                return `
-                <section class="cat-group${open ? " is-open" : ""}" data-cat-group="${idx}" style="--tone:${theme.tone || theme.bgA};--tone-soft:${theme.bgB}">
-                  <button type="button" class="cat-group-btn" data-toggle-cat="${idx}" aria-expanded="${open}">
-                    <span class="cat-badge">${drawerIcon(`cat-${cat.icon}`)}</span>
-                    <span class="cat-group-text"><b>${cat.name}</b><small>${count}</small></span>
-                    ${drawerIcon("chevron")}
-                  </button>
-                  <div class="cat-fold"><div>
-                    ${drawerList(books)}
-                    <button type="button" class="cat-shelf-link" data-select-cat="${idx}">Go to this shelf ${drawerIcon("arrow")}</button>
-                  </div></div>
-                </section>`;
-              })
-              .join("");
-          } else {
-            const flat = groups.flatMap(({ cat, books }) => books.map((b) => ({ ...b, catName: cat.name, released: getReleased(b) })));
-            flat.sort((x, y) =>
-              currentSort === "released" ? y.released.localeCompare(x.released) : x.title.localeCompare(y.title)
-            );
-            booksDrawerBody.innerHTML = drawerList(flat, (b) =>
-              currentSort === "released" && b.released ? formatReleased(b.released) : b.catName
-            );
-          }
-        }
-
-        booksDrawerBody.addEventListener("click", (e) => {
-          const toggle = e.target.closest("[data-toggle-cat]");
-          const shelf = e.target.closest("[data-select-cat]");
-          const book = e.target.closest("[data-jump-asset]");
-          if (toggle) {
-            const idx = Number(toggle.getAttribute("data-toggle-cat"));
-            const willOpen = toggle.getAttribute("aria-expanded") !== "true";
-            drawerOpenCat = willOpen ? idx : -1;
-            booksDrawerBody.querySelectorAll(".cat-group").forEach((g) => {
-              const on = willOpen && Number(g.getAttribute("data-cat-group")) === idx;
-              g.classList.toggle("is-open", on);
-              g.querySelector("[data-toggle-cat]").setAttribute("aria-expanded", String(on));
-            });
-          } else if (shelf) {
-            closeBooksDrawer();
-            if (detailOpen) closeDetail();
-            selectCategory(Number(shelf.getAttribute("data-select-cat")));
-          } else if (book) {
-            const target = FILMS.find((f) => f.assetKey === book.getAttribute("data-jump-asset"));
-            if (target) {
-              closeBooksDrawer();
-              if (detailOpen) closeDetail();
-              selectCategory(target.catIdx, target.assetKey);
-            }
-          }
-        });
-
-        drawerSearchEl.addEventListener("input", () => {
-          drawerQuery = drawerSearchEl.value;
-          buildBooksDrawer();
-        });
-        drawerAvailEl.addEventListener("click", () => {
-          drawerAvailable = !drawerAvailable;
-          drawerAvailEl.setAttribute("aria-pressed", String(drawerAvailable));
-          buildBooksDrawer();
-        });
-
-        function openBooksDrawer(scrollToCatIdx = null) {
-          if (!booksDrawer) return;
-          // opens as a short list of categories, unless one was asked for
-          drawerOpenCat = scrollToCatIdx === null ? -1 : scrollToCatIdx;
-          buildBooksDrawer();
-          booksDrawer.classList.add("open");
-          history.replaceState(null, "", "/books");
-          booksDrawer.setAttribute("aria-hidden", "false");
-          if (booksDrawerBackdrop) {
-            booksDrawerBackdrop.classList.add("open");
-            booksDrawerBackdrop.setAttribute("aria-hidden", "false");
-          }
-          if (sideBooksTab) sideBooksTab.setAttribute("aria-expanded", "true");
-          if (footerBooksBtn) footerBooksBtn.setAttribute("aria-expanded", "true");
-          booksDrawerBody.scrollTop = 0;
-          const grp = booksDrawerBody.querySelector(`[data-cat-group="${scrollToCatIdx}"]`);
-          if (grp) {
-            grp.scrollIntoView({ behavior: "smooth", block: "nearest" });
-          }
-          if (booksDrawerClose) booksDrawerClose.focus({ preventScroll: true });
-        }
-
-        function closeBooksDrawer() {
-          if (!booksDrawer) return;
-          booksDrawer.classList.remove("open");
-          if (window.location.pathname === "/books") history.replaceState(null, "", "/explore");
-          booksDrawer.setAttribute("aria-hidden", "true");
-          if (booksDrawerBackdrop) {
-            booksDrawerBackdrop.classList.remove("open");
-            booksDrawerBackdrop.setAttribute("aria-hidden", "true");
-          }
-          if (sideBooksTab) sideBooksTab.setAttribute("aria-expanded", "false");
-          if (footerBooksBtn) footerBooksBtn.setAttribute("aria-expanded", "false");
+        // All Books is its own page; it can open on one category or in a chosen order
+        function goToBooks(query = "") {
+          window.location.href = `/books${query}`;
         }
 
         function selectCategory(catIdx, focusAssetKey = null, instantTheme = false) {
@@ -4522,7 +3769,6 @@
           setCaption(activeBooks[activeIdx], 1, instantTheme);
         }
 
-        buildBooksDrawer();
         selectCategory(activeCatIdx, requestedFilm ? requestedFilm.assetKey : null, true);
 
         // Active cover lookup
@@ -4695,7 +3941,6 @@
           archiveSheetEl.classList.toggle("is-coming-soon", isComingSoon);
           if (isComingSoon) {
             closeSortMenu();
-            closeBooksDrawer();
             closeCartDrawer();
           }
 
@@ -4749,7 +3994,7 @@
                   <a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg><b>Ebooks</b><small>Read online</small></a>
                 </div>
                 <div class="empty-cta-row">
-                  <a class="empty-cta is-solid" href="/books">Explore Newest Release</a>
+                  <a class="empty-cta is-solid" href="/explore">Explore Newest Release</a>
                   <a class="empty-cta" href="/">Back to Home</a>
                 </div>
               </div>
@@ -4925,7 +4170,7 @@
             setMobileMenu(false);
             const panel = btn.getAttribute("data-panel");
             if (panel === "books") {
-              openBooksDrawer();
+              goToBooks();
               return;
             }
             openArchivePanel(panel);
@@ -4957,13 +4202,13 @@
           navViewAllBtn.addEventListener("click", () => {
             closeSortMenu();
             closeCartDrawer();
-            openBooksDrawer();
+            goToBooks();
           });
         }
         if (mobileViewAllBtn) {
           mobileViewAllBtn.addEventListener("click", () => {
             setMobileMenu(false);
-            openBooksDrawer();
+            goToBooks();
           });
         }
         if (navSortBtn && navSortMenu) {
@@ -4990,7 +4235,7 @@
             const sortKey = btn.getAttribute("data-sort");
             closeSortMenu();
             setMobileMenu(false);
-            setSortOrder(sortKey, !booksDrawer.classList.contains("open"));
+            goToBooks(`?sort=${sortKey}`);
           });
         });
 
@@ -5019,12 +4264,10 @@
           });
         }
 
-        if (sideBooksTab) sideBooksTab.addEventListener("click", () => openBooksDrawer());
-        if (footerBooksBtn) footerBooksBtn.addEventListener("click", () => openBooksDrawer());
-        if (emptyCtaEl) emptyCtaEl.addEventListener("click", () => openBooksDrawer());
-        if (capCatBtn) capCatBtn.addEventListener("click", () => openBooksDrawer(activeCatIdx));
-        if (booksDrawerClose) booksDrawerClose.addEventListener("click", closeBooksDrawer);
-        if (booksDrawerBackdrop) booksDrawerBackdrop.addEventListener("click", closeBooksDrawer);
+        if (sideBooksTab) sideBooksTab.addEventListener("click", () => goToBooks());
+        if (footerBooksBtn) footerBooksBtn.addEventListener("click", () => goToBooks());
+        if (emptyCtaEl) emptyCtaEl.addEventListener("click", () => goToBooks());
+        if (capCatBtn) capCatBtn.addEventListener("click", () => goToBooks(`?category=${CATEGORIES[activeCatIdx].id}`));
 
         // Navigation helpers
         function stepTarget(delta) {
@@ -5048,8 +4291,6 @@
               closeCartDrawer();
             } else if (navSortMenu && navSortMenu.classList.contains("open")) {
               closeSortMenu();
-            } else if (booksDrawer && booksDrawer.classList.contains("open")) {
-              closeBooksDrawer();
             } else if (mobileMenu && mobileMenu.classList.contains("open")) {
               setMobileMenu(false);
             } else if (archiveSheetEl.classList.contains("is-open")) {
@@ -5060,7 +4301,6 @@
             return;
           }
           if (cartDrawer && cartDrawer.classList.contains("open")) return;
-          if (booksDrawer && booksDrawer.classList.contains("open")) return;
           if (archiveSheetEl.classList.contains("is-open")) return;
           if (detailOpen) return;
 
@@ -5313,7 +4553,7 @@
 
           // 5. Play ring position & scale
           const ringScale =
-            detailOpen || archiveSheetEl.classList.contains("is-open") || (booksDrawer && booksDrawer.classList.contains("open"))
+            detailOpen || archiveSheetEl.classList.contains("is-open")
               ? 0
               : smoothstep(Math.max(0, 1 - Math.abs(T - s) * 3));
           playRingEl.style.left = `${(W * 0.5 - d * 0.5 - 6).toFixed(1)}px`;
@@ -5352,14 +4592,8 @@
           requestAnimationFrame(tick);
         }
 
-        // "Newest release" links: the shelf with the All Books panel open
-        document.addEventListener("click", (e) => {
-          if (!e.target.closest('a[href="/books"]') || e.ctrlKey || e.metaKey || e.shiftKey) return;
-          e.preventDefault();
-          if (archiveSheetEl.classList.contains("is-open")) closeArchivePanel();
-          openBooksDrawer();
-        });
-        if (window.location.pathname === "/books") openBooksDrawer();
+        // "Your order" links from All Books
+        if (new URLSearchParams(window.location.search).has("order")) openCartDrawer();
 
         // Open the matching launching-soon section when linked from main landing page navbar
         const requestedCat = window.location.pathname.slice(1);

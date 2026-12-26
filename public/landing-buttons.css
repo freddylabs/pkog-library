@@ -1,0 +1,32 @@
+/* Landing page call-to-action buttons. Class names are doubled (.btn.btn) to outrank the page's own rules. */
+
+body .btn.btn:is(a, button) {
+  --arrow: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12h14M13 6l6 6-6 6'/%3E%3C/svg%3E");
+  min-height: 52px; padding: 0 26px; gap: 12px;
+  border: 1.5px solid rgba(74, 47, 23, .5); border-radius: 10px;
+  background: #f8f5ef; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+  color: var(--btn); font: 500 17px/1 "Jost", system-ui, sans-serif; font-variant-caps: normal; letter-spacing: .005em;
+  transition: background-color .2s, border-color .2s, color .2s;
+}
+body .btn.fill:is(a, button), header.nav .nav-actions a.btn { border-color: var(--btn); background: var(--btn); color: #fff8ec; }
+body .btn.fill::before { content: none; }
+body .btn:is(.fill, .to-top)::after {
+  content: ""; flex: none; width: 20px; height: 20px; background: currentColor;
+  -webkit-mask: var(--arrow) center / contain no-repeat; mask: var(--arrow) center / contain no-repeat;
+  transition: transform .25s ease;
+}
+body .btn.to-top::after { rotate: -90deg; }
+header.nav .nav-actions a.btn { min-height: 44px; padding: 0 20px; border-radius: 8px; font-size: 16px; }
+
+@media (hover: hover) {
+  body .btn.btn:is(a, button):hover { transform: none; border-color: var(--btn); background: #e9e1d4; box-shadow: none; color: var(--btn-deep); }
+  body .btn.fill:is(a, button):hover, header.nav .nav-actions a.btn:hover { border-color: var(--btn-deep); background: var(--btn-deep); color: #fff; }
+  body .btn.btn:is(.fill, .to-top):hover::after { transform: translateX(4px); }
+}
+body .btn:focus-visible { outline: 2px solid var(--btn); outline-offset: 3px; }
+
+@media (max-width: 480px) {
+  .cta-row { flex-wrap: wrap; }
+  body .cta-row .btn.btn { min-height: 50px; padding: 0 18px; gap: 10px; font-size: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { body .btn.btn:is(a, button), body .btn.btn::after { transition: none; } }
