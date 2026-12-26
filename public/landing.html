@@ -7,7 +7,7 @@
 <title>PKOG Library</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Allura&family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" />
 <script type="importmap">
   {
     "imports": {
@@ -919,8 +919,7 @@
     align-items: center;
     gap: .35em;
     white-space: nowrap;
-    font: 400 calc(var(--wl) * .86)/1 'Allura', 'Snell Roundhand', cursive;
-    margin-bottom: calc(var(--wl) * -.1);
+    font: italic 500 calc(var(--wl) * .5)/1 'Playfair Display', Georgia, serif;
     color: var(--ink);
   }
 
@@ -1713,7 +1712,7 @@
     }
 
     .welcome-kicker {
-      font-size: calc(var(--wl) * .98);
+      font-size: calc(var(--wl) * .6);
       margin-right: 0;
     }
 
@@ -1831,7 +1830,6 @@
   #s1 .block-left .headline { font-size: clamp(48px, 5.4vw, 92px); }
   #s2 .block-right .headline { font-size: clamp(30px, 4.3vw, 74px); }
   #s1 .lockup { align-items: flex-start; }
-  #s1 .lk-script { margin-left: .3em; font-size: 1.22em; }
   .block-top .sentence { font-weight: 500; opacity: 1; }
   #s1 .block-left .sentence,
   #s2 .block-right .sentence { margin-top: clamp(20px, 2.2vw, 32px); }
@@ -1841,7 +1839,6 @@
     #s1 .block-left .headline { font-size: min(11.2vw, 68px); }
     #s2 .block-right .headline { font-size: min(8.2vw, 54px); }
     #s1 .lockup { align-items: center; }
-    #s1 .lk-script { margin-left: 0; }
   }
 
   /* Short phones: the numbers alone, clear of the picture */
@@ -1937,13 +1934,6 @@
     .hero-mind { bottom: calc(108px + 35vw); }
   }
 
-  /* Top line of slides 1 to 3: a quiet italic from the same family as the capitals (the last slide keeps its handwriting) */
-  :is(#s0, #s1, #s2) .lk-script {
-    margin-bottom: .22em;
-    font: italic 500 .62em/1 'Playfair Display', Georgia, serif;
-    letter-spacing: .01em;
-    transform: none;
-  }
   :is(#s0, #s1, #s2) .lk-rays { display: none; }
   #s1 .lk-script { margin-left: .06em; }
 </style>
@@ -2115,7 +2105,7 @@
           <h1 class="headline ln" data-k="0" aria-label="Enter the Architecture of a Super Mind.">
             <span class="lockup" aria-hidden="true">
               <span class="lk-script"><svg class="lk-rays l" viewBox="0 0 40 50"><path pathLength="1" d="M37 16 L20 3" /><path pathLength="1" d="M31 27 L4 27" /><path pathLength="1" d="M36 38 L19 49" /></svg><span>Enter the</span><svg class="lk-rays r" viewBox="0 0 40 50"><path pathLength="1" d="M37 16 L20 3" /><path pathLength="1" d="M31 27 L4 27" /><path pathLength="1" d="M36 38 L19 49" /></svg></span>
-              <span class="lk-word"><i style="--i:0">A</i><i style="--i:1">r</i><i style="--i:2">c</i><i style="--i:3">h</i><i style="--i:4">i</i><i style="--i:5">t</i><i style="--i:6">e</i><i style="--i:7">c</i><i style="--i:8">t</i><i style="--i:9">u</i><i style="--i:10">r</i><i style="--i:11">e</i><svg class="lk-swash" viewBox="0 0 190 36"><path pathLength="1" d="M4 4 C44 2 70 34 116 32 C144 31 164 22 186 8" /></svg></span>
+              <span class="lk-word"><i style="--i:0">A</i><i style="--i:1">r</i><i style="--i:2">c</i><i style="--i:3">h</i><i style="--i:4">i</i><i style="--i:5">t</i><i style="--i:6">e</i><i style="--i:7">c</i><i style="--i:8">t</i><i style="--i:9">u</i><i style="--i:10">r</i><i style="--i:11">e</i></span>
               <span class="lk-tail">of a Super Mind</span>
             </span>
           </h1>
@@ -2129,7 +2119,7 @@
           <h2 class="headline ln" data-k="0" aria-label="A Sanctuary for Knowledge.">
             <span class="lockup" aria-hidden="true">
               <span class="lk-script"><span>A Sanctuary for</span></span>
-              <span class="lk-word"><i style="--i:0">K</i><i style="--i:1">n</i><i style="--i:2">o</i><i style="--i:3">w</i><i style="--i:4">l</i><i style="--i:5">e</i><i style="--i:6">d</i><i style="--i:7">g</i><i style="--i:8">e</i><svg class="lk-swash" viewBox="0 0 190 36"><path pathLength="1" d="M4 4 C44 2 70 34 116 32 C144 31 164 22 186 8" /></svg></span>
+              <span class="lk-word"><i style="--i:0">K</i><i style="--i:1">n</i><i style="--i:2">o</i><i style="--i:3">w</i><i style="--i:4">l</i><i style="--i:5">e</i><i style="--i:6">d</i><i style="--i:7">g</i><i style="--i:8">e</i></span>
             </span>
           </h2>
           <p class="sentence ln" data-k="1">What if the greatest library ever built wasn't one you simply visited, but one you built within yourself?</p>
@@ -2160,7 +2150,7 @@
           <h2 class="headline ln" data-k="0" aria-label="A Gateway to Higher Consciousness.">
             <span class="lockup" aria-hidden="true">
               <span class="lk-script"><span>A Gateway to Higher</span></span>
-              <span class="lk-word"><i style="--i:0">C</i><i style="--i:1">o</i><i style="--i:2">n</i><i style="--i:3">s</i><i style="--i:4">c</i><i style="--i:5">i</i><i style="--i:6">o</i><i style="--i:7">u</i><i style="--i:8">s</i><i style="--i:9">n</i><i style="--i:10">e</i><i style="--i:11">s</i><i style="--i:12">s</i><svg class="lk-swash" viewBox="0 0 190 36"><path pathLength="1" d="M4 4 C44 2 70 34 116 32 C144 31 164 22 186 8" /></svg></span>
+              <span class="lk-word"><i style="--i:0">C</i><i style="--i:1">o</i><i style="--i:2">n</i><i style="--i:3">s</i><i style="--i:4">c</i><i style="--i:5">i</i><i style="--i:6">o</i><i style="--i:7">u</i><i style="--i:8">s</i><i style="--i:9">n</i><i style="--i:10">e</i><i style="--i:11">s</i><i style="--i:12">s</i></span>
             </span>
           </h2>
           <p class="sentence ln" data-k="1">Knowledge is not merely something to collect, but a force that transforms the way you perceive reality.</p>

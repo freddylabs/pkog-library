@@ -10,7 +10,7 @@
   stroke-linejoin: round;
 }
 
-html { -webkit-tap-highlight-color: transparent; }
+html { -webkit-tap-highlight-color: transparent; font-variant-ligatures: none; }
 a, button { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -65,7 +65,7 @@ a, button { touch-action: manipulation; }
   .tabbar [aria-current="page"] { background: color-mix(in srgb, var(--ink) 11%, transparent); }
 }
 
-/* Launching-soon lettering, shared: handwritten line, big capitals with a swash, spaced last line */
+/* Launching-soon lettering, shared: quiet italic line, big capitals, spaced last line */
 .lockup {
   display: flex;
   flex-direction: column;
@@ -80,9 +80,9 @@ a, button { touch-action: manipulation; }
 .lk-script {
   position: relative;
   z-index: 1;
-  margin-bottom: -.16em;
-  font: 400 1.4em/1 "Allura", "Snell Roundhand", cursive;
-  transform: rotate(-4deg);
+  margin-bottom: .22em;
+  font: italic 500 .62em/1 "Playfair Display", Georgia, serif;
+  letter-spacing: .01em;
 }
 
 .lk-script > span { display: block; padding: 0 .16em; margin: 0 -.16em; }
@@ -108,24 +108,12 @@ a, button { touch-action: manipulation; }
   align-items: baseline;
   font-family: "Playfair Display", Georgia, serif;
   font-weight: 600;
+  letter-spacing: .025em;
   text-transform: uppercase;
 }
 
 .lk-word i { font-style: normal; }
 .lk-word i:first-child { font-size: 1.22em; line-height: .8; }
-
-.lk-swash {
-  position: absolute;
-  left: .1em;
-  top: 86%;
-  width: 1.9em;
-  height: .36em;
-  overflow: visible;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 5;
-  stroke-linecap: round;
-}
 
 .lk-tail {
   margin: .5em -.3em 0 0;
@@ -134,37 +122,34 @@ a, button { touch-action: manipulation; }
   text-transform: uppercase;
 }
 
-/* Small headings: handwriting and capitals side by side */
+/* Small headings: italic and capitals side by side */
 .lk-line { display: inline-flex; align-items: baseline; gap: .42em; white-space: nowrap; line-height: 1; }
-.lk-line > span { font: 400 1.5em/.8 "Allura", "Snell Roundhand", cursive; }
+.lk-line > span { font: italic 500 1.02em/1 "Playfair Display", Georgia, serif; }
 .lk-line > b { font-weight: 600; letter-spacing: .02em; text-transform: uppercase; }
 
 @media (prefers-reduced-motion: no-preference) {
   .scene:not(.is-on) .lockup { opacity: 0; }
   .is-on .lk-script > span { animation: lkWrite 1.2s .1s cubic-bezier(.5, 0, .3, 1) both; }
   .is-on .lk-word i { display: inline-block; animation: lkRise .7s calc(.5s + var(--i) * .05s) cubic-bezier(.2, .8, .2, 1) both; }
-  .is-on .lk-swash path { stroke-dasharray: 1; animation: lkDraw .8s 1.2s ease-out both; }
   .is-on .lk-tail { animation: lkSpread .9s 1.1s ease-out both; }
   .is-on .lk-rays path { stroke-dasharray: 1; animation: lkRay 3.6s 1.2s ease-out infinite both; }
 }
 
 @keyframes lkWrite { from { clip-path: inset(-30% 100% -30% 0); } to { clip-path: inset(-30% -10% -30% 0); } }
 @keyframes lkRise { from { opacity: 0; transform: translateY(.5em) rotate(4deg); } }
-@keyframes lkDraw { from { stroke-dashoffset: 1; opacity: 0; } 5% { opacity: 1; } to { stroke-dashoffset: 0; opacity: 1; } }
 @keyframes lkSpread { from { opacity: 0; letter-spacing: .04em; } }
 @keyframes lkRay { 0% { stroke-dashoffset: 1; opacity: 0; } 6% { opacity: 1; } 18%, 82% { stroke-dashoffset: 0; opacity: 1; } 96%, 100% { stroke-dashoffset: -1; opacity: 0; } }
 
-/* "Library" beside the PKOG logo: handwritten, sitting on the logo's letter line.
-   --lh is the logo height; the padding keeps the loops from being clipped */
+/* "Library" beside the PKOG logo: italic with separate letters, sitting on the logo's letter line.
+   --lh is the logo height; the padding keeps the slanted ends from being clipped */
 .brand-word,
 .welcome-word {
   --lh: var(--logo-h, var(--wl));
   display: inline-block;
-  padding: .2em .14em .2em .04em;
-  margin: calc(var(--lh) * -.48) -.14em calc(var(--lh) * -.37) 0;
-  font: 400 calc(var(--lh) * 1.32)/1 "Allura", "Snell Roundhand", cursive;
-  letter-spacing: 0;
-  -webkit-text-stroke: .014em currentColor;
+  padding: .2em .08em .2em .04em;
+  margin: calc(var(--lh) * -.34) -.08em calc(var(--lh) * -.28) 0;
+  font: italic 500 calc(var(--lh) * .9)/1 "Playfair Display", Georgia, serif;
+  letter-spacing: .015em;
 }
 
 /* Menus in the "LAUNCHING" lettering: big first letter, then small capitals */
