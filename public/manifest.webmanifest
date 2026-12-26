@@ -2,8 +2,8 @@
   "name": "PKOG Library",
   "short_name": "PKOG Library",
   "description": "A library for the awakening mind.",
-  "id": "/landing.html",
-  "start_url": "/landing.html",
+  "id": "/",
+  "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#ece8df",
@@ -14,7 +14,7 @@
     { "src": "/app-icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
   ],
   "shortcuts": [
-    { "name": "All Books", "url": "/bookshelf.html?view=all" },
-    { "name": "Ebooks", "url": "/ebooks.html" }
+    { "name": "All Books", "url": "/books" },
+    { "name": "Ebooks", "url": "/ebooks" }
   ]
 }

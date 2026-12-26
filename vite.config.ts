@@ -2,13 +2,53 @@ import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
-import {defineConfig} from 'vite';
+import {defineConfig, type Plugin} from 'vite';
+
+// Clean page addresses. Each name is served by the page file beside it, so /books needs no ".html".
+const PAGES: Record<string, string> = {
+  index: 'landing.html',
+  explore: 'bookshelf.html',
+  books: 'bookshelf.html',
+  kids: 'bookshelf.html',
+  games: 'bookshelf.html',
+  devotionals: 'bookshelf.html',
+  journals: 'bookshelf.html',
+  cafe: 'bookshelf.html',
+  ebooks: 'ebooks.html',
+};
+
+function cleanAddresses(): Plugin {
+  let outDir = '';
+  return {
+    name: 'clean-addresses',
+    configResolved(config) {
+      outDir = path.resolve(config.root, config.build.outDir);
+    },
+    // While developing, answer each clean address with its page file
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        const [address, query] = (req.url ?? '').split('?');
+        const name = address === '/' ? 'index' : address.slice(1);
+        if (Object.hasOwn(PAGES, name)) req.url = `/${PAGES[name]}${query ? `?${query}` : ''}`;
+        next();
+      });
+    },
+    // In the build, save a copy of the page under each clean name (index.html becomes the home page)
+    closeBundle(error?: Error) {
+      if (error) return;
+      for (const [name, file] of Object.entries(PAGES)) {
+        if (`${name}.html` !== file) fs.copyFileSync(path.join(outDir, file), path.join(outDir, `${name}.html`));
+      }
+    },
+  };
+}
 
 export default defineConfig(() => {
   return {
     plugins: [
       react(),
       tailwindcss(),
+      cleanAddresses(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
