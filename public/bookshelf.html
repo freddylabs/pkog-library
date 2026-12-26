@@ -2858,15 +2858,15 @@
 
     <!-- PKOG Library Top Navigation Bar -->
     <header class="nav">
-      <a href="/landing.html" class="brand-lockup" id="brand-home" aria-label="PKOG Library Home">
+      <a href="/" class="brand-lockup" id="brand-home" aria-label="PKOG Library Home">
         <span class="brand-logo-wrap"><img class="brand-logo" src="/pkog-logo-ink.png" alt="PKOG" /></span>
         <span class="brand-word">Library</span>
       </a>
 
       <div class="nav-right">
   <ul class="nav-links" aria-label="Primary Navigation">
-        <li><a href="/landing.html">Home</a></li>
-        <li><a href="/ebooks.html">Ebooks</a></li>
+        <li><a href="/">Home</a></li>
+        <li><a href="/ebooks">Ebooks</a></li>
         <li><button type="button" id="nav-view-all">All Books</button></li>
         <li class="nav-sort-wrap">
           <button
@@ -2920,7 +2920,7 @@
 
     <nav class="mobile-menu" id="mobileMenu" aria-label="Mobile menu" aria-hidden="true">
       <ul class="mobile-menu-list">
-        <li><a href="/landing.html"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a></li>
+        <li><a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a></li>
         <li><button type="button" id="mobile-view-all"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>All Books</button></li>
         <li>
           <button type="button" id="mobile-sort-toggle" aria-expanded="false"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Sort By</button>
@@ -2930,7 +2930,7 @@
             <button type="button" class="mobile-sort-chip" data-sort="released">Release date</button>
           </div>
         </li>
-        <li><a href="/ebooks.html"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
+        <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
         <li><button type="button" data-panel="kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small class="soon-tag">Soon</small></button></li>
         <li><button type="button" data-panel="games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small class="soon-tag">Soon</small></button></li>
         <li><button type="button" data-panel="devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small class="soon-tag">Soon</small></button></li>
@@ -2946,9 +2946,9 @@
     </nav>
 
 <nav class="tabbar" aria-label="App">
-  <a href="/landing.html"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a>
-  <a href="/bookshelf.html?view=all" aria-current="page"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>Books</a>
-  <a href="/ebooks.html"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a>
+  <a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a>
+  <a href="/books" aria-current="page"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>Books</a>
+  <a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a>
   <button type="button" id="tabMenu"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Menu</button>
 </nav>
 
@@ -2968,7 +2968,7 @@
       <ul class="empty-list" id="empty-list"></ul>
       <p class="soon-open-label"><span>While you wait, explore what’s open now</span></p>
       <div class="empty-cta-row">
-        <a class="empty-cta is-solid" href="/bookshelf.html?view=all">Explore Newest Release</a>
+        <a class="empty-cta is-solid" href="/books">Explore Newest Release</a>
         <button type="button" class="empty-cta" id="empty-cta">Browse All Books</button>
       </div>
     </div>
@@ -3048,7 +3048,7 @@
       <button type="button" class="lbl box detail-close" id="detail-close">
         Close
       </button>
-      <a href="/landing.html" class="brand-lockup detail-brand" aria-label="PKOG Library Home">
+      <a href="/" class="brand-lockup detail-brand" aria-label="PKOG Library Home">
         <span class="brand-logo-wrap"><img class="brand-logo" src="/pkog-logo-ink.png" alt="PKOG" /></span>
         <span class="brand-word">Library</span>
       </a>
@@ -4456,6 +4456,7 @@
           drawerOpenCat = scrollToCatIdx === null ? -1 : scrollToCatIdx;
           buildBooksDrawer();
           booksDrawer.classList.add("open");
+          history.replaceState(null, "", "/books");
           booksDrawer.setAttribute("aria-hidden", "false");
           if (booksDrawerBackdrop) {
             booksDrawerBackdrop.classList.add("open");
@@ -4474,6 +4475,7 @@
         function closeBooksDrawer() {
           if (!booksDrawer) return;
           booksDrawer.classList.remove("open");
+          if (window.location.pathname === "/books") history.replaceState(null, "", "/explore");
           booksDrawer.setAttribute("aria-hidden", "true");
           if (booksDrawerBackdrop) {
             booksDrawerBackdrop.classList.remove("open");
@@ -4730,7 +4732,7 @@
             Object.entries(THEMES[soon.theme]).forEach(([k, v]) => archiveSheetEl.style.setProperty(`--${k}`, v));
             archiveSheetEl.setAttribute("aria-label", `${soon.name}: launching soon`);
             document.title = `${soon.name} — Launching Soon | PKOG Library`;
-            history.replaceState(null, "", `?category=${kind}`);
+            history.replaceState(null, "", `/${kind}`);
             archiveContentEl.innerHTML = `
               <div class="empty-stage is-visible" role="status">
                 <p class="empty-cat"><svg class="ico" aria-hidden="true"><use href="/icons.svg#${kind}"/></svg>${soon.name}</p>
@@ -4744,11 +4746,11 @@
                 <p class="soon-open-label"><span>While you wait, explore what’s open now</span></p>
                 <div class="soon-open">
                   <button type="button" data-soon-close="1"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg><b>Bookshelf</b><small>${FILMS.length} books</small></button>
-                  <a href="/ebooks.html"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg><b>Ebooks</b><small>Read online</small></a>
+                  <a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg><b>Ebooks</b><small>Read online</small></a>
                 </div>
                 <div class="empty-cta-row">
-                  <a class="empty-cta is-solid" href="/bookshelf.html?view=all">Explore Newest Release</a>
-                  <a class="empty-cta" href="/landing.html">Back to Home</a>
+                  <a class="empty-cta is-solid" href="/books">Explore Newest Release</a>
+                  <a class="empty-cta" href="/">Back to Home</a>
                 </div>
               </div>
             `;
@@ -4874,7 +4876,7 @@
             Object.keys(THEMES.Aqua).forEach((k) => archiveSheetEl.style.removeProperty(`--${k}`));
             archiveSheetEl.removeAttribute("aria-label");
             document.title = PAGE_TITLE;
-            history.replaceState(null, "", window.location.pathname);
+            history.replaceState(null, "", "/explore");
           }
           archiveSheetEl.classList.remove("is-open", "is-coming-soon");
           archiveSheetEl.setAttribute("aria-hidden", "true");
@@ -4883,7 +4885,7 @@
 
         // Closing a coming soon page returns to the home page; other panels just close
         function dismissPanel() {
-          if (archiveSheetEl.classList.contains("is-coming-soon")) window.location.replace("/landing.html");
+          if (archiveSheetEl.classList.contains("is-coming-soon")) window.location.replace("/");
           else closeArchivePanel();
         }
 
@@ -5352,16 +5354,16 @@
 
         // "Newest release" links: the shelf with the All Books panel open
         document.addEventListener("click", (e) => {
-          if (!e.target.closest('a[href="/bookshelf.html?view=all"]') || e.ctrlKey || e.metaKey || e.shiftKey) return;
+          if (!e.target.closest('a[href="/books"]') || e.ctrlKey || e.metaKey || e.shiftKey) return;
           e.preventDefault();
           if (archiveSheetEl.classList.contains("is-open")) closeArchivePanel();
           openBooksDrawer();
         });
-        if (new URLSearchParams(window.location.search).get("view") === "all") openBooksDrawer();
+        if (window.location.pathname === "/books") openBooksDrawer();
 
         // Open the matching launching-soon section when linked from main landing page navbar
-        const requestedCat = new URLSearchParams(window.location.search).get("category");
-        if (requestedCat && Object.hasOwn(SOON_SECTIONS, requestedCat)) {
+        const requestedCat = window.location.pathname.slice(1);
+        if (Object.hasOwn(SOON_SECTIONS, requestedCat)) {
           openArchivePanel(requestedCat);
         }
 
