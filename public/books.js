@@ -6,7 +6,7 @@
   const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
   const cover = (b) => SHEET[`cover_${b.assetKey}`][0];
   const standing = (b) => `<span class="book-3d"><span class="book-spine-edge"><img src="${SHEET[`spine_${b.assetKey}`][0]}" alt="" /></span><span class="book-cover-face"><img src="${cover(b)}" alt="" /></span></span>`;
-  const money = (v) => `$${v.toFixed(2)}`;
+  const money = (v) => (v ? `$${v.toFixed(2)}` : "Coming soon");
   const theme = (cat) => THEMES[cat.theme];
   const byId = (id) => BOOKS.find((b) => b.id === id);
 
@@ -19,7 +19,7 @@
 
   let cart, saved, progress;
   const loadMine = () => {
-    cart = list(CART).filter((it) => it && byId(it.id) && it.qty > 0);
+    cart = list(CART).filter((it) => it && byId(it.id)?.price && it.qty > 0);
     saved = list(SAVED).filter(byId);
     progress = read(PROGRESS, {}) || {};
   };
@@ -77,7 +77,7 @@
     const now = order(BOOKS.filter((b) => fits(b.title, b.catIdx) && (!view.saved || saved.includes(b.id)))
       .sort((a, b) => a.catIdx - b.catIdx), (b) => b.title, released);
     const soon = view.saved ? [] : order(CATEGORIES.flatMap((c, i) =>
-      c.books.filter((b) => !b.assetKey && fits(b.title, i)).map((b) => ({ title: b.title, cat: c }))), (b) => b.title, () => "");
+      c.books.filter((b) => !b.assetKey && fits(b.title, i)).map((b) => ({ title: b.title, sub: b.sub, cat: c }))), (b) => b.title, () => "");
     const plain = view.cat < 0 && !q && !view.saved;
 
     $("releases").hidden = !plain;
@@ -94,7 +94,7 @@
       : soon.length ? "Nothing to order here yet. These titles are on their way." : "No books match. Try a shorter word.";
 
     // Grouped under each category, or one straight list when sorted another way
-    const titles = (items) => `<ul>${items.map((s) => `<li>${s.title}</li>`).join("")}</ul>`;
+    const titles = (items) => `<ul>${items.map((s) => `<li>${s.title}${s.sub ? `<small>${s.sub}</small>` : ""}</li>`).join("")}</ul>`;
     $("soon").hidden = !soon.length;
     $("soonCount").textContent = `${soon.length} ${soon.length === 1 ? "title" : "titles"} being prepared`;
     $("soonGrid").innerHTML = view.sort !== "category" || view.cat >= 0 ? titles(soon)
@@ -173,8 +173,9 @@
     $("bkStand").innerHTML = standing(open);
     $("bkTitle").textContent = open.title;
     $("bkBy").textContent = `${open.romaji}, ${open.year}`;
-    $("bkText").textContent = open.synopsis;
+    $("bkText").textContent = open.about || open.synopsis;
     $("bkPrice").textContent = money(open.price);
+    $("bkAdd").hidden = $("bkSample").hidden = !open.price;
     $("bkSample").href = `/ebooks?read=${open.id}`;
     $("bkShelf").href = `/explore?book=${open.assetKey}`;
     syncSave();

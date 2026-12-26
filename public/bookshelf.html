@@ -2035,6 +2035,7 @@
         color: var(--sheet);
       }
 
+      .detail-cart-btn:disabled { opacity: .62; pointer-events: none; }
       .detail-cart-btn {
         height: 44px;
         padding: 0 24px;
@@ -3013,28 +3014,8 @@
       (() => {
         const { SHEET, THEMES, CATEGORIES, BOOKS: FILMS } = window.PKOG;
 
-        const CROP = {
-          "spine-fire": ["spine_fire", 0, 0, 252, 1780],
-          "cover-fire": ["cover_fire", 0, 0, 1280, 1792],
-          "spine-visioned": ["spine_visioned", 0, 0, 176, 1785],
-          "cover-visioned": ["cover_visioned", 0, 0, 1280, 1792],
-          "spine-lingering": ["spine_lingering", 0, 0, 508, 1788],
-          "cover-lingering": ["cover_lingering", 0, 0, 1280, 1792],
-          "spine-fueling": ["spine_fueling", 0, 0, 200, 1730],
-          "cover-fueling": ["cover_fueling", 0, 0, 1280, 1792],
-          "spine-chosen": ["spine_chosen", 0, 0, 283, 1777],
-          "cover-chosen": ["cover_chosen", 0, 0, 1280, 1792],
-          "spine-compendium": ["spine_compendium", 0, 0, 426, 1744],
-          "cover-compendium": ["cover_compendium", 0, 0, 1280, 1792],
-          "spine-numbers": ["spine_numbers", 0, 0, 164, 1716],
-          "cover-numbers": ["cover_numbers", 0, 0, 1280, 1792],
-          "spine-star": ["spine_star", 0, 0, 224, 1770],
-          "cover-star": ["cover_star", 0, 0, 1280, 1792],
-          "spine-creatures": ["spine_creatures", 0, 0, 166, 1656],
-          "cover-creatures": ["cover_creatures", 0, 0, 1280, 1792],
-          "spine-women": ["spine_women", 0, 0, 236, 1770],
-          "cover-women": ["cover_women", 0, 0, 1280, 1792],
-        };
+        // Every cover and spine is its own whole picture
+        const CROP = Object.fromEntries(Object.entries(SHEET).map(([key, [, w, h]]) => [key.replace("_", "-"), [key, 0, 0, w, h]]));
 
         const TOTAL_BOOKS_COUNT = CATEGORIES.reduce((sum, c) => sum + c.books.length, 0);
 
@@ -3451,7 +3432,7 @@
           timelineEl.setAttribute("aria-valuetext", cat.name);
           if (capCatBtn) {
             capCatBtn.style.display = "inline-flex";
-            const avail = activeBooks.length;
+            const avail = activeBooks.filter((f) => f.price).length;
             capCatBtn.textContent =
               avail > 0
                 ? `${avail} of ${cat.books.length} available · All Books →`
@@ -3518,7 +3499,7 @@
         let addCartTimer = 0;
 
         function formatPrice(value) {
-          return `$${Number(value || 0).toFixed(2)}`;
+          return value === null ? "Coming soon" : `$${Number(value || 0).toFixed(2)}`;
         }
 
         function loadCart() {
@@ -3843,7 +3824,8 @@
           if (dAddCartBtn && dAddCartLabel) {
             clearTimeout(addCartTimer);
             dAddCartBtn.classList.remove("is-added");
-            dAddCartLabel.textContent = `Add to Cart — ${formatPrice(film.price)}`;
+            dAddCartBtn.disabled = !film.price;
+            dAddCartLabel.textContent = !film.price ? "Coming soon" : `Add to Cart — ${formatPrice(film.price)}`;
           }
           aimPoster(film.assetKey);
 

@@ -104,6 +104,8 @@ main { max-width: 1640px; padding: 24px var(--gut) 0; }
 .bk-soon section { break-inside: avoid; margin-bottom: 26px; }
 .bk-soon h3 { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; font: 600 17px/1.3 var(--serif); }
 .bk-soon li { padding: 3px 0; line-height: 1.35; color: var(--ink); break-inside: avoid; }
+.bk-soon li small { display: block; font-size: 14px; opacity: .78; }
+.bk-actions [hidden] { display: none; }
 
 /* Your own things */
 .bk-extra { position: sticky; top: 148px; display: grid; gap: 18px; }
