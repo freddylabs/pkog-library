@@ -13,6 +13,7 @@
   const sound = box.querySelector('.intro-sound');
   const label = sound.querySelector('span');
   const upright = matchMedia('(orientation: portrait)');
+  const TAIL = 1.4; /* the films hold their closing picture this long while the music fades */
   let done = false, timer, at = 0, tries = 0;
 
   const showSound = () => {
@@ -34,7 +35,7 @@
   const load = () => {
     at = film.currentTime || at;
     box.classList.toggle('is-tall', upright.matches);
-    film.src = upright.matches ? '/pkog-intro-tall.mp4' : '/pkog-intro-wide.mp4';
+    film.src = upright.matches ? '/pkog-opening-tall.mp4' : '/pkog-opening-wide.mp4';
     if (at) film.addEventListener('loadedmetadata', () => { film.currentTime = at; }, { once: true });
     play();
   };
@@ -102,7 +103,7 @@
   /* Never keep anyone waiting: no picture after 8 seconds means straight to the site */
   timer = setTimeout(close, 8000);
   film.addEventListener('playing', () => { clearTimeout(timer); box.classList.add('is-playing'); });
-  film.addEventListener('timeupdate', () => { at = film.currentTime || at; if (film.duration) line.style.transform = `scaleX(${film.currentTime / film.duration})`; });
+  film.addEventListener('timeupdate', () => { at = film.currentTime || at; if (!film.duration) return; const end = film.duration - TAIL; line.style.transform = `scaleX(${Math.min(1, film.currentTime / end)})`; if (film.currentTime >= end) close(); });
   film.addEventListener('ended', close);
   /* A dropped connection gets two more tries, carrying on from the same spot */
   film.addEventListener('error', () => {

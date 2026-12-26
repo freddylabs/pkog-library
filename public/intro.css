@@ -1,4 +1,4 @@
-/* Opening film on the landing page. The page colour is the film's own background, so it runs seamlessly to every edge. */
+/* Opening film on the landing page. The screen is black, like the film's own edges. */
 .intro { display: none; }
 .intro-on, .intro-on body { overflow: hidden; }
 .intro-on .intro {
@@ -8,41 +8,41 @@
   z-index: 200;
   display: block;
   overflow: hidden;
-  background: #f3f0e7;
-  color: #6b4617;
+  background: #000;
+  color: #fff8ec;
   font-family: 'Jost', 'Century Gothic', system-ui, sans-serif;
   cursor: default;
 }
-.intro-on .intro.is-tall { --ar: .5625; }
+.intro-on .intro.is-tall { --ar: .5625; --over: 1.1; }
 .intro-on .intro.is-leaving { background: none; pointer-events: none; }
 .intro.is-leaving > :not(.intro-door) { visibility: hidden; }
 
-/* Two doors, each holding its half of the last picture */
+/* Two doors, each holding its half of the closing picture */
 .intro-door {
   position: absolute;
   inset: 0 50% 0 0;
   overflow: hidden;
-  background: #f3f0e7;
+  background: #000;
   transition: transform 1.35s cubic-bezier(.76, 0, .24, 1), box-shadow .5s ease;
 }
 .intro-door.is-right { inset: 0 0 0 50%; }
 .intro-view { position: absolute; inset: 0 auto 0 0; width: 100vw; }
 .is-right > .intro-view { left: -50vw; }
 .intro-door .intro-film { transition: none; }
-.is-open > .intro-door { box-shadow: 0 0 46px rgba(60, 38, 14, .34); }
+.is-open > .intro-door { box-shadow: 0 0 46px rgba(0, 0, 0, .5); }
 .is-open > .is-left { transform: translateX(calc(-100% - 50px)); }
 .is-open > .is-right { transform: translateX(calc(100% + 50px)); }
 
-/* As large as fits, at most 4% past the edges; standing on the bottom edge like the people in it */
+/* As large as fits, in the middle of the screen: at most 4% past the edges, 10% for the tall film, whose captions leave room */
 .intro-film {
   position: absolute;
   left: 50%;
-  bottom: 0;
-  width: min(max(100vw, 100vh * var(--ar)), min(100vw, 100vh * var(--ar)) * 1.04);
-  width: min(max(100vw, 100dvh * var(--ar)), min(100vw, 100dvh * var(--ar)) * 1.04);
+  top: 50%;
+  width: min(max(100vw, 100vh * var(--ar)), min(100vw, 100vh * var(--ar)) * var(--over, 1.04));
+  width: min(max(100vw, 100dvh * var(--ar)), min(100vw, 100dvh * var(--ar)) * var(--over, 1.04));
   height: auto;
   aspect-ratio: var(--ar);
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   opacity: 0;
   transition: opacity .4s ease;
 }
@@ -50,9 +50,9 @@
 
 /* Where the film ends before the screen does, soften that edge */
 @media (min-aspect-ratio: 186/100) { .intro:not(.is-tall) .intro-film { mask-image: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); } }
-@media (max-aspect-ratio: 170/100) { .intro:not(.is-tall) .intro-film { mask-image: linear-gradient(#0000, #000 .8%); } }
+@media (max-aspect-ratio: 170/100) { .intro:not(.is-tall) .intro-film { mask-image: linear-gradient(#0000, #000 3%, #000 97%, #0000); } }
 @media (min-aspect-ratio: 59/100) { .intro.is-tall .intro-film { mask-image: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); } }
-@media (max-aspect-ratio: 54/100) { .intro.is-tall .intro-film { mask-image: linear-gradient(#0000, #000 .8%); } }
+@media (max-aspect-ratio: 54/100) { .intro.is-tall .intro-film { mask-image: linear-gradient(#0000, #000 3%, #000 97%, #0000); } }
 
 .intro-wait {
   position: absolute;
@@ -60,6 +60,7 @@
   top: 50%;
   width: clamp(110px, 16vw, 170px);
   translate: -50% -50%;
+  filter: brightness(0) invert(.94) sepia(.18);
   animation: introWait 1.8s .5s ease-in-out infinite alternate both;
 }
 .intro.is-playing .intro-wait { display: none; }
@@ -82,8 +83,8 @@
   padding: 0 20px;
   border: 0;
   border-radius: 9px;
-  background: #e6dccb;
-  color: #4a2f17;
+  background: #4a2f17;
+  color: #fff8ec;
   transition: background-color .2s;
   font: 500 16px/1 'Jost', 'Century Gothic', system-ui, sans-serif;
   cursor: pointer;
@@ -93,10 +94,10 @@
 .intro-bar svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .intro-sound .waves, .intro-sound.is-muted .cross { display: inline; }
 .intro-sound .cross, .intro-sound.is-muted .waves { display: none; }
-.intro-bar .intro-skip { margin-left: auto; background: #4a2f17; color: #fff8ec; }
+.intro-bar .intro-skip { margin-left: auto; background: #f6ecdb; color: #35200e; }
 @media (hover: hover) {
-  .intro-bar button:hover { background: #d9ccb6; }
-  .intro-bar .intro-skip:hover { background: #35200e; }
+  .intro-bar button:hover { background: #5e3d20; }
+  .intro-bar .intro-skip:hover { background: #fff; }
 }
 
 .intro-line {
