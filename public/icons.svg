@@ -11,6 +11,7 @@
   <symbol id="cafe" viewBox="0 0 24 24"><path d="M5 10h12v5a5 5 0 0 1-5 5h-2a5 5 0 0 1-5-5Z"/><path d="M17 11h1.500a2.500 2.500 0 0 1 0 5H17M9 3c-1 1.300 1 2.300 0 4M13 3c-1 1.300 1 2.300 0 4"/></symbol>
   <symbol id="order" viewBox="0 0 24 24"><path d="M5.500 8h13l1 11a1.800 1.800 0 0 1-1.800 2H6.300a1.800 1.800 0 0 1-1.800-2Z"/><path d="M8.500 10.500V7a3.500 3.500 0 0 1 7 0v3.500"/></symbol>
   <symbol id="sort" viewBox="0 0 24 24"><path d="M4 7h16M7 12h10M10 17h4"/></symbol>
+  <symbol id="saved" viewBox="0 0 24 24"><path d="M18.500 20.500 12 16l-6.500 4.500V5.500a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2Z"/></symbol>
   <symbol id="search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.500"/><path d="m20 20-4.300-4.300"/></symbol>
   <symbol id="chevron" viewBox="0 0 24 24"><path d="m7 10 5 5 5-5"/></symbol>
   <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14M13.500 6.500 19 12l-5.500 5.500"/></symbol>

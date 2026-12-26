@@ -14,7 +14,10 @@
   if (path === "/") query.delete("v");
   if (path === location.pathname) return;
   const rest = query.toString();
-  history.replaceState(history.state, "", path + (rest ? `?${rest}` : "") + location.hash);
+  const address = path + (rest ? `?${rest}` : "") + location.hash;
+  // All Books is a page of its own now, so the old link has to load it
+  if (path === "/books" && location.pathname.startsWith("/bookshelf")) return location.replace(address);
+  history.replaceState(history.state, "", address);
 })();
 
 /* Page-to-page fades are a nicety: if the browser skips one, carry on quietly */

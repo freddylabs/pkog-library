@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="referrer" content="no-referrer" />
+<title>All Books — PKOG Library</title>
+<meta name="theme-color" content="#F4F1EB" />
+<meta name="description" content="Browse every PKOG Library book by Pst Kelvin Offeh-Gyimah: new releases, categories, and titles on their way." />
+<meta property="og:title" content="All Books — PKOG Library" />
+<meta property="og:description" content="Browse every PKOG Library book by Pst Kelvin Offeh-Gyimah: new releases, categories, and titles on their way." />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" />
+<link rel="stylesheet" href="/app.css" />
+<link rel="stylesheet" href="/site-menu.css" />
+<link rel="stylesheet" href="/real-books.css" />
+<link rel="stylesheet" href="/books.css" />
+<script src="/app.js"></script>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-round-48.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-round-192.png" />
+<link rel="apple-touch-icon" href="/app-icon-192.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="PKOG Library" />
+<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+</head>
+<body>
+<div class="bk-scrim" id="scrim"></div>
+<aside class="bk-side" id="side" aria-label="Library menu">
+  <button type="button" class="bk-side-close" id="sideClose" aria-label="Close menu"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <a class="bk-brand" href="/" aria-label="PKOG Library Home">
+    <img src="/pkog-logo-ink.png" alt="PKOG" />
+    <span class="brand-word">Library</span>
+  </a>
+  <nav aria-label="Your library">
+    <button type="button" data-view="all"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>All Books</button>
+    <button type="button" data-view="saved"><svg class="ico" aria-hidden="true"><use href="/icons.svg#saved"/></svg>Saved<small id="savedCount"></small></button>
+  </nav>
+  <nav class="bk-side-menu" aria-label="Main menu"><ul class="site-menu">
+      <li><a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a></li>
+      <li><a href="/explore"><svg class="ico" aria-hidden="true"><use href="/icons.svg#newest"/></svg>Bookshelf</a></li>
+      <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
+      <li><a href="/kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small>Soon</small></a></li>
+      <li><a href="/games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small>Soon</small></a></li>
+      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small>Soon</small></a></li>
+      <li><a href="/journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small>Soon</small></a></li>
+      <li><a href="/cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small>Soon</small></a></li>
+    </ul></nav>
+  <h2>Categories</h2>
+  <nav id="sideCats" aria-label="Categories"></nav>
+</aside>
+
+<div class="bk-page">
+  <header class="bk-top">
+    <button type="button" class="bk-burger" id="sideOpen" aria-label="Open menu" aria-expanded="false" aria-controls="side"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <a class="bk-brand bk-brand-top" href="/" aria-label="PKOG Library Home">
+      <img src="/pkog-logo-ink.png" alt="PKOG" />
+      <span class="brand-word">Library</span>
+    </a>
+    <nav class="bk-top-menu" aria-label="Main menu"><ul class="site-menu">
+      <li><a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a></li>
+      <li><a href="/explore"><svg class="ico" aria-hidden="true"><use href="/icons.svg#newest"/></svg>Bookshelf</a></li>
+      <li><a href="/books" aria-current="page"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>All Books</a></li>
+      <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
+      <li><a href="/kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small>Soon</small></a></li>
+      <li><a href="/games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small>Soon</small></a></li>
+      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small>Soon</small></a></li>
+      <li><a href="/journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small>Soon</small></a></li>
+      <li><a href="/cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small>Soon</small></a></li>
+    </ul></nav>
+    <label class="bk-search">
+      <svg class="ico" aria-hidden="true"><use href="/icons.svg#search"/></svg>
+      <input type="search" id="search" placeholder="Search titles or categories" autocomplete="off" aria-label="Search all books" />
+    </label>
+    <button type="button" class="bk-order" id="orderOpen"><svg class="ico" aria-hidden="true"><use href="/icons.svg#order"/></svg><i>Your&nbsp;</i>order<span id="orderCount" hidden></span></button>
+  </header>
+
+  <main>
+    <section id="releases" aria-labelledby="relHead">
+      <div class="bk-head">
+        <h1 class="lk-line" id="relHead"><span>New</span> <b>Releases</b></h1>
+        <div class="bk-arrows">
+          <button type="button" id="relPrev" aria-label="Previous books"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+          <button type="button" id="relNext" aria-label="Next books"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
+        </div>
+      </div>
+      <div class="bk-reel" id="reel" tabindex="0" aria-label="New releases"></div>
+    </section>
+
+    <div class="bk-cols">
+      <div class="bk-main">
+        <section aria-labelledby="gridHead">
+          <div class="bk-head">
+            <h2 class="lk-line" id="gridHead"></h2>
+            <label class="bk-sort"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Sort by
+              <select id="sort">
+                <option value="category">category</option>
+                <option value="title-asc">title, A to Z</option>
+                <option value="released">release date</option>
+              </select>
+            </label>
+          </div>
+          <div class="bk-grid" id="grid"></div>
+          <p class="bk-none" id="none" role="status" hidden></p>
+        </section>
+        <section id="soon" aria-labelledby="soonHead">
+          <div class="bk-head"><h2 class="lk-line" id="soonHead"><span>Coming</span> <b>Soon</b></h2><small id="soonCount"></small></div>
+          <div class="bk-soon" id="soonGrid"></div>
+        </section>
+      </div>
+      <aside class="bk-extra" aria-label="Your library" id="extra"></aside>
+    </div>
+  </main>
+</div>
+
+<dialog class="bk-dialog" id="book" aria-labelledby="bkTitle">
+  <button type="button" class="bk-close" id="bkClose" aria-label="Close"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <div class="bk-stand" id="bkStand"></div>
+  <div>
+    <h2 id="bkTitle"></h2>
+    <p class="bk-by" id="bkBy"></p>
+    <p id="bkText"></p>
+    <p class="bk-price" id="bkPrice"></p>
+    <div class="bk-actions">
+      <button type="button" class="btn fill" id="bkAdd"><svg class="ico" aria-hidden="true"><use href="/icons.svg#order"/></svg>Add to order</button>
+      <a class="btn" id="bkSample"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Read a sample</a>
+      <button type="button" class="btn" id="bkSave" aria-pressed="false"></button>
+    </div>
+    <a class="bk-shelf" id="bkShelf">See it on the bookshelf</a>
+  </div>
+</dialog>
+<dialog class="bk-dialog bk-order-box" id="orderBox" aria-labelledby="orderHead">
+  <button type="button" class="bk-close" id="orderClose" aria-label="Close"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+  <h2 class="lk-line" id="orderHead"><span>Your</span> <b>Order</b></h2>
+  <div id="orderList"></div>
+</dialog>
+<p class="bk-toast" id="toast" role="status"></p>
+
+<nav class="tabbar" aria-label="App">
+  <a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a>
+  <a href="/books" aria-current="page"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>Books</a>
+  <a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a>
+  <button type="button" id="tabMenu" aria-expanded="false" aria-controls="side"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Menu</button>
+</nav>
+<script src="/catalogue.js"></script>
+<script src="/books.js"></script>
+</body>
+</html>

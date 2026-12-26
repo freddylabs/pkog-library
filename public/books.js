@@ -1,0 +1,246 @@
+/* All Books: new releases, search, categories, sorting, saved books and the order summary.
+   Saved books, reading progress and the order share their storage with Explore and Ebooks. */
+(() => {
+  const { SHEET, THEMES, CATEGORIES, BOOKS } = window.PKOG;
+  const $ = (id) => document.getElementById(id);
+  const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
+  const cover = (b) => SHEET[`cover_${b.assetKey}`][0];
+  const standing = (b) => `<span class="book-3d"><span class="book-spine-edge"><img src="${SHEET[`spine_${b.assetKey}`][0]}" alt="" /></span><span class="book-cover-face"><img src="${cover(b)}" alt="" /></span></span>`;
+  const money = (v) => `$${v.toFixed(2)}`;
+  const theme = (cat) => THEMES[cat.theme];
+  const byId = (id) => BOOKS.find((b) => b.id === id);
+
+  const read = (key, fallback) => {
+    try { return JSON.parse(localStorage.getItem(key)) ?? fallback; } catch (_) { return fallback; }
+  };
+  const write = (key, value) => { try { localStorage.setItem(key, JSON.stringify(value)); } catch (_) {} };
+  const CART = "pkog_library_cart_v1", SAVED = "pkog_ebooks_saved_v1", PROGRESS = "pkog_ebooks_progress_v1";
+  const list = (key) => { const v = read(key, []); return Array.isArray(v) ? v : []; };
+
+  let cart, saved, progress;
+  const loadMine = () => {
+    cart = list(CART).filter((it) => it && byId(it.id) && it.qty > 0);
+    saved = list(SAVED).filter(byId);
+    progress = read(PROGRESS, {}) || {};
+  };
+  loadMine();
+
+  const SORTS = ["category", "title-asc", "released"];
+  const query = new URLSearchParams(location.search);
+  const view = {
+    cat: CATEGORIES.findIndex((c) => c.id === query.get("category")),
+    sort: SORTS.includes(query.get("sort")) ? query.get("sort") : "category",
+    saved: query.has("saved"),
+    q: "",
+  };
+
+  /* ---------- Menus ---------- */
+  $("sideCats").innerHTML = CATEGORIES.map((c, i) =>
+    `<button type="button" data-cat="${i}">${ico(`cat-${c.icon}`)}${c.short}<small>${c.books.length}</small></button>`).join("");
+
+  /* ---------- New releases ---------- */
+  const reel = $("reel");
+  // One book from each category in turn, so neighbouring cards differ in colour
+  const turn = (b) => BOOKS.filter((x) => x.catIdx === b.catIdx).indexOf(b);
+  reel.innerHTML = [...BOOKS].sort((a, b) => turn(a) - turn(b)).map((b) => {
+    const t = theme(CATEGORIES[b.catIdx]);
+    return `<button type="button" class="bk-card" data-book="${b.id}" style="--card:${t.burnt}"><span class="book-flat"><img src="${cover(b)}" alt="" width="1280" height="1792" decoding="async" /></span>
+      <span class="bk-copy"><b>${b.title}</b><small>${b.romaji}</small><em>${b.synopsis}</em><i>Read more</i></span></button>`;
+  }).join("");
+  const syncReel = () => {
+    const room = reel.scrollWidth - reel.clientWidth;
+    $("relPrev").disabled = reel.scrollLeft < 4;
+    $("relNext").disabled = reel.scrollLeft > room - 4;
+  };
+  const slide = (dir) => reel.scrollBy({ left: dir * (reel.children[1].offsetLeft - reel.children[0].offsetLeft), behavior: "smooth" });
+  reel.addEventListener("scroll", syncReel, { passive: true });
+  new ResizeObserver(syncReel).observe(reel);
+  $("relPrev").addEventListener("click", () => slide(-1));
+  $("relNext").addEventListener("click", () => slide(1));
+
+  /* ---------- Lists ---------- */
+  const heart = (id) => {
+    const on = saved.includes(id);
+    return `<button type="button" class="bk-heart" data-save="${id}" aria-pressed="${on}" aria-label="Save ${byId(id).title}">${ico("saved")}${on ? "Saved" : "Save for later"}</button>`;
+  };
+  const released = (b) => String(b.released || b.year || "");
+  const order = (items, titleOf, dateOf) => {
+    if (view.sort === "title-asc") return [...items].sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
+    if (view.sort === "released") return [...items].sort((a, b) => dateOf(b).localeCompare(dateOf(a)));
+    return items;
+  };
+
+  function render() {
+    const q = view.q.trim().toLowerCase();
+    const fits = (title, i) => (view.cat < 0 || view.cat === i) &&
+      (!q || title.toLowerCase().includes(q) || CATEGORIES[i].name.toLowerCase().includes(q));
+    const now = order(BOOKS.filter((b) => fits(b.title, b.catIdx) && (!view.saved || saved.includes(b.id)))
+      .sort((a, b) => a.catIdx - b.catIdx), (b) => b.title, released);
+    const soon = view.saved ? [] : order(CATEGORIES.flatMap((c, i) =>
+      c.books.filter((b) => !b.assetKey && fits(b.title, i)).map((b) => ({ title: b.title, cat: c }))), (b) => b.title, () => "");
+    const plain = view.cat < 0 && !q && !view.saved;
+
+    $("releases").hidden = !plain;
+    const head = $("gridHead");
+    head.innerHTML = q ? "<span>Search</span> <b>Results</b>" : view.saved ? "<span>Saved</span> <b>Books</b>"
+      : view.cat >= 0 ? `<b>${CATEGORIES[view.cat].name}</b>` : "<span>Available</span> <b>Now</b>";
+
+    $("grid").innerHTML = now.map((b) => `<article class="bk-item"><button type="button" data-book="${b.id}">
+      <span class="book-flat"><img src="${cover(b)}" alt="" width="1280" height="1792" loading="lazy" decoding="async" /></span>
+      <span class="bk-label"><b>${b.title}</b><small>${b.romaji}</small><strong>${money(b.price)}</strong></span></button>${heart(b.id)}</article>`).join("");
+    const none = $("none");
+    none.hidden = now.length > 0;
+    none.textContent = view.saved && !q ? "Press “Save for later” under any book to keep it here."
+      : soon.length ? "Nothing to order here yet. These titles are on their way." : "No books match. Try a shorter word.";
+
+    // Grouped under each category, or one straight list when sorted another way
+    const titles = (items) => `<ul>${items.map((s) => `<li>${s.title}</li>`).join("")}</ul>`;
+    $("soon").hidden = !soon.length;
+    $("soonCount").textContent = `${soon.length} ${soon.length === 1 ? "title" : "titles"} being prepared`;
+    $("soonGrid").innerHTML = view.sort !== "category" || view.cat >= 0 ? titles(soon)
+      : CATEGORIES.map((c) => [c, soon.filter((s) => s.cat === c)]).filter(([, items]) => items.length)
+        .map(([c, items]) => `<section><h3>${ico(`cat-${c.icon}`)}${c.name}</h3>${titles(items)}</section>`).join("");
+
+    $("sort").value = view.sort;
+    document.querySelectorAll("[data-cat]").forEach((el) => el.setAttribute("aria-current", String(Number(el.dataset.cat) === view.cat)));
+    document.querySelectorAll("[data-view]").forEach((el) => {
+      el.setAttribute("aria-current", String(view.cat < 0 && (el.dataset.view === "saved") === view.saved));
+    });
+    if (plain) syncReel();
+  }
+
+  function renderMine() {
+    const count = cart.reduce((n, it) => n + it.qty, 0);
+    $("orderCount").textContent = `(${count})`;
+    $("orderCount").hidden = !count;
+    $("savedCount").textContent = saved.length || "";
+    const row = (b, note) => `<button type="button" class="bk-row" data-book="${b.id}"><img src="${cover(b)}" alt="" width="42" height="59" loading="lazy" /><span><b>${b.title}</b>${note}</span></button>`;
+    const panels = [];
+    // The same list serves the side panel and the order window
+    const order = count
+      ? cart.map((it) => {
+          const b = byId(it.id);
+          return `<div class="bk-line"><img src="${cover(b)}" alt="" width="48" height="67" loading="lazy" /><div><b>${b.title}</b><small>${money(b.price)}</small>
+            <div class="bk-qty"><button type="button" data-less="${b.id}" aria-label="One fewer of ${b.title}">−</button><span>${it.qty}</span><button type="button" data-more="${b.id}" aria-label="One more of ${b.title}">+</button><button type="button" class="bk-drop" data-drop="${b.id}" aria-label="Remove ${b.title}">Remove</button></div></div></div>`;
+        }).join("") +
+        `<div class="bk-total"><span>Subtotal</span><span>${money(cart.reduce((s, it) => s + byId(it.id).price * it.qty, 0))}</span></div><a class="btn fill" href="/explore?order=1">${ico("order")}Review and place order</a>`
+      : "<p>Nothing in it yet. Open any book and press “Add to order”.</p>";
+    $("orderList").innerHTML = order;
+    panels.push(`<section class="bk-panel bk-panel-order"><h2>${ico("order")}Your order</h2>${order}</section>`);
+    const reading = Object.keys(progress).filter((id) => byId(id) && progress[id] > 0 && progress[id] < 100).slice(0, 3);
+    if (reading.length) panels.push(`<section class="bk-panel"><h2>${ico("cat-word")}Carry on reading</h2>${reading.map((id) =>
+      `<a class="bk-row" href="/ebooks?read=${id}"><img src="${cover(byId(id))}" alt="" width="42" height="59" loading="lazy" /><span><b>${byId(id).title}</b><small>${Number(progress[id])}% read</small></span></a>`).join("")}</section>`);
+    if (saved.length) panels.push(`<section class="bk-panel"><h2>${ico("saved")}Saved for later</h2>${saved.slice(0, 4).map((id) => row(byId(id), `<small>${money(byId(id).price)}</small>`)).join("")}</section>`);
+    $("extra").innerHTML = panels.join("");
+  }
+
+  /* ---------- Moving around ---------- */
+  const setMenu = (open) => {
+    const side = $("side");
+    if (side.classList.contains("is-open") === open) return;
+    side.classList.toggle("is-open", open);
+    $("scrim").classList.toggle("is-open", open);
+    document.documentElement.classList.toggle("has-menu", open);
+    for (const id of ["tabMenu", "sideOpen"]) $(id).setAttribute("aria-expanded", String(open));
+    (open ? $("sideClose") : $("sideOpen")).focus({ preventScroll: true });
+  };
+  function go(changes) {
+    Object.assign(view, changes);
+    const next = new URLSearchParams();
+    if (view.cat >= 0) next.set("category", CATEGORIES[view.cat].id);
+    if (view.saved) next.set("saved", "1");
+    if (view.sort !== "category") next.set("sort", view.sort);
+    history.replaceState(history.state, "", `/books${String(next) && `?${next}`}`);
+    render();
+  }
+  function choose(changes) {
+    $("search").value = "";
+    go({ q: "", ...changes });
+    setMenu(false);
+    scrollTo({ top: 0 });
+  }
+
+  /* ---------- One book ---------- */
+  const dialog = $("book");
+  let open = null;
+  const syncSave = () => {
+    const on = saved.includes(open.id);
+    $("bkSave").innerHTML = `${ico("saved")}${on ? "Saved" : "Save for later"}`;
+    $("bkSave").setAttribute("aria-pressed", String(on));
+  };
+  function show(id) {
+    open = byId(id);
+    $("bkStand").innerHTML = standing(open);
+    $("bkTitle").textContent = open.title;
+    $("bkBy").textContent = `${open.romaji}, ${open.year}`;
+    $("bkText").textContent = open.synopsis;
+    $("bkPrice").textContent = money(open.price);
+    $("bkSample").href = `/ebooks?read=${open.id}`;
+    $("bkShelf").href = `/explore?book=${open.assetKey}`;
+    syncSave();
+    dialog.showModal();
+  }
+  let toastTimer;
+  const toast = (words) => {
+    $("toast").textContent = words;
+    $("toast").classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => $("toast").classList.remove("is-on"), 2200);
+  };
+  const toggleSave = (id) => {
+    saved = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id];
+    write(SAVED, saved);
+    renderMine();
+    render();
+  };
+
+  const setQty = (id, change) => {
+    const it = cart.find((x) => x.id === id);
+    if (!it) return;
+    it.qty = change ? it.qty + change : 0;
+    cart = cart.filter((x) => x.qty > 0);
+    write(CART, cart);
+    // Redrawing the list replaces the pressed button, so put the keyboard back where it was
+    const key = document.activeElement?.closest("[data-less], [data-more]")?.dataset;
+    const box = $("orderBox").open ? $("orderList") : $("extra");
+    renderMine();
+    if (key) box.querySelector(key.more ? `[data-more="${key.more}"]` : `[data-less="${key.less}"]`)?.focus({ preventScroll: true });
+  };
+  document.addEventListener("click", (e) => {
+    const step = e.target.closest("[data-less], [data-more], [data-drop]")?.dataset;
+    if (step) return setQty(step.less || step.more || step.drop, step.less ? -1 : step.more ? 1 : 0);
+    const el = e.target.closest("[data-book], [data-save], [data-cat], [data-view]");
+    if (!el) return;
+    const d = el.dataset;
+    if (d.book) show(d.book);
+    else if (d.save) toggleSave(d.save);
+    else if (d.cat) choose({ cat: Number(d.cat), saved: false });
+    else choose({ cat: -1, saved: d.view === "saved" });
+  });
+  $("bkAdd").addEventListener("click", () => {
+    const found = cart.find((it) => it.id === open.id);
+    if (found) found.qty += 1; else cart.push({ id: open.id, qty: 1 });
+    write(CART, cart);
+    renderMine();
+    dialog.close();
+    toast(`Added “${open.title}” to your order`);
+  });
+  $("bkSave").addEventListener("click", () => { toggleSave(open.id); syncSave(); });
+  $("bkClose").addEventListener("click", () => dialog.close());
+  $("orderOpen").addEventListener("click", () => $("orderBox").showModal());
+  $("orderClose").addEventListener("click", () => $("orderBox").close());
+  for (const box of [dialog, $("orderBox")]) box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
+  $("sort").addEventListener("change", (e) => go({ sort: e.target.value }));
+  $("search").addEventListener("input", (e) => go({ q: e.target.value, cat: -1, saved: false }));
+  $("tabMenu").addEventListener("click", () => setMenu(!$("side").classList.contains("is-open")));
+  $("sideOpen").addEventListener("click", () => setMenu(true));
+  for (const id of ["scrim", "sideClose"]) $(id).addEventListener("click", () => setMenu(false));
+  addEventListener("keydown", (e) => { if (e.key === "Escape") setMenu(false); });
+  // Coming back from Explore or Ebooks, or changing the order in another tab
+  const refresh = () => { loadMine(); renderMine(); render(); };
+  addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
+  addEventListener("storage", refresh);
+
+  render();
+  renderMine();
+})();

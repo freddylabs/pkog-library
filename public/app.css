@@ -14,8 +14,8 @@ html { -webkit-tap-highlight-color: transparent; font-variant-ligatures: none; }
 a, button { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: no-preference) {
-  :is(.btn, .empty-cta, .soon-open > *, .soon-tabs button, .drawer-seg button, .drawer-avail, .book-row,
-    .cat-group-btn, .nav-toggle, .tabbar a, .tabbar button, .btn-primary, .btn-ghost, .btn-mint, .rail-btn):active {
+  :is(.btn, .empty-cta, .soon-open > *, .soon-tabs button, .bk-side a, .bk-side button, .bk-card,
+    .nav-toggle, .tabbar a, .tabbar button, .btn-primary, .btn-ghost, .btn-mint, .rail-btn):active {
     scale: .965;
     transition: scale .08s;
   }

@@ -1,0 +1,20 @@
+/* Books with a real spine, thickness and page edges, shared by All Books and Ebooks */
+/* Turned a little, so the printed spine and its real thickness show */
+.book-3d { position: relative; display: block; transform-style: preserve-3d; transform: rotateY(var(--turn, 26deg)); transition: transform .5s cubic-bezier(.2, .8, .2, 1); }
+.book-3d :is(.book-spine-edge, .book-cover-face) { display: block; height: 100%; margin: 0; overflow: hidden; background: #2a2018; box-shadow: none; }
+.book-3d .book-cover-face { position: relative; width: auto; aspect-ratio: 1280 / 1792; border-radius: 0 2px 2px 0; }
+.book-3d .book-spine-edge { position: absolute; top: 0; right: 100%; width: auto; border-radius: 0; transform-origin: right center; transform: rotateY(-90deg); }
+.book-3d .book-cover-face img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.book-3d .book-spine-edge img { display: block; width: auto; height: 100%; max-width: none; object-fit: fill; filter: brightness(.72); }
+
+/* Hinge: the crease beside the spine where a cover folds */
+.book-3d .book-cover-face::after, .book-flat::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(90deg, rgba(255, 255, 255, .16) 0, rgba(0, 0, 0, .1) 1.2%, transparent 2.4%, rgba(0, 0, 0, .3) 4%, rgba(255, 255, 255, .13) 5.2%, transparent 8%);
+}
+
+/* Facing forward: the page block peeks out at the right */
+.book-flat { position: relative; display: block; aspect-ratio: 1280 / 1792; border-radius: 1px 2px 2px 1px; box-shadow: 1px 1px 0 #f7f1e4, 2px 1px 0 #cfc3ac, 3px 2px 0 #f4ecdc, 4px 2px 0 #c4b69c, 5px 3px 0 #6b5a45; }
+.book-flat img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
+
+@media (prefers-reduced-motion: reduce) { .book-3d { transition: none; } }

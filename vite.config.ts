@@ -8,7 +8,7 @@ import {defineConfig, type Plugin} from 'vite';
 const PAGES: Record<string, string> = {
   index: 'landing.html',
   explore: 'bookshelf.html',
-  books: 'bookshelf.html',
+  books: 'books.html',
   kids: 'bookshelf.html',
   games: 'bookshelf.html',
   devotionals: 'bookshelf.html',
