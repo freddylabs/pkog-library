@@ -70,6 +70,8 @@
   .hero-book-3d { height: min(25rem, 29svh); }
   .hero-copy, .panel, .shelf-section { border: 1px solid rgba(255, 255, 255, .24); border-radius: 1.2rem; background: rgba(34, 24, 16, .68); }
   .eb-cats { display: none; }
+  /* A sliding book must never widen the page */
+  #mainWindow { overflow-x: clip; overflow-y: visible; }
   .hero-visual { width: 100%; }
   .hero-peek { height: 58%; }
   .hero-nav { order: 2; position: static; justify-content: center; gap: 18px; transform: none; justify-self: center; padding: 6px 10px; border-radius: 10px; background: rgba(34, 24, 16, .68); }
