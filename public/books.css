@@ -152,7 +152,7 @@ main { max-width: 1640px; padding: 24px var(--gut) 0; }
 .bk-dialog[open] { display: grid; grid-template-columns: 40% 1fr; gap: clamp(22px, 4vw, 44px); align-items: center; }
 .bk-dialog::backdrop { background: rgba(30, 20, 11, .62); }
 .bk-dialog .bk-stand { --size: clamp(220px, 36vw, 330px); justify-self: center; align-self: center; height: var(--size); perspective: none; margin: 14px 0 8px 30px; }
-.bk-dialog .book-look { --h: var(--size); }
+.bk-dialog .bk-stand { --h: var(--size); }
 .bk-dialog .bk-stand::before { background: rgba(50, 32, 15, .42); }
 .bk-dialog h2 { margin: 0 40px 6px 0; font: 600 clamp(25px, 3vw, 33px)/1.15 var(--serif); }
 .bk-by { color: var(--sub); }
