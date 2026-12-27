@@ -436,7 +436,62 @@
   // Draws the choice inside every [data-formats] box on the page, and keeps them in step
   const choice = { format: "paperback" };
   // A book drawn as the chosen format; real-books.css gives each one its shape
-  const bookLook = (b) => `<span class="book-look" data-format="${choice.format}" style="--tone:${b.tone}"><span class="bl-back"></span><span class="bl-pages"></span><span class="bl-rim"></span><span class="bl-leaf"></span><span class="bl-edge"></span><span class="bl-spine" style="background-image:url(${SHEET[`spine_${b.assetKey}`][0]})"></span><span class="bl-front"><img src="${SHEET[`cover_${b.assetKey}`][0]}" alt="${b.title}" /></span></span>`;
+  const bookLook = (b) => `<span class="book-swap"><span class="book-slide"><span class="book-look" data-format="${choice.format}" style="--tone:${b.tone}"><span class="bl-back"></span><span class="bl-pages"></span><span class="bl-rim"></span><span class="bl-leaf"></span><span class="bl-edge"></span><span class="bl-spine" style="background-image:url(${SHEET[`spine_${b.assetKey}`][0]})"></span><span class="bl-front"><img src="${SHEET[`cover_${b.assetKey}`][0]}" alt="${b.title}" /></span></span></span></span>`;
+  /* Paperback to hardcover (or back): one book slides out while the other slides in behind it */
+  const swapLook = (swap, format) => {
+    const slide = swap.firstElementChild;
+    const book = slide.firstElementChild;
+    for (const old of swap.querySelectorAll(".book-slide.is-old")) old.remove();
+    const from = slide.style.translate || "0px"; // where a finger left it
+    slide.style.translate = "";
+    if (book.dataset.format === format) return;
+    const still = !swap.offsetWidth || matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const old = still ? null : slide.cloneNode(true);
+    book.style.transition = "none"; // the new book arrives already standing at its own angle
+    book.dataset.format = format;
+    book.offsetWidth;
+    book.style.transition = "";
+    if (still) return;
+    old.classList.add("is-old");
+    old.setAttribute("aria-hidden", "true");
+    swap.append(old);
+    const way = format === "hardcover" ? -1 : 1;
+    const far = swap.offsetWidth;
+    const timing = { duration: 560, easing: "cubic-bezier(.35, .1, .2, 1)", fill: "backwards" };
+    for (const a of slide.getAnimations()) a.cancel();
+    slide.animate({ translate: [`calc(${from} + ${-way * far}px)`, "0px"] }, timing);
+    old.animate({ translate: [from, `${way * far}px`] }, { ...timing, fill: "both" }).finished.then(() => old.remove(), () => {});
+  };
+  /* The book can also be swiped by hand: left for hardcover, right for paperback */
+  let drag = null;
+  const pick = (format) => [...document.querySelectorAll(`[data-formats] input[value="${format}"]`)].find((input) => input.offsetWidth);
+  document.addEventListener("pointerdown", (e) => {
+    const swap = e.isPrimary && e.button === 0 && e.target instanceof Element && e.target.closest(".book-swap");
+    if (swap && pick("paperback")) drag = { swap, x: e.clientX, id: e.pointerId };
+  });
+  document.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const dx = e.clientX - drag.x;
+    // Hold on to the finger, so letting go outside the pop-up does not close it
+    if (Math.abs(dx) > 4 && !drag.swap.hasPointerCapture(e.pointerId)) drag.swap.setPointerCapture(e.pointerId);
+    const open = (dx < 0) === (choice.format === "paperback"); // is there a book on that side?
+    drag.swap.firstElementChild.style.translate = `${Math.round(open ? dx : dx * .2)}px`;
+  });
+  const drop = (e) => {
+    if (!drag || e.pointerId !== drag.id) return;
+    const { swap, x } = drag;
+    drag = null;
+    const dx = e.clientX - x;
+    const next = dx < 0 ? "hardcover" : "paperback";
+    if (e.type === "pointerup" && Math.abs(dx) > 40 && next !== choice.format) { pick(next).click(); return; }
+    const slide = swap.firstElementChild;
+    const from = slide.style.translate;
+    slide.style.translate = "";
+    if (from) slide.animate({ translate: [from, "0px"] }, { duration: 260, easing: "ease-out" });
+  };
+  document.addEventListener("pointerup", drop);
+  document.addEventListener("pointercancel", drop);
+  document.addEventListener("dragstart", (e) => { if (e.target instanceof Element && e.target.closest(".book-swap")) e.preventDefault(); });
   const setUpFormats = (onChange) => {
     const boxes = [...document.querySelectorAll("[data-formats]")];
     boxes.forEach((box, i) => {
@@ -445,7 +500,7 @@
       box.addEventListener("change", (e) => {
         choice.format = e.target.value;
         for (const input of document.querySelectorAll("[data-formats] input")) input.checked = input.value === choice.format;
-        for (const book of document.querySelectorAll(".book-look")) book.dataset.format = choice.format;
+        for (const swap of document.querySelectorAll(".book-swap")) swapLook(swap, choice.format);
         onChange();
       });
     });

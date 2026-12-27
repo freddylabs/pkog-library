@@ -1922,8 +1922,9 @@
       /* Once the cover has opened, it turns into a standing book in the chosen format */
       .detail-poster { transition: opacity .3s ease .15s; }
       .detail-book { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+      .detail.is-open { overflow-x: hidden; }
       .detail-book:not(.is-up) .book-look { transform: perspective(calc(var(--h) * 5)); translate: 0 0; }
-      .detail-book.is-up { opacity: 1; }
+      .detail-book.is-up { opacity: 1; pointer-events: auto; }
       .detail-book.is-up + .detail-poster { opacity: 0; }
 
       /* Secondary Archive Sheet (FILMS / ABOUT / JOURNAL / SCREENING) */
@@ -2633,7 +2634,6 @@
         .detail-formats { margin-top: 4px; }
         .detail-right { order: 0; align-self: start; position: sticky; top: 66px; height: auto; }
         .detail-poster { height: calc(100svh - 104px); }
-        .detail-book { translate: -22px 0; }
       }
     </style>
 <link rel="stylesheet" href="/glass.css" />
