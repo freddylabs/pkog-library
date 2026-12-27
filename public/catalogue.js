@@ -436,7 +436,7 @@
   // Draws the choice inside every [data-formats] box on the page, and keeps them in step
   const choice = { format: "paperback" };
   // A book drawn as the chosen format; real-books.css gives each one its shape
-  const bookLook = (b) => `<span class="book-look" data-format="${choice.format}" style="--tone:${b.tone}"><span class="bl-back"></span><span class="bl-pages"></span><span class="bl-rim"></span><span class="bl-spine" style="background-image:url(${SHEET[`spine_${b.assetKey}`][0]})"></span><span class="bl-front"><img src="${SHEET[`cover_${b.assetKey}`][0]}" alt="${b.title}" /></span></span>`;
+  const bookLook = (b) => `<span class="book-look" data-format="${choice.format}" style="--tone:${b.tone}"><span class="bl-back"></span><span class="bl-pages"></span><span class="bl-rim"></span><span class="bl-leaf"></span><span class="bl-edge"></span><span class="bl-spine" style="background-image:url(${SHEET[`spine_${b.assetKey}`][0]})"></span><span class="bl-front"><img src="${SHEET[`cover_${b.assetKey}`][0]}" alt="${b.title}" /></span></span>`;
   const setUpFormats = (onChange) => {
     const boxes = [...document.querySelectorAll("[data-formats]")];
     boxes.forEach((box, i) => {
