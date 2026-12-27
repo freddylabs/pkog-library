@@ -29,7 +29,7 @@
 
   /* ---------- Who is here ---------- */
   const hint = () => read(HINT, null);
-  const me = { user: null, saved: [], owned: hint()?.owned || [], progress: {} };
+  const me = { user: null, saved: [], owned: hint()?.owned || [], progress: {}, readAt: [] };
   const tell = () => {
     if (window.PKOG) window.PKOG.owned = me.owned;
     for (const el of document.querySelectorAll("[data-account]")) {
@@ -40,7 +40,7 @@
   };
   function forget() {
     const known = me.user || hint();
-    Object.assign(me, { user: null, saved: [], owned: [], progress: {} });
+    Object.assign(me, { user: null, saved: [], owned: [], progress: {}, readAt: [] });
     write(HINT, null);
     if (known) for (const key of [SAVED, PROGRESS]) write(key, null); // the next person on this device starts fresh
     tell();
@@ -214,7 +214,36 @@
     });
   }
 
-  window.PKOGAccount = { me, api, load, arrive, forget, signOut, save, progress, track, searched, signInForm, checkout, onSubmit, html, ico, money, countryField, countryName, hint };
+  /* ---------- Preorders ----------
+     No account needed: people leave their details, and hear from us when the book comes out */
+  function preorder(book, format = "paperback") {
+    const { FORMATS } = window.PKOG;
+    const { dialog, box } = openWindow();
+    const u = me.user || {};
+    box.innerHTML = html`<h2>Preorder ${book.title}</h2><p>Leave your details and we will write to you as soon as this book is out. There is nothing to pay now.</p>
+      <form class="ac-form ac-two"><label class="is-wide">Full name<input name="name" autocomplete="name" required maxlength="80" value="${u.name}" /></label>
+      <label class="is-wide">Email<input type="email" name="email" autocomplete="email" inputmode="email" required maxlength="200" value="${u.email}" /></label>
+      ${countryField(u.country, true)}
+      <label>Phone <i>optional</i><input name="phone" type="tel" autocomplete="tel" maxlength="30" value="${u.phone}" /></label>
+      <label>Which kind<select name="format">${Object.entries(FORMATS).map(([key, name]) => html`<option value="${key}" ${key === format ? "selected" : ""}>${name}</option>`)}</select></label>
+      <label data-copies>How many copies<input name="qty" type="number" inputmode="numeric" min="1" max="99" value="1" required /></label>
+      <p class="ac-small is-wide">We use these details only for your preorder. Read our <a href="/privacy">privacy page</a>. For ages 13 and up.</p>
+      <p class="ac-problem is-wide" role="alert"></p><button type="submit" class="ac-btn is-main is-wide">Send my preorder</button></form>`;
+    dialog.setAttribute("aria-label", `Preorder ${book.title}`);
+    const form = box.querySelector("form"), copies = box.querySelector("[data-copies]");
+    const sync = () => { copies.hidden = form.format.value === "ebook"; }; // an ebook is one copy
+    form.format.addEventListener("change", sync);
+    sync();
+    onSubmit(form, async (d) => {
+      try { await api("POST", "preorder", { ...Object.fromEntries(d), id: book.id, qty: Number(d.get("qty")) }); }
+      catch (e) { throw e.status === 503 ? new Error("Preorders open very soon. Please come back shortly.") : e; }
+      box.innerHTML = html`<h2 tabindex="-1">Thank you, ${d.get("name").trim().split(" ")[0]}</h2><p>Your preorder for <b>${book.title}</b> is saved. We will write to ${d.get("email").trim()} when it is out.</p><button type="button" class="ac-btn is-main">Keep browsing</button>`;
+      box.querySelector("button").addEventListener("click", () => dialog.close());
+      box.querySelector("h2").focus();
+    });
+  }
+
+  window.PKOGAccount = { preorder, me, api, load, arrive, forget, signOut, save, progress, track, searched, signInForm, checkout, onSubmit, html, ico, money, countryField, countryName, hint };
 
   // Back from Google: finish arriving and tidy the address
   const query = new URLSearchParams(location.search);
@@ -224,7 +253,7 @@
     history.replaceState(history.state, "", location.pathname + (String(query) && `?${query}`) + location.hash);
   }
   // Other tabs, and pages the browser kept from before
-  addEventListener("storage", (e) => { if (e.key === HINT) { if (hint()) load().catch(() => {}); else { Object.assign(me, { user: null, saved: [], owned: [], progress: {} }); tell(); } } });
+  addEventListener("storage", (e) => { if (e.key === HINT) { if (hint()) load().catch(() => {}); else { Object.assign(me, { user: null, saved: [], owned: [], progress: {}, readAt: [] }); tell(); } } });
   addEventListener("pageshow", (e) => { if (e.persisted) { if (hint()) load().catch(() => {}); else if (me.user) forget(); } });
   tell();
   window.PKOGAccount.ready = fresh ? arrive().catch(() => null) : hint() ? load().catch(() => null) : Promise.resolve(null);

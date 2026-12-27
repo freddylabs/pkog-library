@@ -20,6 +20,11 @@ export const SCHEMA = [
   `CREATE INDEX IF NOT EXISTS orders_status ON orders(status, created_at)`,
   `CREATE TABLE IF NOT EXISTS order_items (order_id TEXT NOT NULL REFERENCES orders(id) ON DELETE CASCADE, book_id TEXT NOT NULL, title TEXT NOT NULL, format TEXT NOT NULL, qty INTEGER NOT NULL, price_cents INTEGER NOT NULL, PRIMARY KEY (order_id, book_id, format))`,
   `CREATE TABLE IF NOT EXISTS owned (user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, book_id TEXT NOT NULL, order_id TEXT, created_at INTEGER NOT NULL, PRIMARY KEY (user_id, book_id))`,
+  // People waiting for a book. They need no account, so nothing here points at one
+  `CREATE TABLE IF NOT EXISTS preorders (
+    id TEXT PRIMARY KEY, book_id TEXT NOT NULL, title TEXT NOT NULL, email TEXT NOT NULL, name TEXT NOT NULL, phone TEXT NOT NULL DEFAULT '',
+    country TEXT NOT NULL DEFAULT '', format TEXT NOT NULL, qty INTEGER NOT NULL DEFAULT 1, created_at INTEGER NOT NULL, UNIQUE (book_id, email))`,
+  `CREATE INDEX IF NOT EXISTS preorders_time ON preorders(created_at)`,
   `CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY AUTOINCREMENT, user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, kind TEXT NOT NULL, book_id TEXT, detail TEXT NOT NULL DEFAULT '', created_at INTEGER NOT NULL)`,
   `CREATE INDEX IF NOT EXISTS events_user ON events(user_id, created_at)`,
   `CREATE INDEX IF NOT EXISTS events_time ON events(created_at)`,

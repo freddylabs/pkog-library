@@ -1,12 +1,13 @@
 /* All Books: new releases, search, categories, sorting, saved books and the order summary.
    Saved books, reading progress and the order share their storage with Explore and Ebooks. */
 (() => {
-  const { SHEET, THEMES, CATEGORIES, BOOKS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, choice, bookLook, setUpFormats } = window.PKOG;
+  const { SHEET, THEMES, CATEGORIES, BOOKS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, choice, bookLook, setUpFormats, isPale, stage, PREORDER, titleId } = window.PKOG;
   const account = window.PKOGAccount;
   const $ = (id) => document.getElementById(id);
   const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
   const cover = (b) => SHEET[`cover_${b.assetKey}`][0];
-  const money = (v) => (v ? `$${v.toFixed(2)}` : "Coming soon");
+  const money = (v) => `$${v.toFixed(2)}`;
+  const priceWords = (b, format) => (b.price && !PREORDER ? money(priceOf(b.id, format)) : stage(b));
   const theme = (cat) => THEMES[cat.theme];
   const byId = (id) => BOOKS.find((b) => b.id === id);
 
@@ -31,8 +32,10 @@
     cat: CATEGORIES.findIndex((c) => c.id === query.get("category")),
     sort: SORTS.includes(query.get("sort")) ? query.get("sort") : "category",
     saved: query.has("saved"),
-    q: "",
+    q: (query.get("q") || "").slice(0, 80),
   };
+
+  $("search").value = view.q; // a search that began on another page
 
   /* ---------- Menus ---------- */
   $("sideCats").innerHTML = CATEGORIES.map((c, i) =>
@@ -40,8 +43,6 @@
 
   /* ---------- New releases ---------- */
   const reel = $("reel");
-  // Each card takes its cover's colour; pale covers get dark lettering
-  const isPale = (hex) => [1, 3, 5].reduce((sum, i, n) => sum + parseInt(hex.slice(i, i + 2), 16) * [.299, .587, .114][n], 0) > 140;
   // One book from each category in turn, so neighbouring cards differ in colour
   const turn = (b) => BOOKS.filter((x) => x.catIdx === b.catIdx).indexOf(b);
   reel.innerHTML = [...BOOKS].sort((a, b) => turn(a) - turn(b)).map((b) => {
@@ -81,6 +82,7 @@
     const on = saved.includes(id);
     return `<button type="button" class="bk-heart" data-save="${id}" aria-pressed="${on}" aria-label="Save ${byId(id).title}">${ico("saved")}${on ? "Saved" : "Save for later"}</button>`;
   };
+  const wait = (id, title) => (PREORDER ? `<button type="button" class="bk-pre" data-pre="${id}" aria-label="Preorder ${title}">Preorder</button>` : "");
   const released = (b) => String(b.released || b.year || "");
   const order = (items, titleOf, dateOf) => {
     if (view.sort === "title-asc") return [...items].sort((a, b) => titleOf(a).localeCompare(titleOf(b)));
@@ -101,18 +103,18 @@
     $("releases").hidden = !plain;
     const head = $("gridHead");
     head.innerHTML = q ? "<span>Search</span> <b>Results</b>" : view.saved ? "<span>Saved</span> <b>Books</b>"
-      : view.cat >= 0 ? `<b>${CATEGORIES[view.cat].name}</b>` : "<span>Available</span> <b>Now</b>";
+      : view.cat >= 0 ? `<b>${CATEGORIES[view.cat].name}</b>` : `<span>${PREORDER ? "Preorder" : "Available"}</span> <b>Now</b>`;
 
     $("grid").innerHTML = now.map((b) => `<article class="bk-item"><button type="button" data-book="${b.id}">
       <span class="book-flat"><img src="${cover(b)}" alt="" width="1280" height="1792" loading="lazy" decoding="async" /></span>
-      <span class="bk-label"><b>${b.title}</b><small>${b.romaji}</small><strong>${money(b.price)}</strong></span></button>${heart(b.id)}</article>`).join("");
+      <span class="bk-label"><b>${b.title}</b><small>${b.romaji}</small>${PREORDER ? "" : `<strong>${priceWords(b)}</strong>`}</span></button>${wait(b.id, b.title)}${heart(b.id)}</article>`).join("");
     const none = $("none");
     none.hidden = now.length > 0;
     none.textContent = view.saved && !q ? "Press “Save for later” under any book to keep it here."
-      : soon.length ? "Nothing to order here yet. These titles are on their way." : "No books match. Try a shorter word.";
+      : soon.length ? "These titles are on their way." : "No books match. Try a shorter word.";
 
     // Grouped under each category, or one straight list when sorted another way
-    const titles = (items) => `<ul>${items.map((s) => `<li>${s.title}${s.sub ? `<small>${s.sub}</small>` : ""}</li>`).join("")}</ul>`;
+    const titles = (items) => `<ul>${items.map((s) => `<li>${PREORDER ? `<button type="button" data-pre="${titleId(s.title)}" aria-label="Preorder ${s.title}">${s.title}</button>` : s.title}${s.sub ? `<small>${s.sub}</small>` : ""}</li>`).join("")}</ul>`;
     $("soon").hidden = !soon.length;
     $("soonCount").textContent = `${soon.length} ${soon.length === 1 ? "title" : "titles"} being prepared`;
     $("soonGrid").innerHTML = view.sort !== "category" || view.cat >= 0 ? titles(soon)
@@ -144,11 +146,11 @@
         `<div class="bk-total"><span>Subtotal</span><span>${money(cart.reduce((s, it) => s + linePrice(it) * it.qty, 0))}</span></div><a class="btn fill" href="/explore?order=1">${ico("order")}Review and place order</a>`
       : "<p>Nothing in it yet. Open any book and press “Add to order”.</p>";
     $("orderList").innerHTML = order;
-    panels.push(`<section class="bk-panel bk-panel-order"><h2>${ico("order")}Your order</h2>${order}</section>`);
+    if (!PREORDER) panels.push(`<section class="bk-panel bk-panel-order"><h2>${ico("order")}Your order</h2>${order}</section>`);
     const reading = Object.keys(progress).filter((id) => byId(id) && owns(id) && progress[id] > 0 && progress[id] < 100).slice(0, 3);
     if (reading.length) panels.push(`<section class="bk-panel"><h2>${ico("cat-word")}Carry on reading</h2>${reading.map((id) =>
       `<a class="bk-row" href="/ebooks?read=${id}"><img src="${cover(byId(id))}" alt="" width="42" height="59" loading="lazy" /><span><b>${byId(id).title}</b><small>${Number(progress[id])}% read</small></span></a>`).join("")}</section>`);
-    if (saved.length) panels.push(`<section class="bk-panel"><h2>${ico("saved")}Saved for later</h2>${saved.slice(0, 4).map((id) => row(byId(id), `<small>${money(byId(id).price)}</small>`)).join("")}</section>`);
+    if (saved.length) panels.push(`<section class="bk-panel"><h2>${ico("saved")}Saved for later</h2>${saved.slice(0, 4).map((id) => row(byId(id), PREORDER ? "" : `<small>${priceWords(byId(id))}</small>`)).join("")}</section>`);
     $("extra").innerHTML = panels.join("");
   }
 
@@ -186,7 +188,7 @@
     $("bkSave").innerHTML = `${ico("saved")}${on ? "Saved" : "Save for later"}`;
     $("bkSave").setAttribute("aria-pressed", String(on));
   };
-  const syncPrice = () => { if (open) $("bkPrice").textContent = money(priceOf(open.id, choice.format)); };
+  const syncPrice = () => { if (open) $("bkPrice").textContent = priceWords(open, choice.format); };
   setUpFormats(syncPrice);
   function show(id) {
     open = byId(id);
@@ -195,7 +197,10 @@
     $("bkBy").textContent = `${open.romaji}, ${open.year}`;
     $("bkText").textContent = open.synopsis;
     syncPrice();
-    $("bkAdd").hidden = $("bkFormats").hidden = !open.price;
+    $("bkAdd").hidden = PREORDER || !open.price;
+    $("bkFormats").hidden = !PREORDER && !open.price;
+    $("bkPre").hidden = !PREORDER;
+    $("bkPrice").hidden = PREORDER;
     $("bkMore").href = `/explore?book=${open.assetKey}&watch`; // its video, with the full description
     $("bkMore").setAttribute("aria-label", `View more about ${open.title}`);
     syncSave();
@@ -229,7 +234,10 @@
     renderMine();
     if (key) box.querySelector(key.more ? `[data-more="${key.more}"]` : `[data-less="${key.less}"]`)?.focus({ preventScroll: true });
   };
+  const titled = new Map(CATEGORIES.flatMap((c) => c.books.filter((b) => !b.assetKey).map((b) => [titleId(b.title), b.title])));
   document.addEventListener("click", (e) => {
+    const pre = e.target.closest("[data-pre]")?.dataset.pre;
+    if (pre) return account.preorder({ id: pre, title: byId(pre)?.title || titled.get(pre) });
     const step = e.target.closest("[data-less], [data-more], [data-drop]")?.dataset;
     if (step) return setQty(step.less || step.more || step.drop, step.less ? -1 : step.more ? 1 : 0);
     const el = e.target.closest("[data-book], [data-save], [data-cat], [data-view]");
@@ -247,6 +255,8 @@
     dialog.close();
     toast(`Added “${open.title}” in ${choice.format} to your order`);
   });
+  $("bkPre").addEventListener("click", () => { dialog.close(); account.preorder(open, choice.format); });
+  if (PREORDER) $("soonHint").hidden = false;
   $("bkSave").addEventListener("click", () => { toggleSave(open.id); syncSave(); });
   $("bkClose").addEventListener("click", () => dialog.close());
   $("orderOpen").addEventListener("click", () => $("orderBox").showModal());

@@ -12,7 +12,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" />
 <link rel="stylesheet" href="/app.css" />
 <link rel="stylesheet" href="/site-menu.css" />
+<link rel="stylesheet" href="/real-books.css" />
 <link rel="stylesheet" href="/account.css" />
+<link rel="stylesheet" href="/dashboard.css" />
 <script src="/app.js"></script>
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-round-48.png" />
@@ -22,6 +24,8 @@
 <body class="ac">
 <header class="ac-top">
   <a class="ac-brand" href="/" aria-label="PKOG Library Home"><img src="/pkog-logo-ink.png" alt="PKOG" /><span class="brand-word">Library</span></a>
+  <form class="ac-find" action="/books" role="search"><svg class="ico" aria-hidden="true"><use href="/icons.svg#search"/></svg><input type="search" name="q" aria-label="Search all books" placeholder="Search all books" maxlength="80" required /></form>
+  <a class="ac-face" id="face" href="#details" aria-label="My details"></a>
   <nav aria-label="Main menu"><ul class="site-menu">
     <li><a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a></li>
     <li><a href="/explore"><svg class="ico" aria-hidden="true"><use href="/icons.svg#newest"/></svg>Bookshelf</a></li>

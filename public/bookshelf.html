@@ -3371,8 +3371,8 @@
           catPrev.setAttribute("aria-label", `Previous category: ${CATEGORIES[(activeCatIdx + CAT_COUNT - 1) % CAT_COUNT].name}`);
           catNext.setAttribute("aria-label", `Next category: ${CATEGORIES[(activeCatIdx + 1) % CAT_COUNT].name}`);
           catList.querySelectorAll("button").forEach((btn, i) => btn.setAttribute("aria-current", String(i === activeCatIdx)));
-          const avail = activeBooks.filter((f) => f.price).length;
-          capCatBtn.textContent = avail > 0 ? `${avail} of ${cat.books.length} books available` : `${cat.books.length} ${cat.books.length === 1 ? "book" : "books"} on the way`;
+          const avail = activeBooks.filter(window.PKOG.isOut).length;
+          capCatBtn.textContent = avail > 0 ? `${avail} of ${cat.books.length} ${window.PKOG.PREORDER ? "to preorder now" : "books available"}` : `${cat.books.length} ${cat.books.length === 1 ? "book" : "books"} on the way`;
           updateArrowButtons();
         }
 
@@ -3588,8 +3588,9 @@
 
         // The price beside the button follows the paperback or hardcover choice
         function syncDetailPrice() {
+          if (window.PKOG.PREORDER) return;
           const price = currentFilm && priceOf(currentFilm.id, choice.format);
-          document.getElementById("d-price").textContent = price ? formatPrice(price) : "";
+          document.getElementById("d-price").textContent = price ? formatPrice(price) : currentFilm && window.PKOG.isOut(currentFilm) ? window.PKOG.stage(currentFilm) : "";
         }
         setUpFormats(() => syncDetailPrice());
 
@@ -3762,9 +3763,12 @@
           if (dAddCartBtn && dAddCartLabel) {
             clearTimeout(addCartTimer);
             dAddCartBtn.classList.remove("is-added");
-            dAddCartBtn.disabled = !film.price;
-            dAddCartLabel.textContent = film.price ? "Add to Cart" : "Coming soon";
-            document.getElementById("d-formats").hidden = !film.price;
+            const pre = window.PKOG.PREORDER;
+            dAddCartBtn.disabled = !pre && !film.price;
+            dAddCartLabel.textContent = pre ? "Preorder" : film.price ? "Add to Cart" : window.PKOG.stage(film);
+            dAddCartBtn.querySelector("svg").style.display = pre ? "none" : ""; // no basket while on preorder
+            dAddCartBtn.hidden = !pre && !film.price && window.PKOG.isOut(film); // nothing to press until it has a price
+            document.getElementById("d-formats").hidden = !pre && !film.price;
             syncDetailPrice();
           }
           aimPoster(film.assetKey);
@@ -3963,7 +3967,7 @@
               <img class="film-back" src="${cover}" alt="" />
               <img class="film-cover" src="${cover}" alt="Cover of ${book.title}" />
               ${lines.map((t) => `<p class="film-line${t.length > 130 ? " is-long" : ""}">${t}</p>`).join("")}
-              <p class="film-line film-end"><b>${book.price ? "Available now" : "Coming soon"}</b><span>PKOG Library</span></p>
+              <p class="film-line film-end"><b>${window.PKOG.stage(book)}</b><span>PKOG Library</span></p>
             </div>
             <div class="film-controls">
               <button type="button" class="film-play" id="film-play"></button>
@@ -4140,7 +4144,7 @@
         });
         dWatchBtn.addEventListener("click", () => openArchivePanel("watch"));
         if (dAddCartBtn) {
-          dAddCartBtn.addEventListener("click", () => addBookToCart(currentFilm));
+          dAddCartBtn.addEventListener("click", () => (window.PKOG.PREORDER ? window.PKOGAccount.preorder(currentFilm, choice.format) : addBookToCart(currentFilm)));
         }
 
         if (navViewAllBtn) {

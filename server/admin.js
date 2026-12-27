@@ -60,6 +60,24 @@ export async function setOrder({ db, user, request }) {
   return json({ ok: true });
 }
 
+export async function preorders({ db, url }) {
+  const book = (url.searchParams.get("book") || "").slice(0, 120);
+  const [books, rows] = await db.batch([
+    db.prepare("SELECT book_id AS id, title, COUNT(*) AS n, SUM(qty) AS copies FROM preorders GROUP BY book_id ORDER BY n DESC, title"),
+    db.prepare(`SELECT id, title, email, name, phone, country, format, qty, created_at FROM preorders WHERE (?1 = '' OR book_id = ?1) AND ${has(["name", "email"], 2)} ORDER BY created_at DESC LIMIT 41 OFFSET ?3`)
+      .bind(book, find(url), pageOf(url) * 40),
+  ]);
+  return json({ books: books.results, preorders: rows.results.slice(0, 40), more: rows.results.length > 40 });
+}
+
+export async function dropPreorder({ db, user, request }) {
+  const d = await body(request);
+  const row = await db.prepare("DELETE FROM preorders WHERE id = ? RETURNING title, email").bind(text(d.id, 40, "the preorder", true)).first();
+  if (!row) refuse(404, "That preorder was not found.");
+  await log(db, user, `Removed the preorder of “${row.title}”: ${row.email}`).run();
+  return json({ ok: true });
+}
+
 export async function people({ db, url }) {
   const rows = await all(db.prepare(`SELECT id, email, name, country, age_group AS age, news, role, blocked, created_at, seen_at,
       (SELECT COUNT(*) FROM orders WHERE user_id = users.id AND status != 'cancelled') AS orders
@@ -136,6 +154,9 @@ export async function download({ db, user, url }) {
     head = ["Number", "Date", "Stage", "Book", "Format", "Copies", "Price each", "Name", "Email", "Phone", "Address", "Town", "Region", "Postcode", "Country", "Note"];
     rows = (await all(db.prepare("SELECT o.*, i.title, i.format, i.qty, i.price_cents FROM orders o JOIN order_items i ON i.order_id = o.id ORDER BY o.created_at")))
       .map((r) => [r.number, day(r.created_at), r.status, r.title, r.format, r.qty, (r.price_cents / 100).toFixed(2), r.name, r.email, r.phone, r.address, r.city, r.region, r.postcode, r.country, r.note]);
+  } else if (what === "preorders") {
+    head = ["Book", "Name", "Email", "Phone", "Country", "Format", "Copies", "Date"];
+    rows = (await all(db.prepare("SELECT * FROM preorders ORDER BY title, created_at"))).map((r) => [r.title, r.name, r.email, r.phone, r.country, r.format, r.qty, day(r.created_at)]);
   } else refuse(404, "That list was not found.");
   await log(db, user, `Downloaded the ${what} list`).run();
   return new Response("\ufeff" + [head, ...rows].map((r) => r.map(cell).join()).join("\r\n"), { headers: { "Content-Type": "text/csv; charset=utf-8", "Cache-Control": "no-store", "X-Content-Type-Options": "nosniff", "Content-Disposition": `attachment; filename="pkog-library-${what}.csv"` } });

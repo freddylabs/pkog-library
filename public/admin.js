@@ -5,7 +5,7 @@
   const $ = (id) => document.getElementById(id);
   const main = $("main");
   const STAGES = { new: "New", paid: "Paid", packed: "Packed", sent: "Sent", done: "Finished", cancelled: "Cancelled" };
-  const PARTS = { home: ["chart", "Overview"], orders: ["order", "Orders"], people: ["people", "People"], books: ["books", "Books"], team: ["lock", "Team"] };
+  const PARTS = { home: ["chart", "Overview"], orders: ["order", "Orders"], preorders: ["saved", "Preorders"], people: ["people", "People"], books: ["books", "Books"], team: ["lock", "Team"] };
   const FOR_HELPERS = ["orders"];
   const owner = () => me.user?.role === "owner";
   const day = (ms) => (ms ? new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : "Never");
@@ -66,6 +66,21 @@
       const go = finder({ box: $("list"), address: "orders", key: "orders", params: () => ({ q: $("find").value, status: $("stage").value }), draw: (rows) => rows.map(orderCard), empty: "No orders here." });
       $("find").addEventListener("input", () => go(300));
       $("stage").addEventListener("change", () => go());
+      go();
+    },
+    async preorders() {
+      const { books } = await get("preorders");
+      const people = books.reduce((n, b) => n + b.n, 0);
+      main.innerHTML = html`<div class="ac-head"><h1>Preorders</h1>${people ? html`<a class="ac-btn" href="/api/admin/download?list=preorders" download>Download all</a>` : ""}</div>
+        ${people ? html`<section class="ac-card"><h3>Most wanted</h3>${counted(books.slice(0, 8).map((b) => ({ name: b.title, n: b.n })), String)}</section>
+        <div class="ac-tools"><input type="search" id="find" placeholder="Name or email" aria-label="Find a preorder" /><select id="book" aria-label="Book"><option value="">All books</option>${books.map((b) => html`<option value="${b.id}">${b.title} (${b.n})</option>`)}</select></div>` : ""}
+        <section id="list"></section>`;
+      const go = finder({ box: $("list"), address: "preorders", key: "preorders", params: () => ({ q: $("find")?.value || "", book: $("book")?.value || "" }), empty: people ? "Nobody matches." : "Nobody has preordered yet. Their details will show here.",
+        draw: (rows) => html`<div class="ac-scroll"><table class="is-stack"><thead><tr><th>Person</th><th>Book</th><th>Kind</th><th class="is-num">Copies</th><th>Phone</th><th>Country</th><th>Date</th><th></th></tr></thead><tbody>${rows.map((p) => html`<tr>
+          <td>${p.name}<small><a href="mailto:${p.email}">${p.email}</a></small></td><td data-label="Book">${p.title}</td><td data-label="Kind">${FORMATS[p.format]}</td><td data-label="Copies" class="is-num">${p.qty}</td><td data-label="Phone">${p.phone || "Not given"}</td><td data-label="Country">${countryName(p.country)}</td><td data-label="Date">${day(p.created_at)}</td>
+          <td><button type="button" data-unwait="${p.id}" aria-label="Remove the preorder of ${p.name}">Remove</button></td></tr>`)}</tbody></table></div>` });
+      $("find")?.addEventListener("input", () => go(300));
+      $("book")?.addEventListener("change", () => go());
       go();
     },
     async people(id) {
@@ -153,13 +168,14 @@
     } catch (err) { pick.value = was; toast(err.message); }
   });
   document.addEventListener("click", async (e) => {
-    const el = e.target.closest("[data-person], [data-give], [data-take], [data-block], [data-remove], [data-out]");
+    const el = e.target.closest("[data-person], [data-give], [data-take], [data-block], [data-remove], [data-unwait], [data-out]");
     if (!el) return;
     const d = el.dataset;
     try {
       if (d.person) { location.hash = `people/${d.person}`; return; }
       if ("out" in d) { await signOut(); location.reload(); return; }
       if (d.remove) { if (!confirm(`Remove ${d.remove} from the team?`)) return; await api("POST", "admin/team", { email: d.remove, helper: false }); }
+      else if (d.unwait) { if (!confirm("Remove this preorder? Their details will be deleted.")) return; await api("POST", "admin/preorder", { id: d.unwait }); }
       else if (d.block) { if (d.block === "block" && !confirm("Close this account?")) return; await api("POST", "admin/person", { id: d.id, action: d.block }); }
       else if (d.take) { if (!confirm("Take this ebook back?")) return; await api("POST", "admin/person", { id: d.id, action: "take", book: d.take }); }
       else await api("POST", "admin/person", { id: d.id, action: "give", book: $("gift").value });

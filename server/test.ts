@@ -152,9 +152,12 @@ await check('activity is kept only with permission, and bad entries are dropped'
   const over = (await owner.call('GET', 'admin/overview')).body;
   assert.equal(over.books.find((b: any) => b.id === 'star').opened, 1);
   assert.equal(over.recent.length, 2);
+  await ama.call('POST', 'events', {events: [{kind: 'read', id: 'star'}]});
+  assert.equal((await ama.call('GET', 'me')).body.readAt.length, 1);
   await ama.call('PUT', 'me', {name: 'Ama', track: false});
   await ama.call('POST', 'events', {events: [{kind: 'open', id: 'star'}]});
   assert.equal((await ama.call('GET', 'my-data')).body.activity.length, 0);
+  assert.equal((await ama.call('GET', 'me')).body.readAt.length, 0);
 });
 await check('downloaded lists cannot run formulas', async () => {
   await kofi.call('PUT', 'me', {name: '=HYPERLINK("http://evil")', news: true, track: true});
@@ -194,6 +197,41 @@ await check('Google sign-in needs a matching state and returns only to this site
   }
   globalThis.fetch = real;
   assert.equal(state.length, 32);
+});
+await check('anyone can preorder a book, with checked details and no duplicates', async () => {
+  const b = browser();
+  const good = {id: 'fire', name: 'Esi', email: 'Esi@Example.test', country: 'GH', format: 'paperback', qty: 2};
+  assert.equal((await b.call('POST', 'preorder', good)).status, 200);
+  assert.equal((await b.call('POST', 'preorder', {...good, id: 'soon-zoe', format: 'ebook', qty: 50})).status, 200);
+  for (const bad of [{id: 'nope'}, {name: ' '}, {email: 'x'}, {country: ''}, {format: 'gold'}, {qty: 0}, {qty: 1.5}, {qty: 100}, {name: 'x'.repeat(81)}]) assert.equal((await b.call('POST', 'preorder', {...good, ...bad})).status, 400);
+  assert.equal((await b.call('POST', 'preorder', good, {Origin: 'https://evil.example'})).status, 403);
+  // A stranger using someone's email learns nothing and changes nothing
+  const again = await stranger.call('POST', 'preorder', {...good, name: 'Mallory', qty: 9});
+  assert.deepEqual([again.status, again.body], [200, {ok: true}]);
+  assert.deepEqual((await sql('SELECT book_id, name, email, qty FROM preorders ORDER BY qty')).map((r) => ({...r})), [{book_id: 'soon-zoe', name: 'Esi', email: 'esi@example.test', qty: 1}, {book_id: 'fire', name: 'Esi', email: 'esi@example.test', qty: 2}]);
+  await b.signIn('esi@example.test');
+  await b.call('POST', 'preorder', {...good, qty: 5});
+  assert.equal((await sql("SELECT qty FROM preorders WHERE book_id = 'fire'"))[0].qty, 5);
+  assert.equal((await b.call('GET', 'my-data')).body.preorders.length, 2);
+});
+await check('only the owner sees preorders', async () => {
+  for (const who of [stranger, helper, kofi]) for (const page of ['admin/preorders', 'admin/download?list=preorders']) assert.ok([401, 403].includes((await who.call('GET', page)).status));
+  const {body} = await owner.call('GET', 'admin/preorders?book=fire');
+  assert.deepEqual([body.books.length, body.preorders.length, body.books.find((x: any) => x.id === 'fire').copies], [2, 1, 5]);
+  assert.ok((await owner.call('GET', 'admin/download?list=preorders')).body.includes('esi@example.test'));
+  assert.equal((await helper.call('POST', 'admin/preorder', {id: body.preorders[0].id})).status, 403);
+  assert.equal((await owner.call('POST', 'admin/preorder', {id: body.preorders[0].id})).status, 200);
+  assert.equal((await sql('SELECT * FROM preorders')).length, 1);
+});
+await check('preorders cannot be flooded, and go when the account is deleted', async () => {
+  const b = browser();
+  let last = 0;
+  for (let i = 0; i < 41; i++) last = (await b.call('POST', 'preorder', {id: 'star', name: 'Bot', email: `bot${i}@example.test`, country: 'GH', format: 'ebook'})).status;
+  assert.equal(last, 429);
+  const esi = browser();
+  await esi.signIn('esi@example.test');
+  assert.equal((await esi.call('POST', 'close-account', {confirm: 'esi@example.test'})).status, 200);
+  assert.equal((await sql("SELECT * FROM preorders WHERE email = 'esi@example.test'")).length, 0);
 });
 await check('signing out everywhere ends every session', async () => {
   const phone = browser();

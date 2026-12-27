@@ -4,19 +4,22 @@ import path from 'path';
 import vm from 'vm';
 import type {Plugin} from 'vite';
 
-// The prices the server charges come from the same list the pages show (public/catalogue.js)
+// The titles people can preorder, and the prices the server charges, come from the same list the pages show (public/catalogue.js)
 function writeBooks(root: string) {
   const window: any = {};
   vm.runInNewContext(fs.readFileSync(path.join(root, 'public/catalogue.js'), 'utf8'), {window, document: {addEventListener() {}}});
-  const {BOOKS, SHEET, priceOf} = window.PKOG;
+  const {BOOKS, CATEGORIES, SHEET, priceOf, titleId} = window.PKOG;
   const cents = (v: number | null) => (v ? Math.round(v * 100) : null);
   const list = BOOKS.map((b: any) => ({
     id: b.id, title: b.title, cover: SHEET[`cover_${b.assetKey}`][0],
     prices: {paperback: cents(priceOf(b.id, 'paperback')), hardcover: cents(priceOf(b.id, 'hardcover')), ebook: cents(priceOf(b.id, 'ebook'))},
   }));
-  const file = path.join(root, 'server/books.json');
-  const next = JSON.stringify(list, null, 1) + '\n';
-  if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== next) fs.writeFileSync(file, next);
+  const soon = CATEGORIES.flatMap((c: any) => c.books.filter((b: any) => !b.assetKey).map((b: any) => ({id: titleId(b.title), title: b.title})));
+  for (const [name, data] of [['books', list], ['soon', soon]] as const) {
+    const file = path.join(root, `server/${name}.json`);
+    const next = JSON.stringify(data, null, 1) + '\n';
+    if (!fs.existsSync(file) || fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n') !== next) fs.writeFileSync(file, next);
+  }
 }
 
 // The parts of Cloudflare D1 that server/ uses, on top of Node's own SQLite

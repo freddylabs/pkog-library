@@ -198,3 +198,6 @@ header.nav a.btn { font-size: 17px; }
 @media (max-width: 860px) {
   header.nav .nav-links > li > :is(a, button), header.nav a.btn { font-size: 13.5px; letter-spacing: 0; }
 }
+
+/* While books are on preorder there is nothing to pay for, so the order buttons rest (see PREORDER in catalogue.js) */
+.is-preorder :is(#nav-order-btn, li:has(> #mobile-order-btn), #cartTrigger, #orderOpen) { display: none !important; }

@@ -1,6 +1,7 @@
 // What a signed-in reader can do: their details, saved books, progress, activity and orders.
-import { AGES, DAY, HOUR, body, cookie, COOKIE, country, json, limit, mail, readCookie, refuse, secret, sha, text } from "./core.js";
+import { AGES, DAY, HOUR, body, cookie, COOKIE, country, email, json, limit, mail, readCookie, refuse, secret, sha, text } from "./core.js";
 import BOOKS from "./books.json";
+import SOON from "./soon.json";
 
 export const bookOf = (id) => BOOKS.find((b) => b.id === id);
 const known = (id) => bookOf(id) || refuse(400, "That book was not found.");
@@ -11,14 +12,16 @@ const profile = (u) => ({ email: u.email, name: u.name, phone: u.phone, country:
 
 export async function me({ db, user }) {
   if (!user) return json({ user: null });
-  const [saved, owned, progress] = await db.batch([
+  const [saved, owned, progress, reads] = await db.batch([
     db.prepare("SELECT book_id FROM saved WHERE user_id = ? ORDER BY created_at").bind(user.id),
     db.prepare("SELECT book_id FROM owned WHERE user_id = ? ORDER BY created_at").bind(user.id),
-    db.prepare("SELECT book_id, percent FROM progress WHERE user_id = ?").bind(user.id),
+    db.prepare("SELECT book_id, percent FROM progress WHERE user_id = ? ORDER BY updated_at DESC").bind(user.id), // the latest book first
+    db.prepare("SELECT created_at FROM events WHERE user_id = ? AND kind = 'read' AND created_at > ? ORDER BY id DESC LIMIT 200").bind(user.id, Date.now() - 8 * DAY),
   ]);
   return json({
     user: profile(user), saved: saved.results.map((r) => r.book_id), owned: owned.results.map((r) => r.book_id),
     progress: Object.fromEntries(progress.results.map((r) => [r.book_id, r.percent])),
+    readAt: reads.results.map((r) => r.created_at),
   });
 }
 
@@ -130,6 +133,24 @@ export async function placeOrder({ db, env, user, request, later }) {
   return json({ number, total, count: list.reduce((n, l) => n + l.qty, 0) });
 }
 
+// Anyone may ask to be told when a book comes out. The answer never says whether an email was already on the list.
+const FORMATS = ["paperback", "hardcover", "ebook"];
+export async function preorder({ db, user, request, ip }) {
+  const d = await body(request);
+  const book = bookOf(d.id) || SOON.find((b) => b.id === d.id) || refuse(400, "That book was not found.");
+  if (!FORMATS.includes(d.format)) refuse(400, "Please choose paperback, hardcover or ebook.");
+  const qty = d.format === "ebook" ? 1 : d.qty;
+  if (!Number.isInteger(qty) || qty < 1 || qty > 99) refuse(400, "Please check how many copies you want.");
+  const who = { email: email(d.email), name: text(d.name, 80, "your name", true), phone: text(d.phone, 30, "your phone number"), country: country(d.country, true) };
+  await limit(db, `preorder:${ip}`, 40, HOUR);
+  // Only the signed-in owner of an email can change what it asked for before
+  const mine = user?.email === who.email;
+  await db.prepare(`INSERT INTO preorders (id, book_id, title, email, name, phone, country, format, qty, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ON CONFLICT(book_id, email) DO ${mine ? "UPDATE SET name = excluded.name, phone = excluded.phone, country = excluded.country, format = excluded.format, qty = excluded.qty" : "NOTHING"}`)
+    .bind(crypto.randomUUID(), book.id, book.title, who.email, who.name, who.phone, who.country, d.format, qty, Date.now()).run();
+  return json({ ok: true });
+}
+
 export async function cancelMine({ db, user, request }) {
   const d = await body(request);
   const done = await db.prepare("UPDATE orders SET status = 'cancelled', updated_at = ? WHERE number = ? AND user_id = ? AND status = 'new' RETURNING id").bind(Date.now(), text(d.number, 20, "the order", true), user.id).first();
@@ -142,7 +163,8 @@ export async function myData({ db, user }) {
   const get = (table, order) => all(db.prepare(`SELECT * FROM ${table} WHERE user_id = ? ORDER BY ${order}`).bind(user.id));
   const strip = (rows) => rows.map(({ user_id, id, ...r }) => r);
   const orders = await itemsFor(db, await get("orders", "created_at"));
-  const data = { account: profile(user), saved: strip(await get("saved", "created_at")), owned: strip(await get("owned", "created_at")).map(({ order_id, ...r }) => r), progress: strip(await get("progress", "updated_at")), activity: strip(await get("events", "id")), orders: strip(orders) };
+  const preorders = (await all(db.prepare("SELECT * FROM preorders WHERE email = ? ORDER BY created_at").bind(user.email))).map(({ id, ...r }) => r);
+  const data = { account: profile(user), saved: strip(await get("saved", "created_at")), owned: strip(await get("owned", "created_at")).map(({ order_id, ...r }) => r), progress: strip(await get("progress", "updated_at")), activity: strip(await get("events", "id")), orders: strip(orders), preorders };
   return new Response(JSON.stringify(data, null, 2), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": "no-store", "Content-Disposition": 'attachment; filename="my-pkog-library-data.json"' } });
 }
 
@@ -164,6 +186,7 @@ export async function closeAccount({ db, user, request }) {
     // Sales records stay for the accounts, with nothing in them that says who it was
     db.prepare("UPDATE orders SET email = '', name = '', phone = '', address = '', city = '', region = '', postcode = '', note = '' WHERE user_id = ?").bind(user.id),
     db.prepare("DELETE FROM codes WHERE email = ?").bind(user.email),
+    db.prepare("DELETE FROM preorders WHERE email = ?").bind(user.email),
     db.prepare("DELETE FROM users WHERE id = ?").bind(user.id),
   ]);
   return json({ ok: true }, 200, gone);

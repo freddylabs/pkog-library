@@ -409,7 +409,8 @@
       title: "Rhema Dosage: January 2027",
       romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2027,
-      price: null, // shown as "Coming soon", and cannot be ordered, until a price is set
+      price: null, // cannot be ordered until a price is set, for example  price: 17.99,
+      out: true, // shown as "Available now" while it has no price
       genre: "Devotionals",
       min: 100,
       synopsis: "A daily dose of the Word for every day of the month, with a Scripture, a short teaching, a confession and three prayer points each day.",
@@ -516,5 +517,19 @@
     });
   };
 
-  window.PKOG = { SHEET, THEMES, CATEGORIES, BOOKS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, choice, bookLook, setUpFormats };
+  /* ---------- Preorders ----------
+     While this is true, every page shows a Preorder button instead of prices and orders.
+     Change it to false to go back to prices and ordering. */
+  const PREORDER = true;
+  if (PREORDER) document.documentElement?.classList.add("is-preorder"); // app.css hides the order buttons
+  // Titles still being written have no page of their own, so their name makes their id
+  const titleId = (title) => `soon-${title.toLowerCase().replace(/['’]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}`;
+
+  // Without a price a book is coming soon, unless it is marked  out: true
+  const isOut = (b) => Boolean(b.price || b.out);
+  const stage = (b) => (PREORDER ? "Preorder now" : isOut(b) ? "Available now" : "Coming soon");
+  // Each card takes its cover's colour; pale covers get dark lettering
+  const isPale = (hex) => [1, 3, 5].reduce((sum, i, n) => sum + parseInt(hex.slice(i, i + 2), 16) * [.299, .587, .114][n], 0) > 140;
+
+  window.PKOG = { SHEET, THEMES, CATEGORIES, BOOKS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, choice, bookLook, setUpFormats, isPale, isOut, stage, PREORDER, titleId };
 })();

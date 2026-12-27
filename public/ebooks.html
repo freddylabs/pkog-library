@@ -2191,7 +2191,7 @@
                       <circle cx="20" cy="21" r="1" />
                       <path d="M1 1h4l2.7 13.4a2 2 0 0 0 2 1.6h9.7a2 2 0 0 0 2-1.6L23 6H6" />
                     </svg>
-                    <span id="heroCartText">Add to order · $29.99</span>
+                    <span id="heroCartText">Add to order</span>
                   </button>
                 </div>
               </div>
@@ -2285,7 +2285,7 @@
       <h2 id="bvTitle"></h2>
       <p class="eb-book-by" id="bvBy"></p>
       <div id="bvText"></div>
-      <p class="eb-book-price"><b id="bvPrice"></b> <span id="bvKind">Ebook</span></p>
+      <p class="eb-book-price"><b id="bvPrice"></b></p>
       <div class="eb-book-actions">
         <button type="button" class="btn-primary" id="bvRead"><svg class="ico" id="bvLock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Read now</button>
         <button type="button" class="btn-ghost" id="bvSave" aria-pressed="false"></button>
@@ -2394,7 +2394,7 @@
       const BRIGHT_KEY = "pkog_ebooks_brightness_v1";
 
       // The same list, categories and icons as All Books and Explore
-      const { SHEET, CATEGORIES, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns } = window.PKOG;
+      const { SHEET, CATEGORIES, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, PREORDER } = window.PKOG;
       const BOOKS = window.PKOG.BOOKS.map((b) => ({
         id: b.id,
         title: b.title,
@@ -2403,6 +2403,8 @@
         tab: CATEGORIES[b.catIdx].id,
         cover: SHEET[`cover_${b.assetKey}`][0],
         spine: SHEET[`spine_${b.assetKey}`][0],
+        stage: window.PKOG.stage(b),
+        out: window.PKOG.isOut(b),
         price: priceOf(b.id, "ebook"), // empty until the book can be ordered
         year: b.year,
         released: b.released,
@@ -2470,7 +2472,9 @@
         window.PKOGAccount.progress(state.readerId, state.progress[state.readerId]);
       }
 
-      const money = (v) => (v === null ? "Coming soon" : `$${Number(v || 0).toFixed(2)}`);
+      const money = (v) => `$${Number(v || 0).toFixed(2)}`;
+      // Prices are shown only in the order itself; a book still to come says so here
+      const soonWords = (b) => (b.out || PREORDER ? "" : ` · ${b.stage}`);
       const $ = (id) => document.getElementById(id);
       const byId = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
 
@@ -2502,7 +2506,7 @@
 
       // New Releases: every book, newest first, with the ones still coming at the end
       const newest = () => [...BOOKS]
-        .sort((a, b) => !a.price - !b.price || String(b.released || b.year).localeCompare(String(a.released || a.year)));
+        .sort((a, b) => !a.out - !b.out || String(b.released || b.year).localeCompare(String(a.released || a.year)));
 
       // Filter + Sort
       function getFilteredBooks() {
@@ -2564,9 +2568,12 @@
           document.querySelector("#peekNext img").src = near(1);
           document.getElementById("heroVisual").classList.toggle("is-single", pool.length < 3);
           document.getElementById("heroCard").classList.toggle("is-only", pool.length < 2);
-          document.getElementById("heroCartText").textContent = book.price ? `Add to order · ${money(book.price)}` : "Coming soon";
-          document.getElementById("heroCartBtn").disabled = !book.price;
-          document.getElementById("heroReadBtn").hidden = !book.price;
+          document.getElementById("heroCartText").textContent = PREORDER ? "Preorder" : book.price ? "Add to order" : book.stage;
+          document.querySelector("#heroCartBtn svg").style.display = PREORDER ? "none" : ""; // no basket while on preorder
+          document.getElementById("heroCartBtn").disabled = !PREORDER && !book.price;
+          document.getElementById("heroCartBtn").style.display = !PREORDER && book.out && !book.price ? "none" : ""; // nothing to press until it has a price
+          document.getElementById("heroReadBtn").lastChild.textContent = PREORDER && !owns(book.id) ? " About" : " Read now";
+          document.getElementById("heroReadBtn").hidden = !PREORDER && !book.price;
 
           const saved = state.savedIds.includes(book.id);
           const saveBtn = document.getElementById("heroSaveBtn");
@@ -2600,7 +2607,7 @@
                 <div class="thumb-cover"><img src="${b.cover}" alt="${b.title}" loading="lazy" /></div>
                 <div class="row-copy">
                   <span class="row-title">${b.title}</span>
-                  <span class="row-author">${b.author} · ${money(b.price)}</span>
+                  <span class="row-author">${b.author}${soonWords(b)}</span>
                 </div>
                 <button class="bm-btn ${saved ? "is-saved" : ""}" type="button" data-bm="${b.id}" aria-label="${saved ? "Remove bookmark" : "Bookmark"} ${b.title}">
                   ${bookmarkIcon(saved)}
@@ -2721,7 +2728,7 @@
                 <div class="card-footer">
                   <div class="card-info">
                     <h3 class="card-title">${b.title}</h3>
-                    <p class="card-sub tabular">${b.author.replace("Pastor ", "")} · ${money(b.price)}</p>
+                    <p class="card-sub tabular">${b.author.replace("Pastor ", "")}${soonWords(b)}</p>
                   </div>
                   <button class="card-bm ${saved ? "is-saved" : ""}" type="button" data-bm="${b.id}" aria-label="${saved ? "Unsave" : "Save"} ${b.title}">
                     ${bookmarkIcon(saved)}
@@ -2838,6 +2845,12 @@
       }
 
       // Cart Functions (shared with /explore)
+      // On preorder, Preorder is the main button
+      if (PREORDER) {
+        for (const id of ["heroCartBtn", "bvOrder"]) { $(id).className = "btn-primary"; $(id).style.order = -1; }
+        $("heroReadBtn").className = "btn-ghost";
+      }
+      const take = (id) => (PREORDER ? window.PKOGAccount.preorder(byId(id), "ebook") : addToCart(id));
       function addToCart(id) {
         const book = byId(id);
         state.orderReceipt = null;
@@ -2868,11 +2881,11 @@
         $("bvTitle").textContent = b.title;
         $("bvBy").textContent = `${b.author}, ${b.year}`;
         $("bvText").innerHTML = `<p>${b.about}</p>`;
-        $("bvPrice").textContent = money(b.price);
-        $("bvKind").hidden = $("bvRead").hidden = !b.price;
+        $("bvPrice").textContent = PREORDER ? "" : b.stage;
+        $("bvRead").hidden = PREORDER ? !owns(id) : !b.price;
         $("bvLock").style.display = owns(id) ? "none" : "";
-        $("bvOrder").hidden = !b.price || owns(id);
-        $("bvOrder").textContent = "Add to order";
+        $("bvOrder").hidden = (!PREORDER && !b.price) || owns(id);
+        $("bvOrder").textContent = PREORDER ? "Preorder" : "Add to order";
         bookNote("");
         paintSave(id);
       }
@@ -2880,7 +2893,7 @@
       function read(id) {
         if (owns(id)) return visit({ read: id, book: null });
         visit({ book: id });
-        bookNote("This book opens for reading once you have bought it. Press “Add to order” to get it");
+        if (!PREORDER) bookNote("This book opens for reading once you have bought it. Press “Add to order” to get it");
       }
 
       function renderCart() {
@@ -3142,7 +3155,7 @@
           }
         });
         document.getElementById("heroSaveBtn").addEventListener("click", () => toggleSave(state.featuredId));
-        document.getElementById("heroCartBtn").addEventListener("click", () => addToCart(state.featuredId));
+        document.getElementById("heroCartBtn").addEventListener("click", () => take(state.featuredId));
 
         // Delegated click for releases, cards, continue reading
         document.getElementById("mainWindow").addEventListener("click", (e) => {
@@ -3176,7 +3189,7 @@
         $("bvBack").addEventListener("click", leave);
         $("bvRead").addEventListener("click", () => read(at.book));
         $("bvSave").addEventListener("click", () => toggleSave(at.book));
-        $("bvOrder").addEventListener("click", () => addToCart(at.book));
+        $("bvOrder").addEventListener("click", () => take(at.book));
         $("bvNote").addEventListener("click", (e) => { if (e.target.id === "bvSeeOrder") visit({ book: null, cart: true }); });
         $("bookView").addEventListener("click", (e) => { if (e.target.id === "bookView") leave(); });
         // Closed with the Escape key
@@ -3350,7 +3363,7 @@
         ['[data-part="reading"]', "Carry on reading", "The ebooks you buy wait here, at the page you reached."],
         ["#railSaved", "Saved books", "Press the bookmark on any book to keep it for later. Your saved books are here."],
         ["#railLight", "Reading light", "Dim or brighten the room to suit your eyes."],
-        ["#cartTrigger", "Your order", "The books you add wait here until you are ready to order."],
+        PREORDER ? ["#heroCartBtn", "Preorder", "Press Preorder and leave your details. We will write to you when the book is out."] : ["#cartTrigger", "Your order", "The books you add wait here until you are ready to order."],
       ];
       let stop = 0, spot = null, touring = 0;
       const target = () => { const t = TOUR[stop][0]; return document.querySelector(typeof t === "function" ? t() : t); };
