@@ -1,4 +1,15 @@
-/* Shared app feel for every PKOG Library page: icons, tap feedback, phone tab bar */
+/* Shared app feel for every PKOG Library page: page changes, icons, tap feedback, phone tab bar */
+
+/* Moving between pages: the new page fades in over the old one, which stays put beneath it,
+   so nothing blank shows in between (ignored by browsers without support) */
+@view-transition { navigation: auto; }
+::view-transition-old(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { animation: pageIn .4s ease both; mix-blend-mode: normal; }
+@keyframes pageIn { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+}
+
 .ico {
   width: 1.15em;
   height: 1.15em;
@@ -20,6 +31,16 @@ a, button { touch-action: manipulation; }
     transition: scale .08s;
   }
 }
+
+/* Paperback or hardcover: each page sets --fmt (chosen) and --fmt-ink (its lettering) */
+.formats { display: inline-flex; max-width: 100%; margin: 0; padding: 3px; border: 1px solid color-mix(in srgb, currentColor 32%, transparent); border-radius: 8px; }
+.formats[hidden] { display: none; }
+.formats label { position: relative; flex: 1; cursor: pointer; }
+.formats input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.formats span { display: grid; place-items: center; min-height: 38px; padding: 0 18px; border-radius: 5px; font: 500 16px/1 "Jost", "Century Gothic", system-ui, sans-serif; white-space: nowrap; transition: background-color .2s ease, color .2s ease; }
+.formats input:checked + span { background: var(--fmt); color: var(--fmt-ink); }
+.formats input:focus-visible + span { outline: 2px solid currentColor; outline-offset: -5px; }
+@media (hover: hover) { .formats label:hover input:not(:checked) + span { background: color-mix(in srgb, currentColor 9%, transparent); } }
 
 .tabbar { display: none; }
 

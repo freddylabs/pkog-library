@@ -2,7 +2,7 @@
    Loaded after each page's own styles. Colours are mixed from --ink, so they follow each section's theme. */
 :root { --btn: #4a2f17; --btn-deep: #35200e; }
 
-:is(.modal-close, .empty-cta, .nav-order-btn, .cat-drawer-btn, .side-books-tab, .cat-status-btn, .detail-watch, .lbl.box, .arrow-btn, .empty-cta.is-solid, .cart-checkout-btn, .detail-cart-btn):is(a, button) {
+:is(.modal-close, .empty-cta, .nav-order-btn, .cat-drawer-btn, .cat-status-btn, .detail-watch, .lbl.box, .arrow-btn, .empty-cta.is-solid, .cart-checkout-btn, .detail-cart-btn):is(a, button) {
   --solid: color-mix(in srgb, var(--ink) 55%, #1f1006);
   --soft: color-mix(in srgb, var(--ink) 13%, var(--glow, #fffaf2));
   border: 0; border-radius: 9px; background: var(--soft); color: var(--solid); box-shadow: none;
@@ -13,7 +13,6 @@
 :is(.empty-cta, .detail-watch):is(a, button, .empty-stage .empty-cta) { min-height: 48px; padding: 0 22px; }
 :is(.modal-close, .lbl.box):is(a, button) { min-height: 44px; padding: 0 18px; }
 :is(.cat-status-btn, .cat-drawer-btn):is(a, button) { height: 34px; padding: 0 14px; font-size: 15.5px; }
-.side-books-tab:is(button, .side-books-tab) { padding: 18px 12px; border-radius: 9px 0 0 9px; background: var(--solid); color: #fff8ec; }
 header.nav .nav-links > li > .nav-order-btn.nav-order-btn {
   min-height: 44px; padding: 0 18px !important; background: var(--solid); color: #fff8ec;
   font: 500 16px/1 "Jost", system-ui, sans-serif; font-variant-caps: normal; letter-spacing: 0;
@@ -23,15 +22,13 @@ header.nav .nav-links > li > .nav-order-btn.nav-order-btn {
 .arrow-btn svg path { stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
 
 @media (hover: hover) {
-  :is(.modal-close, .empty-cta, .nav-order-btn, .cat-drawer-btn, .side-books-tab, .cat-status-btn, .detail-watch, .lbl.box, .arrow-btn):is(a, button):hover {
+  :is(.modal-close, .empty-cta, .nav-order-btn, .cat-drawer-btn, .cat-status-btn, .detail-watch, .lbl.box, .arrow-btn):is(a, button):hover {
     background: color-mix(in srgb, var(--ink) 23%, var(--glow, #fffaf2)); color: var(--solid); box-shadow: none; opacity: 1;
   }
   :is(.empty-cta.is-solid, .cart-checkout-btn, .detail-cart-btn):is(a, button, .empty-stage .empty-cta):hover,
-  .side-books-tab:is(button, .side-books-tab):hover,
   header.nav .nav-links > li > .nav-order-btn.nav-order-btn:hover {
     background: color-mix(in srgb, var(--ink) 32%, #1f1006); color: #fff; box-shadow: none; opacity: 1; transform: none;
   }
-  .side-books-tab:is(button, .side-books-tab):hover { transform: translateY(-50%); }
 }
 .nav-right { display: flex; align-items: center; margin-left: auto; }
 

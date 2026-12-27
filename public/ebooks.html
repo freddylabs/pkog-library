@@ -9,6 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet" />
+  <link rel="preconnect" href="https://images.higgs.ai" />
   <link rel="stylesheet" href="/app.css" />
 <script src="/app.js"></script>
 <link rel="manifest" href="/manifest.webmanifest" />
@@ -18,16 +19,6 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="PKOG Library" />
 <style>
-  /* Smooth cross-page navigation: pages crossfade and the logo stays put (ignored by browsers without support) */
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: pageOut .26s ease both; }
-  ::view-transition-new(root) { animation: pageIn .42s cubic-bezier(.22, 1, .36, 1) both; }
-  @keyframes pageOut { to { opacity: 0; } }
-  @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } }
-  @media (prefers-reduced-motion: reduce) {
-    @view-transition { navigation: none; }
-  }
-
     :root {
       --grad: #f3e4c8;
       --m1: #f6e6c6;
@@ -98,8 +89,12 @@
       inset: -3%;
       z-index: 0;
       overflow: hidden;
-      background: #23221c;
+      background: linear-gradient(#8d7c66, #a8947a 45%, #6f5b45);
     }
+
+    /* The still picture shows first; the moving room fades in over it once it is playing */
+    #room .room-video { opacity: 0; transition: opacity 1.2s ease; }
+    #room .room-video.is-on { opacity: 1; }
 
     #room .room-still,
     #room .room-video {
@@ -926,6 +921,14 @@
       overflow: hidden;
     }
 
+    @media (min-width: 901px) { .hero-title.is-long { font-size: 2.5rem; } .hero-title.is-long ~ .hero-desc { -webkit-line-clamp: 2; } }
+    @media (min-width: 901px) and (max-height: 800px) { .hero-copy .hero-desc { -webkit-line-clamp: 2; } }
+    .formats span { min-height: 3.6rem; padding: 0 1.15rem; font-size: 1.26rem; }
+    /* The choice and the order button share one line */
+    .hero-actions .btn-mint { padding: 0 1.5rem; }
+    .hero-actions .btn-mint svg { display: none; }
+    .reader-footer { flex-wrap: wrap; }
+    .reader-footer .row-author { flex: 1 1 auto; }
     .hero-actions {
       display: flex;
       align-items: center;
@@ -1930,7 +1933,7 @@
 <link rel="stylesheet" href="/site-menu.css" />
 <link rel="stylesheet" href="/real-books.css" />
 <link rel="stylesheet" href="/ebooks-welcome.css" />
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"urls":["/","/explore","/books","/ebooks"],"eagerness":"eager"},{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <!-- Full-bleed looping Scandinavian room video (HAVEN backdrop) -->
@@ -1940,14 +1943,14 @@
       src="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261118_005657_e8371ddf-b11f-4539-b7c2-07cd5010e4e6.png&w=1920&q=85"
       alt=""
       referrerpolicy="no-referrer"
+      fetchpriority="high"
     />
     <video
       class="room-video"
-      autoplay
       loop
       muted
       playsinline
-      poster="https://images.higgs.ai/?default=1&output=webp&url=https%3A%2F%2Fd8j0ntlcm91z4.cloudfront.net%2Fuser_38xzZboKViGWJOttwIXH07lWA1P%2Fhf_20261118_005657_e8371ddf-b11f-4539-b7c2-07cd5010e4e6.png&w=1920&q=85"
+      preload="none"
       referrerpolicy="no-referrer"
     >
       <source
@@ -1959,6 +1962,16 @@
     <div class="room-vignette"></div>
     <div class="room-dim"></div>
   </div>
+
+  <script>
+    // The room film is large, so it waits until the page and its books are in. It is skipped for data saver and reduced motion.
+    addEventListener("load", () => {
+      if (navigator.connection?.saveData || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+      const film = document.querySelector("#room .room-video");
+      film.addEventListener("playing", () => film.classList.add("is-on"), { once: true });
+      film.play().catch(() => {});
+    });
+  </script>
 
   <!-- Welcome shown first on phones -->
   <div id="welcome" aria-hidden="true">
@@ -2140,7 +2153,7 @@
             <button type="button" data-go="shelves"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>All Ebooks</button>
             <button type="button" data-go="reading"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cat-word"/></svg>Reading</button>
           </nav>
-          <button type="button" class="eb-help in-page" data-guide>How to use this page</button>
+          <button type="button" class="eb-help in-page" data-tour>Take a quick tour</button>
           <!-- The same categories as All Books -->
           <nav class="panel eb-cats" data-part="categories" aria-label="Categories">
             <h2 class="lk-line"><b>Categories</b></h2>
@@ -2153,7 +2166,7 @@
               <div class="hero-copy">
                 <div class="hero-kicker" id="heroKicker">Creation and the Heavens · 2026</div>
                 <h1 class="hero-title" id="heroTitle">Compendium of the Stars Vol. 1</h1>
-                <p class="hero-author" id="heroAuthor">Pst Kelvin Offeh-Gyimah</p>
+                <p class="hero-author" id="heroAuthor">Pastor Kelvin Offeh-Gyimah</p>
                 <p class="hero-desc" id="heroDesc"></p>
                 <div class="hero-actions">
                   <button class="btn-primary" id="heroReadBtn" type="button">
@@ -2183,7 +2196,7 @@
               <div class="hero-visual" id="heroVisual">
                 <button class="hero-peek is-prev" id="peekPrev" type="button" tabindex="-1" aria-hidden="true"><img alt="" /></button>
                 <button class="hero-peek is-next" id="peekNext" type="button" tabindex="-1" aria-hidden="true"><img alt="" /></button>
-                <div class="hero-book-3d book-3d" id="heroBookBtn" role="button" tabindex="0" aria-label="Open ebook reader">
+                <div class="hero-book-3d book-3d" id="heroBookBtn" role="button" tabindex="0" aria-label="Open this book">
                   <div class="book-spine-edge">
                     <img id="heroSpineImg" src="" alt="" />
                   </div>
@@ -2223,7 +2236,7 @@
                     <option value="title">A–Z</option>
                   </select>
                 </label>
-                <a class="see-all" href="/books">See all</a></div>
+                <button class="see-all" id="seeAll" type="button" aria-expanded="false">See all</button></div>
               </div>
               <div class="cards-scroller" id="cardsRow"></div>
             </section>
@@ -2234,9 +2247,9 @@
             <section class="panel panel-releases" data-part="new" aria-label="New Releases">
               <div class="panel-head">
                 <h2 class="panel-title">
-                  
                   <span class="lk-line"><span>New</span> <b>Releases</b></span>
                 </h2>
+                <span class="sort-wrap tabular" id="releasesCount"></span>
               </div>
               <div class="scroll-list" id="releasesList"></div>
             </section>
@@ -2255,34 +2268,42 @@
   </div>
 
   <!-- Interactive Reader Modal -->
-  <p class="eb-cosy in-room">Get cosy, relax and enjoy your book. <button type="button" class="eb-help" data-guide>How to use this page</button></p>
+  <p class="eb-cosy in-room">Get cosy, relax and enjoy your book. <button type="button" class="eb-help" data-tour>Take a quick tour</button></p>
 
-  <dialog class="eb-guide" id="guide" aria-labelledby="guideHead">
-    <button type="button" class="eb-guide-close" id="guideClose" aria-label="Close"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-    <h2 class="lk-line" id="guideHead"><span>How to use</span> <b>This Page</b></h2>
-    <ol>
-      <li>
-        <span class="show show-slide" aria-hidden="true"><i></i><i></i><i></i></span>
-        <div><h3>Slide through the books</h3><p>Slide the big book left or right, or press the arrows.</p></div>
-      </li>
-      <li>
-        <span class="show" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg></span>
-        <div><h3>Choose a category</h3><p>Pick a category to see only those books.</p><button type="button" data-categories>See the categories</button></div>
-      </li>
-      <li>
-        <span class="show" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg></span>
-        <div><h3>Read</h3><p>Press <b>Read now</b>. The books you open wait for you under Carry on Reading.</p></div>
-      </li>
-      <li>
-        <span class="show show-save" aria-hidden="true"><svg class="ico" aria-hidden="true"><use href="/icons.svg#saved"/></svg></span>
-        <div><h3>Save a book</h3><p>Press the bookmark on any book. It fills in when the book is saved. Press it again to remove it.</p><button type="button" data-shelf="saved">See my saved books</button></div>
-      </li>
-      <li>
-        <span class="show" aria-hidden="true"><svg viewBox="0 0 24 24" class="ico"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M4.900 4.900l1.400 1.400M17.700 17.700l1.400 1.400M3 12h2M19 12h2M6.300 17.700l-1.400 1.400M19.100 4.900l-1.400 1.400"/></svg></span>
-        <div><h3>Change the light</h3><p>Press <b>Light</b>, the little sun, to dim or brighten the room. Try it here:</p>
-          <label class="guide-light">Dim<input type="range" class="range-mint" id="guideLight" min="15" max="100" aria-label="Room brightness" />Bright</label></div>
-      </li>
-    </ol>
+  <!-- One book: what it is about, then read, save or order it -->
+  <dialog class="eb-book" id="bookView" aria-labelledby="bvTitle">
+    <button type="button" class="eb-back" id="bvBack"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg>Back to Ebooks</button>
+    <div class="eb-book-stand"><div class="book-3d">
+      <div class="book-spine-edge"><img id="bvSpine" alt="" /></div>
+      <div class="book-cover-face"><img id="bvCover" alt="" /></div>
+    </div></div>
+    <div class="eb-book-copy">
+      <p class="eb-book-shelf" id="bvShelf"></p>
+      <h2 id="bvTitle"></h2>
+      <p class="eb-book-by" id="bvBy"></p>
+      <div id="bvText"></div>
+      <p class="eb-book-price"><b id="bvPrice"></b> <span id="bvKind">Ebook</span></p>
+      <div class="eb-book-actions">
+        <button type="button" class="btn-primary" id="bvRead"><svg class="ico" id="bvLock" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Read now</button>
+        <button type="button" class="btn-ghost" id="bvSave" aria-pressed="false"></button>
+        <button type="button" class="btn-mint" id="bvOrder"></button>
+      </div>
+      <p class="eb-book-note" id="bvNote" role="status"></p>
+    </div>
+  </dialog>
+
+  <!-- The tour: a light on one part of the page at a time, with a few words about it -->
+  <dialog class="tour" id="tour" aria-labelledby="tourTitle" aria-describedby="tourText">
+    <div class="tour-spot" id="tourSpot"></div>
+    <div class="tour-card" id="tourCard">
+      <p class="tour-count" id="tourCount"></p>
+      <div aria-live="polite"><h2 id="tourTitle"></h2><p id="tourText"></p></div>
+      <div class="tour-buttons">
+        <button type="button" id="tourSkip">Skip tour</button>
+        <button type="button" id="tourBack">Back</button>
+        <button type="button" id="tourNext">Next</button>
+      </div>
+    </div>
   </dialog>
 
   <div class="modal-backdrop" id="readerModal" role="dialog" aria-modal="true" aria-labelledby="readerTitle">
@@ -2330,7 +2351,6 @@
         <div class="reader-body" id="readerBody"></div>
         <div class="reader-footer">
           <span class="row-author" id="readerCatLine"></span>
-          <button class="btn-mint tabular" id="readerCartBtn" type="button">Add to Order</button>
         </div>
       </div>
     </div>
@@ -2369,193 +2389,22 @@
       const PROGRESS_KEY = "pkog_ebooks_progress_v1";
       const BRIGHT_KEY = "pkog_ebooks_brightness_v1";
 
-      const BOOKS = [
-        {
-          id: "compendium",
-          title: "Compendium of the Stars Vol. 1",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Creation and the Heavens",
-          tab: "creation",
-          cover: "/books/compendium-cover.webp",
-          spine: "/books/compendium-spine.webp",
-          color: "#0d2a36",
-          price: 29.99,
-          year: "2026",
-          synopsis: "Explore the cosmic symphony orchestrated by God, the master architect of the universe. From subatomic particles to interstellar space, His fingerprints are everywhere.",
-          about: true,
-          excerpt: [
-            "“Compendium of the Stars” invites readers to explore the cosmic symphony orchestrated by God, the master architect of the universe. From subatomic particles to interstellar space, His fingerprints are everywhere.",
-            "The laws governing our reality (the speed of light, gravitational forces, and other constants) are not arbitrary; they reflect His hidden wisdom. As we delve into this celestial choreography, accidents find no place; instead, they harmonize with God’s invisible hand.",
-            "Within these pages, wonder awaits: a journey from stardust to supernovae, revealing the intentional design that underpins all."
-          ]
-        },
-        {
-          id: "star",
-          title: "The Star of Bethlehem",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Creation and the Heavens",
-          tab: "creation",
-          cover: "/books/star-cover.webp",
-          spine: "/books/star-spine.webp",
-          color: "#0e1c40",
-          price: 18.99,
-          year: "2026",
-          synopsis: "The second volume of the Compendium of the Stars keeps its eyes on one star: the Star that announced the birth of Jesus.",
-          about: true,
-          excerpt: [
-            "The second volume of the Compendium of the Stars keeps its eyes on one star: the Star that announced the birth of Jesus. Starting from what Matthew actually records, the book separates the Word from what tradition later added, and walks through how the Star can be known and its existence shown.",
-            "It then follows the evidence to its goal: the Star stands as a witness that Jesus truly lived. Written for the modern reader who wants proof as well as wonder, this book shows that the God who placed a sign in the heavens still points the way to His Son."
-          ]
-        },
-        {
-          id: "fire",
-          title: "The Fire",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Mind, Heart and Identity",
-          tab: "mind-heart",
-          cover: "/assets/aistudio/image_6166478a.webp",
-          spine: "/books/spine-fire.webp",
-          color: "#140a05",
-          price: 17.99,
-          year: "2026",
-          synopsis: "Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.",
-          excerpt: [
-            "Fire never leaves what it touches unchanged. In the forge, it separates what is fragile from what can endure weight; on the hearth, it gathers a scattered house into warmth.",
-            "These pages examine the seasons of refinement most people rush to escape—uncovering how conviction, patience, and consecrated focus turn pressure into quiet strength.",
-            "To carry living fire is not to chase noise, but to keep a steady flame that illuminates the next step even in cold weather."
-          ]
-        },
-        {
-          id: "visioned",
-          title: "The Visioned Christ by His Signified Angel",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Mysteries of the Kingdom",
-          tab: "mysteries",
-          cover: "/assets/aistudio/image_d14fb712.webp",
-          spine: "/books/spine-visioned.webp",
-          color: "#c5aa6d",
-          price: 24.99,
-          year: "2026",
-          synopsis: "A radiant revelation of Christ beheld through heavenly light and angelic witness.",
-          excerpt: [
-            "Vision reshapes language. When the veil lifts, ordinary verbs stretch to describe brightness, voice, and presence beyond familiar borders.",
-            "Walking patiently through symbolic imagery and reverent witness, this book unfolds the unveiling of Christ not as an obscure puzzle, but as a living portrait meant to steady the heart.",
-            "Where fear expects shadow, revelation brings clarity—inviting every reader to behold majesty without losing intimacy."
-          ]
-        },
-        {
-          id: "chosen",
-          title: "Chosen Words",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "The Word and Its World",
-          tab: "word",
-          cover: "/books/chosen-cover.webp",
-          spine: "/books/chosen-spine.webp",
-          color: "#2a1014",
-          price: 21.99,
-          year: "2026",
-          synopsis: "God did not choose His words at random. Chosen Words explains how the words of the Bible were chosen, the Hebraic idioms hidden in familiar verses, and the customs that give them meaning.",
-          about: true,
-          excerpt: [
-            "God did not choose His words at random. Behind the language of Scripture stand a people, a culture and a way of speaking that shaped what the first readers heard.",
-            "Chosen Words opens that world to everyday believers. It explains how the words of the Bible were chosen, the Hebraic idioms hidden in familiar verses, and the customs that give them meaning.",
-            "Passages read for years suddenly come alive, and readers learn to hear the Bible as it was first heard. Written in plain language with the King James Version as its base, this large study is a companion for a lifetime of reading."
-          ]
-        },
-        {
-          id: "lingering",
-          title: "The Biblical Perspective of the Continents of the World",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Creation and the Heavens",
-          tab: "creation",
-          cover: "/books/continents-cover.webp",
-          spine: "/books/continents-spine.webp",
-          color: "#0c2f42",
-          price: 26.99,
-          year: "2026",
-          synopsis: "How does God see the nations? In seven chapters, one for each continent, Pastor Kelvin teaches what the Word says about the lands and peoples of the earth and their place in God’s plan.",
-          about: true,
-          excerpt: [
-            "How does God see the nations? In seven chapters, one for each continent, Pastor Kelvin teaches what the Word says about the lands and peoples of the earth and their place in God’s plan.",
-            "Written as a teaching spoken to the reader, mainly from the King James Version, it is for new believers, church members, study groups and every reader who wants to see the world through God’s eyes and pray for the nations with understanding."
-          ]
-        },
-        {
-          id: "creatures",
-          title: "Living Creatures",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Creation and the Heavens",
-          tab: "creation",
-          cover: "/books/creatures-cover.webp",
-          spine: "/books/creatures-spine.webp",
-          color: "#c8431f",
-          price: 22.99,
-          year: "2026",
-          synopsis: "From the creatures of the field to the four living creatures around God’s throne, this book shows what Scripture teaches about the living things God made.",
-          about: true,
-          excerpt: [
-            "From the creatures of the field to the four living creatures around God’s throne, this book shows what Scripture teaches about the living things God made. All creation waits for the manifestation of the sons of God, and believers are called to treat God’s creatures with care.",
-            "Pastor Kelvin teaches what animals are, how they relate to their Maker, and how to keep pets at home in a way that honours God, including his own story with his dog, Ahava. The book then lifts the reader’s eyes to the lion, the ox, the man and the eagle before the throne: their meaning, their prophetic importance and what they show about the ministry of Christ."
-          ]
-        },
-        {
-          id: "numbers",
-          title: "The Book of Numbers",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "The Word and Its World",
-          tab: "word",
-          cover: "/assets/aistudio/image_5e1a182f.webp",
-          spine: "/books/spine-numbers.webp",
-          color: "#a48c60",
-          price: 19.99,
-          year: "2026",
-          synopsis: "A journey through sacred pattern, order, and revelation illuminated across ancient desert camps.",
-          excerpt: [
-            "Readers often skim past census lists and camp arrangements, assuming the desert chapters hold only dry arithmetic. Look again, and a living architecture emerges.",
-            "In this study, every boundary, order of march, and trumpet call speaks to stewardship during seasons of transition—when a people are no longer where they were, yet not quite home.",
-            "Structure in the wilderness is not confinement; it is how a caravan survives the journey intact."
-          ]
-        },
-        {
-          id: "fueling",
-          title: "Fueling Your Desires",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Mind, Heart and Identity",
-          tab: "mind-heart",
-          cover: "/assets/aistudio/image_8e274185.webp",
-          spine: "/books/spine-fueling.webp",
-          color: "#8f2509",
-          price: 19.50,
-          year: "2026",
-          synopsis: "Ignite your passion and pursue God's purpose with steadfast focus and living fire.",
-          excerpt: [
-            "Desire is the engine beneath every enduring pursuit. Left unexamined, it scatters energy in a dozen directions; aligned with calling, it turns ordinary mornings into steady momentum.",
-            "Here we unpack how daily attention, honest reflection, and disciplined habits nourish healthy ambition without burning out the soul.",
-            "What you feed consistently is what eventually leads your calendar."
-          ]
-        },
-        {
-          id: "women",
-          title: "Women and the Work of the Ministry",
-          author: "Pst Kelvin Offeh-Gyimah",
-          category: "Character and Leadership",
-          tab: "leadership",
-          cover: "/assets/aistudio/image_1658ea44.webp",
-          spine: "/books/spine-women.webp",
-          color: "#4a1c5e",
-          price: 20.99,
-          year: "2026",
-          synopsis: "A reflection on calling, devotion, and the enduring work of women in the ministry.",
-          excerpt: [
-            "Across every turning point of Scripture, women stand at the threshold with courage, insight, and steadfast service—often carrying the promise forward before others recognize its hour.",
-            "This thoughtful volume examines honor, calling, and shared stewardship, equipping both leaders and communities to cultivate spaces where gifts flourish without hesitation.",
-            "Purpose is measured not by title, but by faithfulness to the work entrusted to your hands."
-          ]
-        }
-      ];
-
-      // Categories, their order and icons come from the same list as All Books
-      const CATEGORIES = window.PKOG.CATEGORIES;
+      // The same list, categories and icons as All Books and Explore
+      const { SHEET, CATEGORIES, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns } = window.PKOG;
+      const BOOKS = window.PKOG.BOOKS.map((b) => ({
+        id: b.id,
+        title: b.title,
+        author: b.romaji,
+        category: CATEGORIES[b.catIdx].name,
+        tab: CATEGORIES[b.catIdx].id,
+        cover: SHEET[`cover_${b.assetKey}`][0],
+        spine: SHEET[`spine_${b.assetKey}`][0],
+        price: priceOf(b.id, "ebook"), // empty until the book can be ordered
+        year: b.year,
+        released: b.released,
+        synopsis: b.synopsis,
+        about: b.about || b.synopsis,
+      }));
       const TAB_LABELS = { all: "All Ebooks", saved: "Saved Ebooks" };
       CATEGORIES.forEach((c) => { TAB_LABELS[c.id] = c.name; });
       const shelfRank = (b) => CATEGORIES.findIndex((c) => c.id === b.tab);
@@ -2563,6 +2412,7 @@
       // Persistent State
       let state = {
         tab: "all",
+        all: false, // "See all" is open
         search: "",
         sort: "category",
         featuredId: null,
@@ -2601,7 +2451,7 @@
 
         const cart = loadJSON(CART_KEY, []);
         state.cart = Array.isArray(cart)
-          ? cart.filter((it) => it && BOOKS.some((b) => b.id === it.id) && it.qty > 0)
+          ? cart.filter((it) => it && linePrice(it) && it.qty > 0)
           : [];
 
         const bright = Number(loadJSON(BRIGHT_KEY, 82));
@@ -2610,7 +2460,8 @@
         }
       }
 
-      const money = (v) => `$${Number(v || 0).toFixed(2)}`;
+      const money = (v) => (v === null ? "Coming soon" : `$${Number(v || 0).toFixed(2)}`);
+      const $ = (id) => document.getElementById(id);
       const byId = (id) => BOOKS.find((b) => b.id === id) || BOOKS[0];
 
       // Toast
@@ -2639,9 +2490,9 @@
         if (announce) showToast(`Room light set to ${clamped}%`);
       }
 
-      // New Releases: the newest books, whatever category or order is chosen
+      // New Releases: every book, newest first, with the ones still coming at the end
       const newest = () => [...BOOKS]
-        .sort((a, b) => String(b.released || b.year).localeCompare(String(a.released || a.year))).slice(0, 5);
+        .sort((a, b) => !a.price - !b.price || String(b.released || b.year).localeCompare(String(a.released || a.year)));
 
       // Filter + Sort
       function getFilteredBooks() {
@@ -2689,9 +2540,9 @@
         const hero = document.getElementById("heroCard");
 
         const paint = () => {
-          hero.style.setProperty("--hero-tint", book.color);
           document.getElementById("heroKicker").textContent = `${book.category} · ${book.year}`;
           document.getElementById("heroTitle").textContent = book.title;
+          document.getElementById("heroTitle").classList.toggle("is-long", book.title.length > 44);
           document.getElementById("heroAuthor").textContent = book.author;
           document.getElementById("heroDesc").textContent = book.synopsis;
           document.getElementById("heroCoverImg").src = book.cover;
@@ -2703,7 +2554,9 @@
           document.querySelector("#peekNext img").src = near(1);
           document.getElementById("heroVisual").classList.toggle("is-single", pool.length < 3);
           document.getElementById("heroCard").classList.toggle("is-only", pool.length < 2);
-          document.getElementById("heroCartText").textContent = `Add to order · ${money(book.price)}`;
+          document.getElementById("heroCartText").textContent = book.price ? `Add to order · ${money(book.price)}` : "Coming soon";
+          document.getElementById("heroCartBtn").disabled = !book.price;
+          document.getElementById("heroReadBtn").hidden = !book.price;
 
           const saved = state.savedIds.includes(book.id);
           const saveBtn = document.getElementById("heroSaveBtn");
@@ -2727,6 +2580,7 @@
       // Render New Releases List (Left Top)
       function renderReleases() {
         const container = document.getElementById("releasesList");
+        document.getElementById("releasesCount").textContent = `${BOOKS.length} books`;
         container.innerHTML = newest()
           .map((b) => {
             const saved = state.savedIds.includes(b.id);
@@ -2750,13 +2604,13 @@
       // Render Continue Reading List (Left Bottom)
       function renderContinue() {
         const entries = Object.entries(state.progress)
-          .filter(([id, pct]) => BOOKS.some((b) => b.id === id) && pct > 0)
+          .filter(([id, pct]) => BOOKS.some((b) => b.id === id) && owns(id) && pct > 0)
           .sort((a, b) => b[1] - a[1]);
 
         document.getElementById("continueCount").textContent = entries.length ? `${entries.length} ${entries.length === 1 ? "book" : "books"}` : "";
         const container = document.getElementById("continueList");
         if (!entries.length) {
-          container.innerHTML = `<div class="row-author" style="padding:1rem .4rem;">Books you open will wait here at the page you reached.</div>`;
+          container.innerHTML = `<div class="row-author" style="padding:1rem .4rem;">Books you buy will wait here, at the page you reached.</div>`;
           return;
         }
 
@@ -2787,6 +2641,22 @@
         document.getElementById("shelfHeading").innerHTML = `<span class="lk-line">${words.length ? `<span>${words.join(" ")}</span> ` : ""}<b>${last}</b></span>`;
         document.getElementById("shelfCount").textContent = `${list.length} ${list.length === 1 ? "title" : "titles"}`;
         const row = document.getElementById("cardsRow");
+        const more = document.getElementById("seeAll");
+        more.textContent = state.all ? "Show less" : "See all";
+        more.setAttribute("aria-expanded", String(state.all));
+
+        // "See all": every category under its own icon, with the titles still on their way
+        const searching = !!state.search.trim();
+        if (state.all && (list.length || !searching)) {
+          row.innerHTML = CATEGORIES.filter((c) => state.tab === "all" || c.id === state.tab).map((c) => {
+            const books = list.filter((b) => b.tab === c.id);
+            if (searching && !books.length) return "";
+            return `<h3 class="shelf-name"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cat-${c.icon}"/></svg>${c.name}</h3>` +
+              books.map(card).join("") +
+              (searching || !coming(c).length ? "" : `<p class="shelf-coming"><b>${books.length ? "Also on the way" : "On the way"}</b> ${coming(c).map((b) => b.title).join(" · ")}</p>`);
+          }).join("");
+          return;
+        }
 
         if (!list.length) {
           const shelf = !state.search.trim() && CATEGORIES.find((c) => c.id === state.tab);
@@ -2805,12 +2675,11 @@
             </div>
           `;
           document.getElementById("resetFilterBtn").addEventListener("click", () => {
-            state.tab = "all";
             state.search = "";
             document.getElementById("searchInput").value = "";
             document.getElementById("searchClear").classList.remove("is-visible");
-            syncTabUI();
             renderAll(true);
+            visit({ tab: "all" });
           });
           return;
         }
@@ -2819,11 +2688,20 @@
         const byShelf = state.tab === "all" && state.sort === "category" && !state.search.trim();
         row.innerHTML = list
           .map((b, i) => {
-            const shelfName = byShelf && b.tab !== list[i - 1]?.tab ? `<h3 class="shelf-name">${b.category}</h3>` : "";
+            const shelfName = byShelf && b.tab !== list[i - 1]?.tab ? `<h3 class="shelf-name"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cat-${CATEGORIES[shelfRank(b)].icon}"/></svg>${b.category}</h3>` : "";
+            return shelfName + card(b);
+          })
+          .join("");
+      }
+
+      // Titles of a category that are not on the shelf yet
+      const coming = (c) => c.books.filter((x) => !BOOKS.some((b) => b.title === x.title));
+
+      function card(b) {
             const saved = state.savedIds.includes(b.id);
             const isFeat = b.id === state.featuredId;
-            return `${shelfName}
-              <article class="ebook-card ${isFeat ? "is-featured" : ""}" data-select="${b.id}" style="--card-tint:${b.color}">
+            return `
+              <article class="ebook-card ${isFeat ? "is-featured" : ""}" data-select="${b.id}" role="button" tabindex="0" aria-label="${b.title}">
                 <div class="card-book-stage">
                   <div class="card-book-3d book-3d">
                     <div class="book-spine-edge"><img src="${b.spine}" alt="" loading="lazy" /></div>
@@ -2833,7 +2711,7 @@
                 <div class="card-footer">
                   <div class="card-info">
                     <h3 class="card-title">${b.title}</h3>
-                    <p class="card-sub tabular">${b.author.replace("Pst ", "")} · ${money(b.price)}</p>
+                    <p class="card-sub tabular">${b.author.replace("Pastor ", "")} · ${money(b.price)}</p>
                   </div>
                   <button class="card-bm ${saved ? "is-saved" : ""}" type="button" data-bm="${b.id}" aria-label="${saved ? "Unsave" : "Save"} ${b.title}">
                     ${bookmarkIcon(saved)}
@@ -2841,8 +2719,6 @@
                 </div>
               </article>
             `;
-          })
-          .join("");
       }
 
       function syncBadges() {
@@ -2868,10 +2744,53 @@
         document.getElementById("railSaved").classList.toggle("is-active", state.tab === "saved");
       }
 
-      function pickShelf(id) {
-        state.tab = id;
+      /* ---------- Moving around, so the Back button goes one step back within Ebooks ----------
+         "at" is what is open now. Each step is kept in the browser's history. */
+      const HOME = { tab: "all", all: false, book: null, read: null, cart: false, menu: false, tour: false };
+      let at = { ...HOME }, depth = 0;
+      const address = (v) => (v.book ? `/ebooks?book=${v.book}` : v.read ? `/ebooks?read=${v.read}` : "/ebooks");
+
+      function show(next) {
+        const animate = next.tab !== at.tab;
+        at = { ...HOME, ...next };
+        if (at.read && !owns(at.read)) at = { ...at, book: at.read, read: null };
+        state.tab = at.tab;
+        state.all = at.all;
+        if (at.book || at.read) state.featuredId = at.book || at.read;
         syncTabUI();
-        renderAll(true);
+        renderAll(animate);
+        for (const [id, open] of [["bookView", at.book], ["siteMenu", at.menu], ["tour", at.tour]]) {
+          const box = document.getElementById(id);
+          if (open && id === "bookView") paintBook(at.book);
+          if (open && !box.open) box.showModal();
+          else if (!open && box.open) box.close();
+        }
+        if (at.tour) startTour();
+        if (at.read) openReader(at.read); else closeReader();
+        if (at.cart) openCart(); else closeCart();
+      }
+      function visit(changes) {
+        const next = { ...at, ...changes };
+        if (Object.keys(HOME).every((k) => next[k] === at[k])) return;
+        // Choosing something in the menu takes the menu's place, so Back does not reopen it
+        const swap = at.menu && !next.menu;
+        if (!swap) depth += 1;
+        history[swap ? "replaceState" : "pushState"]({ ebooks: next, depth }, "", address(next));
+        show(next);
+      }
+      function leave() {
+        if (depth > 0) return history.back();
+        history.replaceState({ ebooks: HOME, depth }, "", "/ebooks");
+        show(HOME);
+      }
+      addEventListener("popstate", (e) => {
+        depth = e.state?.depth || 0;
+        show(e.state?.ebooks || HOME);
+      });
+
+      function pickShelf(id) {
+        visit({ tab: id, all: id === "all" || (id !== "saved" && at.all), menu: false });
+        document.getElementById("cardsRow").scrollTo(0, 0);
         goTo("shelves");
       }
 
@@ -2879,6 +2798,7 @@
         const list = getFilteredBooks();
         if (!list.some((b) => b.id === state.featuredId)) state.featuredId = (list[0] || byId(state.featuredId)).id;
         document.getElementById("mainWindow").classList.toggle("is-searching", !!state.search.trim());
+        document.getElementById("mainWindow").classList.toggle("is-all", state.all);
         renderReleases();
         renderCardsRow(list);
         renderContinue();
@@ -2900,19 +2820,53 @@
         saveJSON(SAVED_KEY, state.savedIds);
         renderAll(false);
         if (state.readerId === id) updateReaderSaveBtn();
+        if (at.book === id) paintSave(id);
       }
 
       // Cart Functions (shared with /explore)
       function addToCart(id) {
         const book = byId(id);
         state.orderReceipt = null;
-        const found = state.cart.find((it) => it.id === id);
-        if (found) found.qty += 1;
-        else state.cart.push({ id, qty: 1 });
+        const added = addLine(state.cart, id, "ebook");
         saveJSON(CART_KEY, state.cart);
         syncBadges();
         renderCart();
-        showToast(`Added “${book.title}” to Order`);
+        const words = added ? `Added “${book.title}” to your order` : `“${book.title}” is already in your order`;
+        if (at.book) bookNote(words, true); else showToast(words);
+      }
+
+      /* ---------- One book ---------- */
+      function bookNote(words, order) {
+        $("bvNote").innerHTML = words ? `${words}. ${order ? '<button type="button" id="bvSeeOrder">See my order</button>' : ""}` : "";
+        if (words) $("bvNote").scrollIntoView({ block: "end" }); // on phones the note sits below the buttons
+      }
+      function paintSave(id) {
+        const saved = state.savedIds.includes(id);
+        $("bvSave").innerHTML = bookmarkIcon(saved) + (saved ? "Saved" : "Save");
+        $("bvSave").setAttribute("aria-pressed", String(saved));
+      }
+      function paintBook(id) {
+        const b = byId(id);
+        $("bvCover").src = b.cover;
+        $("bvCover").alt = b.title;
+        $("bvSpine").src = b.spine;
+        $("bvShelf").textContent = b.category;
+        $("bvTitle").textContent = b.title;
+        $("bvBy").textContent = `${b.author}, ${b.year}`;
+        $("bvText").innerHTML = `<p>${b.about}</p>`;
+        $("bvPrice").textContent = money(b.price);
+        $("bvKind").hidden = $("bvRead").hidden = !b.price;
+        $("bvLock").style.display = owns(id) ? "none" : "";
+        $("bvOrder").hidden = !b.price || owns(id);
+        $("bvOrder").textContent = "Add to order";
+        bookNote("");
+        paintSave(id);
+      }
+      // Reading opens only for people who bought the book; everyone else is shown how to get it
+      function read(id) {
+        if (owns(id)) return visit({ read: id, book: null });
+        visit({ book: id });
+        bookNote("This book opens for reading once you have bought it. Press “Add to order” to get it");
       }
 
       function renderCart() {
@@ -2932,7 +2886,7 @@
         }
 
         if (!state.cart.length) {
-          container.innerHTML = `<div class="empty-state" style="padding:3rem 1.4rem;"><h3>Your order bag is empty</h3><p>Add any PKOG ebook or edition from the showcase to begin an order.</p></div>`;
+          container.innerHTML = `<div class="empty-state" style="padding:3rem 1.4rem;"><h3>Your order bag is empty</h3><p>Open any book and press “Add to order”.</p></div>`;
           footer.style.display = "none";
           return;
         }
@@ -2942,23 +2896,24 @@
         container.innerHTML = state.cart
           .map((it) => {
             const b = byId(it.id);
-            const line = b.price * it.qty;
+            const line = linePrice(it) * it.qty;
+            const key = lineKey(it);
             subtotal += line;
             return `
               <div class="cart-row">
                 <div class="thumb-cover"><img src="${b.cover}" alt="${b.title}" /></div>
                 <div class="row-copy">
                   <span class="row-title">${b.title}</span>
-                  <span class="row-author">${money(b.price)} each</span>
-                  <div class="qty-ctrl">
-                    <button class="qty-btn" type="button" data-qty-dec="${b.id}" aria-label="Decrease quantity">−</button>
+                  <span class="row-author">${FORMATS[formatOf(it)]}, ${money(linePrice(it))}</span>
+                  <div class="qty-ctrl"${formatOf(it) === "ebook" ? " hidden" : ""}>
+                    <button class="qty-btn" type="button" data-qty-dec="${key}" aria-label="Decrease quantity">−</button>
                     <span class="tabular" style="font-size:1.2rem;font-weight:600;min-width:1.8rem;text-align:center;">${it.qty}</span>
-                    <button class="qty-btn" type="button" data-qty-inc="${b.id}" aria-label="Increase quantity">+</button>
+                    <button class="qty-btn" type="button" data-qty-inc="${key}" aria-label="Increase quantity">+</button>
                   </div>
                 </div>
                 <div>
                   <div class="cart-price tabular">${money(line)}</div>
-                  <button class="remove-link" type="button" data-qty-rem="${b.id}">Remove</button>
+                  <button class="remove-link" type="button" data-qty-rem="${key}">Remove</button>
                 </div>
               </div>
             `;
@@ -3001,18 +2956,18 @@
         document.getElementById("readerSpineImg").src = b.spine;
         document.getElementById("readerTitle").textContent = b.title;
         document.getElementById("readerAuthor").textContent = b.author;
-        document.getElementById("readerKicker").textContent = `Reading Preview · ${b.category}`;
+        document.getElementById("readerKicker").textContent = b.category;
         document.getElementById("readerCatLine").textContent = `${b.category} · ${b.year}`;
-        document.getElementById("readerCartBtn").textContent = `Add to order · ${money(b.price)}`;
         document.getElementById("readerProgSlider").value = pct;
         document.getElementById("readerProgVal").textContent = `${pct}%`;
 
         const body = document.getElementById("readerBody");
         body.style.setProperty("--reader-size", `${state.readerFontRem}rem`);
-        body.innerHTML = `<h2>${b.about ? "About the book" : `Chapter I — ${b.title}`}</h2>${b.excerpt.map((p) => `<p>${p}</p>`).join("")}`;
+        // The pages themselves will come from the account a reader signs in to, never from this public file
+        body.innerHTML = `<h2>${b.title}</h2><p>Your book is on its way to this page.</p>`;
 
         updateReaderSaveBtn();
-        renderAll(false);
+        renderContinue();
         document.getElementById("readerModal").classList.add("is-open");
       }
 
@@ -3021,15 +2976,15 @@
         state.readerId = null;
       }
 
-      // Move to a part of the page and light it up for a moment
+      // Move to a part of the page and keep a clear border around it, and around its button
       function goTo(part) {
+        // "See all" puts the other parts away, so come back to them first
+        if (at.all && part !== "shelves" && part !== "categories") visit({ tab: "all", all: false });
         const el = document.querySelector(`[data-part="${part}"]`);
         const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (innerWidth <= 900) el.scrollIntoView({ behavior: calm ? "auto" : "smooth", block: "start" });
-        el.classList.remove("is-found");
-        void el.offsetWidth;
-        el.classList.add("is-found");
-        setTimeout(() => el.classList.remove("is-found"), 1800);
+        document.querySelectorAll("[data-part]").forEach((x) => x.classList.toggle("is-chosen", x === el));
+        document.querySelectorAll(".eb-jump button").forEach((x) => x.setAttribute("aria-current", String((x.dataset.go || "categories") === part)));
       }
 
       // Wire Events
@@ -3047,16 +3002,36 @@
       const calm = matchMedia("(prefers-reduced-motion: reduce)");
       // Change the book at once, then let it glide in: quick taps are never lost
       function slideHero(dir) {
-        const visual = document.getElementById("heroVisual");
+        const visual = $("heroVisual"), copy = document.querySelector(".hero-copy");
+        const front = $("heroBookBtn"), left = $("peekPrev"), right = $("peekNext");
+        const place = (el) => { const r = el.getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2, h: r.height }; };
+        const was = new Map([front, left, right].map((el) => [el, place(el)]));
         visual.style.translate = "";
-        if (document.getElementById("heroCard").classList.contains("is-only")) return;
+        if ($("heroCard").classList.contains("is-only")) return;
         stepHero(dir);
         if (calm.matches) return;
-        [visual, document.querySelector(".hero-copy")].forEach((el, i) => {
-          el.getAnimations().forEach((a) => a.cancel());
-          el.animate([{ translate: `${dir * (i ? 24 : 110)}px`, opacity: .25 }, { translate: "0px", opacity: 1 }],
-            { duration: 340, easing: "cubic-bezier(.2, .8, .2, 1)" });
-        });
+        for (const el of [visual, copy, front, left, right]) el.getAnimations().forEach((a) => a.cancel());
+        copy.animate([{ translate: `${dir * 24}px`, opacity: .25 }, { translate: "0px", opacity: 1 }], { duration: 420, easing: "cubic-bezier(.2, .8, .2, 1)" });
+
+        // The books change places: the waiting one comes forward to the front, the front one steps back to the side
+        const timing = { duration: 620, easing: "cubic-bezier(.3, .7, .2, 1)" };
+        const [from, to] = dir > 0 ? [right, left] : [left, right];
+        const now = place(front);
+        if (!was.get(from).h) {
+          front.animate([{ translate: `${dir * 90}px`, scale: .7, opacity: .2 }, { translate: "0px", scale: 1, opacity: 1 }], timing);
+          return;
+        }
+        const a = was.get(from), b = was.get(front), side = place(to);
+        front.animate([
+          { translate: `${a.x - now.x}px ${a.y - now.y}px`, scale: a.h / now.h, opacity: .8 },
+          { scale: 1.08, opacity: 1, offset: .6 },
+          { translate: "0px 0px", scale: 1, opacity: 1 },
+        ], timing);
+        to.animate([
+          { translate: `${b.x - side.x}px calc(-50% + ${b.y - side.y}px)`, scale: b.h / side.h, opacity: 1 },
+          { translate: "0px -50%", scale: 1, opacity: .72 },
+        ], timing);
+        from.animate([{ scale: .75, opacity: 0 }, { scale: 1, opacity: .72 }], { ...timing, delay: 160, fill: "backwards" });
       }
 
       // Slide with a finger or the mouse; moving up and down still scrolls the page
@@ -3088,9 +3063,8 @@
       function wireEvents() {
         // Rail Discover / Saved / Light
         document.getElementById("railDiscover").addEventListener("click", () => {
-          state.tab = "all";
-          syncTabUI();
-          renderAll(true);
+          visit({ tab: "all", all: false });
+          goTo("slider");
         });
         document.getElementById("railSaved").addEventListener("click", () => pickShelf("saved"));
 
@@ -3141,12 +3115,12 @@
         for (const id of ["heroPrev", "peekPrev"]) document.getElementById(id).addEventListener("click", () => slideHero(-1));
         for (const id of ["heroNext", "peekNext"]) document.getElementById(id).addEventListener("click", () => slideHero(1));
         wireSlide();
-        document.getElementById("heroReadBtn").addEventListener("click", () => openReader(state.featuredId));
-        document.getElementById("heroBookBtn").addEventListener("click", () => openReader(state.featuredId));
+        document.getElementById("heroReadBtn").addEventListener("click", () => read(state.featuredId));
+        document.getElementById("heroBookBtn").addEventListener("click", () => visit({ book: state.featuredId }));
         document.getElementById("heroBookBtn").addEventListener("keydown", (e) => {
           if (e.key === "Enter" || e.key === " ") {
             e.preventDefault();
-            openReader(state.featuredId);
+            visit({ book: state.featuredId });
           }
         });
         document.getElementById("heroSaveBtn").addEventListener("click", () => toggleSave(state.featuredId));
@@ -3163,32 +3137,40 @@
           const rd = e.target.closest("[data-read]");
           if (rd) {
             e.stopPropagation();
-            openReader(rd.dataset.read);
+            read(rd.dataset.read);
             return;
           }
           const sel = e.target.closest("[data-select]");
-          if (sel) {
-            const id = sel.dataset.select;
-            if (state.featuredId !== id) {
-              state.featuredId = id;
-              renderAll(true);
-              if (innerWidth <= 900) goTo("slider");
-            } else {
-              openReader(id);
-            }
-          }
+          if (sel) visit({ book: sel.dataset.select });
+        });
+        document.getElementById("mainWindow").addEventListener("keydown", (e) => {
+          if ((e.key !== "Enter" && e.key !== " ") || !e.target.matches("[data-select]")) return;
+          e.preventDefault();
+          visit({ book: e.target.dataset.select });
+        });
+        document.getElementById("seeAll").addEventListener("click", () => {
+          visit({ all: !at.all });
+          document.getElementById("cardsRow").scrollTo(0, 0);
+          goTo("shelves");
         });
 
+        // One book
+        $("bvBack").addEventListener("click", leave);
+        $("bvRead").addEventListener("click", () => read(at.book));
+        $("bvSave").addEventListener("click", () => toggleSave(at.book));
+        $("bvOrder").addEventListener("click", () => addToCart(at.book));
+        $("bvNote").addEventListener("click", (e) => { if (e.target.id === "bvSeeOrder") visit({ book: null, cart: true }); });
+        $("bookView").addEventListener("click", (e) => { if (e.target.id === "bookView") leave(); });
+        // Closed with the Escape key
+        for (const [id, key] of [["bookView", "book"], ["siteMenu", "menu"], ["tour", "tour"]]) $(id).addEventListener("close", () => { if (at[key]) leave(); });
+
         // Reader Modal Controls
-        document.getElementById("readerCloseBtn").addEventListener("click", closeReader);
+        document.getElementById("readerCloseBtn").addEventListener("click", leave);
         document.getElementById("readerModal").addEventListener("click", (e) => {
-          if (e.target.id === "readerModal") closeReader();
+          if (e.target.id === "readerModal") leave();
         });
         document.getElementById("readerSaveBtn").addEventListener("click", () => {
           if (state.readerId) toggleSave(state.readerId);
-        });
-        document.getElementById("readerCartBtn").addEventListener("click", () => {
-          if (state.readerId) addToCart(state.readerId);
         });
         document.getElementById("fontIncBtn").addEventListener("click", () => {
           state.readerFontRem = Math.min(2.15, +(state.readerFontRem + 0.14).toFixed(2));
@@ -3217,24 +3199,24 @@
         });
 
         // Cart Drawer Controls
-        document.getElementById("cartTrigger").addEventListener("click", openCart);
-        document.getElementById("cartCloseBtn").addEventListener("click", closeCart);
-        document.getElementById("cartBackdrop").addEventListener("click", closeCart);
+        document.getElementById("cartTrigger").addEventListener("click", () => visit({ cart: true }));
+        document.getElementById("cartCloseBtn").addEventListener("click", leave);
+        document.getElementById("cartBackdrop").addEventListener("click", leave);
         document.getElementById("cartItems").addEventListener("click", (e) => {
           const dec = e.target.closest("[data-qty-dec]");
           const inc = e.target.closest("[data-qty-inc]");
           const rem = e.target.closest("[data-qty-rem]");
           if (dec) {
-            const it = state.cart.find((x) => x.id === dec.dataset.qtyDec);
+            const it = state.cart.find((x) => lineKey(x) === dec.dataset.qtyDec);
             if (it) {
               it.qty -= 1;
-              if (it.qty <= 0) state.cart = state.cart.filter((x) => x.id !== it.id);
+              if (it.qty <= 0) state.cart = state.cart.filter((x) => x !== it);
             }
           } else if (inc) {
-            const it = state.cart.find((x) => x.id === inc.dataset.qtyInc);
+            const it = state.cart.find((x) => lineKey(x) === inc.dataset.qtyInc);
             if (it) it.qty += 1;
           } else if (rem) {
-            state.cart = state.cart.filter((x) => x.id !== rem.dataset.qtyRem);
+            state.cart = state.cart.filter((x) => lineKey(x) !== rem.dataset.qtyRem);
           } else {
             return;
           }
@@ -3245,7 +3227,7 @@
 
         document.getElementById("checkoutBtn").addEventListener("click", () => {
           if (!state.cart.length) return;
-          const total = state.cart.reduce((s, it) => s + byId(it.id).price * it.qty, 0);
+          const total = state.cart.reduce((s, it) => s + linePrice(it) * it.qty, 0);
           const count = state.cart.reduce((s, it) => s + it.qty, 0);
           const ref = `PKOG-${Math.floor(100000 + Math.random() * 899999)}`;
           state.orderReceipt = { ref, count, total };
@@ -3259,10 +3241,9 @@
         // Keyboard shortcuts
         window.addEventListener("keydown", (e) => {
           if (e.key === "Escape") {
-            closeReader();
-            closeCart();
+            if (at.read || at.cart) leave();
             lightPop.classList.remove("is-open");
-          } else if (!state.readerId && document.activeElement !== searchInput) {
+          } else if (!state.readerId && !state.all && document.activeElement !== searchInput) {
             if (document.querySelector("dialog[open]") || e.target.matches("input, select")) return;
             if (e.key === "ArrowRight") slideHero(1);
             else if (e.key === "ArrowLeft") slideHero(-1);
@@ -3281,7 +3262,7 @@
         let tx = 0, ty = 0, rx = 0, ry = 0;
 
         window.addEventListener("pointermove", (e) => {
-          if (small()) return;
+          if (small() || at.tour) return;
           const nx = (e.clientX / window.innerWidth) * 2 - 1;
           const ny = (e.clientY / window.innerHeight) * 2 - 1;
           ty = nx * 2.4;
@@ -3317,50 +3298,95 @@
       applyBrightness(state.brightness, false);
       wireEvents();
       syncTabUI();
-      renderAll(false);
       initParallax();
 
-      const guide = document.getElementById("guide");
-      const guideLight = document.getElementById("guideLight");
-      guideLight.addEventListener("input", () => applyBrightness(guideLight.value));
       document.addEventListener("click", (e) => {
-        if (e.target.closest("[data-guide]")) {
-          guideLight.value = state.brightness;
-          return guide.showModal();
-        }
+        if (e.target.closest("[data-tour]")) return visit({ ...HOME, tour: true });
         // Small screens keep the categories in the side menu, wide ones show them beside the books
         if (e.target.closest("[data-categories]")) {
-          guide.close();
           if (innerWidth > 900) return goTo("categories");
-          openMenu();
+          visit({ menu: true });
           const head = document.getElementById("menuShelves");
           siteMenu.scrollTop += head.getBoundingClientRect().top - siteMenu.getBoundingClientRect().top - 18;
           return;
         }
         const shelf = e.target.closest("[data-shelf]");
-        if (shelf) {
-          guide.close();
-          siteMenu.close();
-          return pickShelf(shelf.dataset.shelf);
-        }
+        if (shelf) return pickShelf(shelf.dataset.shelf);
         const go = e.target.closest("[data-go]");
-        if (go) { guide.close(); goTo(go.dataset.go); }
+        if (go) goTo(go.dataset.go);
       });
-      document.getElementById("guideClose").addEventListener("click", () => guide.close());
-      guide.addEventListener("click", (e) => { if (e.target === guide) guide.close(); });
 
       const siteMenu = document.getElementById("siteMenu");
-      const openMenu = () => {
-        siteMenu.showModal();
-      };
-      document.getElementById("railMenu").addEventListener("click", openMenu);
-      document.getElementById("menuOpen").addEventListener("click", openMenu);
-      document.getElementById("siteMenuClose").addEventListener("click", () => siteMenu.close());
-      siteMenu.addEventListener("click", (e) => { if (e.target === siteMenu) siteMenu.close(); });
+      for (const id of ["railMenu", "menuOpen"]) document.getElementById(id).addEventListener("click", () => visit({ menu: true }));
+      document.getElementById("siteMenuClose").addEventListener("click", leave);
+      siteMenu.addEventListener("click", (e) => { if (e.target === siteMenu) leave(); });
+      // Coming back from another page that was opened from the menu
+      addEventListener("pageshow", (e) => { if (e.persisted && at.menu) leave(); });
 
-      // "Read a sample" and "Continue reading" links from All Books
-      const wanted = new URLSearchParams(location.search).get("read");
-      if (BOOKS.some((b) => b.id === wanted)) openReader(wanted);
+      /* ---------- The tour ---------- */
+      const wide = () => innerWidth > 900;
+      const TOUR = [
+        ['[data-part="slider"]', "Choose a book", "Slide the book left or right, or press the arrows. Press the book to open it and see what it is about."],
+        [() => (wide() ? '[data-part="categories"]' : ".eb-jump [data-categories]"), "Categories", "Every book has its own category. Choose one to see only those books."],
+        ['[data-part="new"]', "New releases", "Every book we have, with the newest first. Press one to open it."],
+        ['[data-part="shelves"]', "All the ebooks", "Browse the shelf here. Press “See all” to open every category."],
+        ['[data-part="reading"]', "Carry on reading", "The ebooks you buy wait here, at the page you reached."],
+        ["#railSaved", "Saved books", "Press the bookmark on any book to keep it for later. Your saved books are here."],
+        ["#railLight", "Reading light", "Dim or brighten the room to suit your eyes."],
+        ["#cartTrigger", "Your order", "The books you add wait here until you are ready to order."],
+      ];
+      let stop = 0, spot = null, touring = 0;
+      const target = () => { const t = TOUR[stop][0]; return document.querySelector(typeof t === "function" ? t() : t); };
+      function tourStep(n) {
+        stop = n;
+        $("tourCount").textContent = `${n + 1} of ${TOUR.length}`;
+        $("tourTitle").textContent = TOUR[n][1];
+        $("tourText").textContent = TOUR[n][2];
+        $("tourBack").hidden = !n;
+        $("tourNext").textContent = n === TOUR.length - 1 ? "Finish" : "Next";
+        $("tourSkip").hidden = n === TOUR.length - 1;
+        $("tourNext").focus({ preventScroll: true });
+        const el = target();
+        if (!wide() && !el.closest(".rail-wrap")) scrollTo({ top: scrollY + el.getBoundingClientRect().top - 24, behavior: calm.matches ? "auto" : "smooth" });
+      }
+      // The light follows its part of the page, even while the page is still scrolling
+      function lightUp() {
+        if (!at.tour) { touring = 0; return; }
+        const r = target().getBoundingClientRect(), gap = 8, edge = 6;
+        const to = [Math.max(edge, r.left - gap), Math.max(edge, r.top - gap), Math.min(innerWidth - edge, r.right + gap), Math.min(innerHeight - edge, r.bottom + gap)];
+        spot = !spot || calm.matches ? to : spot.map((v, i) => v + (to[i] - v) * .2);
+        const [x1, y1, x2, y2] = spot;
+        $("tourSpot").style.cssText = `left:${x1}px;top:${y1}px;width:${Math.max(0, x2 - x1)}px;height:${Math.max(0, y2 - y1)}px`;
+        // The words go beside the light where there is room, otherwise over the foot of it
+        const card = $("tourCard"), w = card.offsetWidth, h = card.offsetHeight, room = 14;
+        const midX = Math.max(room, Math.min(innerWidth - w - room, (to[0] + to[2] - w) / 2));
+        const midY = Math.max(room, Math.min(innerHeight - h - room, (to[1] + to[3] - h) / 2));
+        const places = [[to[2] + room, midY], [to[0] - w - room, midY], [midX, to[3] + room], [midX, to[1] - h - room]];
+        const [x, y] = places.find(([x, y]) => x >= room && y >= room && x + w <= innerWidth - room && y + h <= innerHeight - room) || [midX, innerHeight - h - room];
+        card.style.translate = `${Math.round(x)}px ${Math.round(y)}px`;
+        touring = requestAnimationFrame(lightUp);
+      }
+      function startTour() {
+        spot = null;
+        tourStep(0);
+        if (!touring) lightUp();
+      }
+      $("tourSkip").addEventListener("click", leave);
+      $("tourBack").addEventListener("click", () => tourStep(stop - 1));
+      $("tourNext").addEventListener("click", () => (stop < TOUR.length - 1 ? tourStep(stop + 1) : leave()));
+
+      // Start where the address or the browser's history says
+      const asked = new URLSearchParams(location.search), wanted = asked.get("book") || asked.get("read");
+      if (history.state?.ebooks) {
+        depth = history.state.depth;
+        show({ ...history.state.ebooks, menu: false, tour: false });
+      } else {
+        show(HOME);
+        if (BOOKS.some((b) => b.id === wanted)) {
+          history.replaceState({ ebooks: HOME, depth: 0 }, "", "/ebooks");
+          visit(asked.has("read") && owns(wanted) ? { read: wanted } : { book: wanted });
+        }
+      }
     })();
   </script>
 </body>

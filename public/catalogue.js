@@ -240,9 +240,10 @@
     {
       id: "visioned",
       assetKey: "visioned",
+      tone: "#f0dcbd", // main colour of the cover
       catIdx: 1,
       title: "The Visioned Christ by His Signified Angel",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 24.99,
       genre: "Mysteries of the Kingdom",
@@ -253,9 +254,10 @@
     {
       id: "compendium",
       assetKey: "compendium",
+      tone: "#14404d", // main colour of the cover
       catIdx: 2,
       title: "Compendium of the Stars Vol. 1",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 29.99,
       genre: "Creation and the Heavens",
@@ -266,9 +268,10 @@
     {
       id: "star",
       assetKey: "star",
+      tone: "#17294b", // main colour of the cover
       catIdx: 2,
       title: "The Star of Bethlehem",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 18.99,
       genre: "Creation and the Heavens",
@@ -279,9 +282,10 @@
     {
       id: "creatures",
       assetKey: "creatures",
+      tone: "#ec7430", // main colour of the cover
       catIdx: 2,
       title: "Living Creatures",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 22.99,
       genre: "Creation and the Heavens",
@@ -292,9 +296,10 @@
     {
       id: "lingering",
       assetKey: "lingering",
+      tone: "#0a3a55", // main colour of the cover
       catIdx: 2,
       title: "The Biblical Perspective of the Continents of the World",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 26.99,
       genre: "Creation and the Heavens",
@@ -305,9 +310,10 @@
     {
       id: "chosen",
       assetKey: "chosen",
+      tone: "#4a1f1d", // main colour of the cover
       catIdx: 4,
       title: "Chosen Words",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 21.99,
       genre: "The Word and Its World",
@@ -318,9 +324,10 @@
     {
       id: "numbers",
       assetKey: "numbers",
+      tone: "#e6cba2", // main colour of the cover
       catIdx: 4,
       title: "The Book of Numbers",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 19.99,
       genre: "The Word and Its World",
@@ -331,9 +338,10 @@
     {
       id: "women",
       assetKey: "women",
+      tone: "#5a2a5c", // main colour of the cover
       catIdx: 7,
       title: "Women and the Work of the Ministry",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 20.99,
       genre: "Character and Leadership",
@@ -344,9 +352,10 @@
     {
       id: "fire",
       assetKey: "fire",
+      tone: "#7a1406", // main colour of the cover
       catIdx: 8,
       title: "The Fire",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 17.99,
       genre: "Mind, Heart and Identity",
@@ -357,9 +366,10 @@
     {
       id: "fueling",
       assetKey: "fueling",
+      tone: "#a03208", // main colour of the cover
       catIdx: 8,
       title: "Fueling Your Desires",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: 19.5,
       genre: "Mind, Heart and Identity",
@@ -370,9 +380,10 @@
     {
       id: "excited",
       assetKey: "excited",
+      tone: "#f3b669", // main colour of the cover
       catIdx: 8,
       title: "The Excited State",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2026,
       price: null, // shown as "Coming soon", and cannot be ordered, until a price is set
       genre: "Mind, Heart and Identity",
@@ -383,9 +394,10 @@
     {
       id: "rhema",
       assetKey: "rhema",
+      tone: "#4b4a4a", // main colour of the cover
       catIdx: 4,
       title: "Rhema Dosage: January 2027",
-      romaji: "Pst Kelvin Offeh-Gyimah",
+      romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2027,
       price: null, // shown as "Coming soon", and cannot be ordered, until a price is set
       genre: "The Word and Its World",
@@ -395,5 +407,49 @@
     },
   ];
 
-  window.PKOG = { SHEET, THEMES, CATEGORIES, BOOKS };
+  /* ---------- Paperback or hardcover ----------
+     Each book's "price" is its paperback. The hardcover costs HARDCOVER_EXTRA more,
+     unless the book has its own "hardcover" price, for example  hardcover: 39.99,  */
+  const HARDCOVER_EXTRA = 10;
+  const FORMATS = { paperback: "Paperback", hardcover: "Hardcover", ebook: "Ebook" };
+  const formatOf = (it) => (FORMATS[it.format] ? it.format : "paperback"); // orders from before the choice are paperbacks
+  const priceOf = (id, format) => {
+    const b = BOOKS.find((x) => x.id === id);
+    if (!b?.price) return null;
+    if (format === "ebook") return b.ebook ?? b.price; // a book can have its own "ebook" price, for example  ebook: 12.99,
+    return format === "hardcover" ? b.hardcover ?? Math.round((b.price + HARDCOVER_EXTRA) * 100) / 100 : b.price;
+  };
+  // One line of an order: the same book in two formats makes two lines
+  const linePrice = (it) => priceOf(it.id, formatOf(it));
+  const lineKey = (it) => `${it.id}:${formatOf(it)}`;
+  const addLine = (cart, id, format) => {
+    const found = cart.find((it) => lineKey(it) === `${id}:${format}`);
+    if (found && format === "ebook") return false; // one copy of an ebook is enough
+    if (found) found.qty += 1;
+    else cart.push({ id, format, qty: 1 });
+    return true;
+  };
+  // Reading is only for people who bought the ebook. Nothing can be bought until accounts and
+  // payment are ready, so nobody owns a book yet: this will then ask the signed-in account.
+  const owns = (id) => false;
+
+  // Draws the choice inside every [data-formats] box on the page, and keeps them in step
+  const choice = { format: "paperback" };
+  // A book drawn as the chosen format; real-books.css gives each one its shape
+  const bookLook = (b) => `<span class="book-look" data-format="${choice.format}" style="--tone:${b.tone}"><span class="bl-back"></span><span class="bl-pages"></span><span class="bl-rim"></span><span class="bl-spine" style="background-image:url(${SHEET[`spine_${b.assetKey}`][0]})"></span><span class="bl-front"><img src="${SHEET[`cover_${b.assetKey}`][0]}" alt="${b.title}" /></span></span>`;
+  const setUpFormats = (onChange) => {
+    const boxes = [...document.querySelectorAll("[data-formats]")];
+    boxes.forEach((box, i) => {
+      box.innerHTML = ["paperback", "hardcover"].map((key) =>
+        `<label><input type="radio" name="format-${i}" value="${key}"${key === choice.format ? " checked" : ""} /><span>${FORMATS[key]}</span></label>`).join("");
+      box.addEventListener("change", (e) => {
+        choice.format = e.target.value;
+        for (const input of document.querySelectorAll("[data-formats] input")) input.checked = input.value === choice.format;
+        for (const book of document.querySelectorAll(".book-look")) book.dataset.format = choice.format;
+        onChange();
+      });
+    });
+  };
+
+  window.PKOG = { SHEET, THEMES, CATEGORIES, BOOKS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, choice, bookLook, setUpFormats };
 })();

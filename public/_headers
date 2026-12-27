@@ -1,0 +1,7 @@
+# Pictures stay on the visitor's device for an hour, then refresh quietly in the background
+/*.webp
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800
+/*.png
+  ! Cache-Control
+  Cache-Control: public, max-age=3600, stale-while-revalidate=604800

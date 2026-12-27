@@ -20,6 +20,11 @@
   history.replaceState(history.state, "", address);
 })();
 
+/* The launching-soon pages share a file with the bookshelf: mark them before anything is drawn, so the bookshelf never shows */
+if (["/kids", "/games", "/devotionals", "/journals", "/cafe"].includes(location.pathname.replace(/(\.html|\/)$/, ""))) {
+  document.documentElement.classList.add("soon-page");
+}
+
 /* Page-to-page fades are a nicety: if the browser skips one, carry on quietly */
 for (const type of ['pageswap', 'pagereveal']) {
   addEventListener(type, (e) => {
@@ -34,3 +39,15 @@ addEventListener('unhandledrejection', (e) => {
 /* Focus rings are for keyboard users: remember whether the last input was a mouse/finger or a key */
 addEventListener('pointerdown', () => document.documentElement.classList.add('by-pointer'), true);
 addEventListener('keydown', () => document.documentElement.classList.remove('by-pointer'), true);
+
+/* Pictures that had to come over the internet fade in instead of popping in; ones already on the device show at once */
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const shown = new Set();
+  addEventListener("load", ({ target: img }) => {
+    if (!(img instanceof HTMLImageElement) || shown.has(img.currentSrc)) return;
+    shown.add(img.currentSrc);
+    if ((performance.getEntriesByName(img.currentSrc).at(-1)?.duration ?? 0) > 80) {
+      img.animate({ opacity: [0, getComputedStyle(img).opacity] }, { duration: 450, easing: "ease" });
+    }
+  }, true);
+}

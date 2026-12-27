@@ -30,16 +30,6 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="PKOG Library" />
 <style>
-  /* Smooth cross-page navigation: pages crossfade and the logo stays put (ignored by browsers without support) */
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: pageOut .26s ease both; }
-  ::view-transition-new(root) { animation: pageIn .42s cubic-bezier(.22, 1, .36, 1) both; }
-  @keyframes pageOut { to { opacity: 0; } }
-  @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } }
-  @media (prefers-reduced-motion: reduce) {
-    @view-transition { navigation: none; }
-  }
-
   :root {
     --bg: #ece8df;
     --ink: #7a5321;
@@ -439,10 +429,11 @@
     position: sticky;
     top: 0;
     width: 100%;
-    height: 100svh;
+    height: 100lvh; /* the tallest the screen gets, so no bare strip shows when a phone's address bar slides away */
     overflow: hidden;
     background: var(--bg);
   }
+  .stage > :is(.hero-brain-wrap, .base) { translate: 0 calc(100svh - 100lvh); }
 
   /* Ambient golden shimmer swirls & sunlit glow behind every slide */
   .gold-aura {
@@ -1943,7 +1934,7 @@
 </style>
 <link rel="stylesheet" href="/glass.css" />
 <link rel="stylesheet" href="/landing-buttons.css" />
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"urls":["/","/explore","/books","/ebooks"],"eagerness":"eager"},{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body class="silver-theme">
 
@@ -2425,7 +2416,7 @@
 
     // Slide 1 hero woman photo smoothly lifts & fades into Slide 2's Sanctuary for Knowledge
     if (heroBrainWrap) {
-      const heroFade = 1 - smoothstep(seg(pVal, 0.12, 0.62));
+      const heroFade = 1 - smoothstep(seg(pVal, 0.36, 0.74));
       heroBrainWrap.style.opacity = heroFade.toFixed(4);
       heroBrainWrap.style.visibility = heroFade > 0.005 ? 'visible' : 'hidden';
       if (!reducedMotion) {
@@ -2436,13 +2427,13 @@
     }
 
     // Slide 2 glass-brain Sanctuary for Knowledge visual (pure white desktop backdrop + feathered edges)
-    const sanctIn = smoothstep(seg(pVal, 0.28, 0.84));
-    const sanctOut = 1 - smoothstep(seg(pVal, 1.24, 1.72));
+    const sanctIn = smoothstep(seg(pVal, 0.26, 0.62));
+    const sanctOut = 1 - smoothstep(seg(pVal, 1.38, 1.76));
     const sanctOp = sanctIn * sanctOut;
     applyLayer(layerSanctuary, sanctOp, 0, (1 - sanctIn) * 24 - (1 - sanctOut) * 18, 0.96 + sanctIn * 0.04);
 
     // Slide 4 3D books fade weight, right behind the jumping reader
-    const folioOp = smoothstep(seg(pVal, 2.40, 2.86));
+    const folioOp = smoothstep(seg(pVal, 2.26, 2.62));
     const folioActive = folioOp > 0.02;
 
     // Shared silver cyclorama backdrop + goldish navbar/logo theme on every slide
@@ -2465,7 +2456,7 @@
 
     // Trigger roll-up counters (0 -> 77+, 18+, 22+) when arriving on Slide 2
     const distSanct = Math.abs(pVal - SLIDE_CENTERS[1]);
-    if (distSanct < 0.44) {
+    if (distSanct < 0.54) {
       if (!statRollActive && !statRollDone) {
         if (reducedMotion) {
           statNums.forEach((item) => {
@@ -2493,8 +2484,8 @@
 
     // Slide 3 reader jumping with a book (shifted LEFT on desktop/tablet)
     const ladyShift = ladyShiftPx(pVal);
-    const catchIn = smoothstep(seg(pVal, 1.32, 1.84));
-    const catchOut = 1 - smoothstep(seg(pVal, 2.24, 2.70));
+    const catchIn = smoothstep(seg(pVal, 1.26, 1.62));
+    const catchOut = 1 - smoothstep(seg(pVal, 2.36, 2.74));
     const catchOp = catchIn * catchOut;
     applyLayer(layerLadyCatch, catchOp, ladyShift, (1 - catchIn) * 26, 0.97 + catchIn * 0.03);
 
@@ -2514,11 +2505,11 @@
       const d = pVal - center;
       const el = sceneEls[n];
       // Welcome (#s3) is the last slide, so it stays once it arrives
-      const visible = n === 3 ? pVal > 2.48 : Math.abs(d) < 0.52;
+      const visible = n === 3 ? pVal > 2.42 : Math.abs(d) < 0.62;
       el.style.visibility = visible ? 'visible' : 'hidden';
       // The lettering writes itself in as its slide settles, ready to replay next visit
       if (!visible) el.classList.remove('is-on');
-      else if (!document.documentElement.classList.contains('intro-hold') && Math.abs(d) < 0.3 || (n === 3 && d > 0)) el.classList.add('is-on');
+      else if (!document.documentElement.classList.contains('intro-hold') && Math.abs(d) < 0.52 || (n === 3 && d > 0)) el.classList.add('is-on');
       if (!visible) continue;
 
       const lines = sceneLines[n];
@@ -2534,11 +2525,11 @@
         const tin =
           n === 0 && d <= 0
             ? 1
-            : easeOutCubic(1 - seg(-d, 0.04, (n === 3 ? 0.50 : 0.36) - 0.025 * k));
+            : easeOutCubic(1 - seg(-d, 0.24, 0.58 - 0.02 * k));
         const tout =
           n === 3 && d >= 0
             ? 0
-            : seg(d, 0.08 + 0.015 * k, 0.38 + 0.015 * k);
+            : seg(d, 0.28 + 0.01 * k, 0.56 + 0.01 * k);
         let op = tin * (1 - tout);
         if (n === 0 && k === 1) op *= subFade;
         const ty = (1 - tin) * 26 - tout * 28;
@@ -2551,7 +2542,7 @@
   }
 
   function readGoal() {
-    const sh = Math.max(1, stage.getBoundingClientRect().height);
+    const sh = Math.max(1, stage.parentElement.offsetHeight / 5.8);
     return clamp(window.scrollY / sh, 0, MAX_SCROLL + 0.25);
   }
 
@@ -2593,7 +2584,7 @@
       e.preventDefault();
       setMobileMenuOpen(false);
       const idx = clamp(Number(el.getAttribute('data-scene') || '0'), 0, 3);
-      const sh = Math.max(1, stage.getBoundingClientRect().height);
+      const sh = Math.max(1, stage.parentElement.offsetHeight / 5.8);
       const targetS = NAV_STOPS[idx];
       window.scrollTo({
         top: targetS * sh,
@@ -2745,7 +2736,7 @@
       spine: '/books/spine-fire.webp',
       c: '#140a05',
       t: 'The Fire',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: 'Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.',
     },
     {
@@ -2754,7 +2745,7 @@
       spine: '/books/spine-visioned.webp',
       c: '#ede2c7',
       t: 'The Visioned Christ by His Signified Angel',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: 'A radiant revelation of Christ beheld through heavenly light and angelic witness.',
     },
     {
@@ -2763,7 +2754,7 @@
       spine: '/books/continents-spine.webp',
       c: '#0c2f42',
       t: 'The Biblical Perspective of the Continents of the World',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "How does God see the nations? In seven chapters, one for each continent, Pastor Kelvin teaches what the Word says about the lands and peoples of the earth and their place in God’s plan.",
     },
     {
@@ -2772,7 +2763,7 @@
       spine: '/books/spine-fueling.webp',
       c: '#8f2509',
       t: 'Fueling Your Desires',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "Ignite your passion and pursue God's purpose with steadfast focus and living fire.",
     },
     {
@@ -2781,7 +2772,7 @@
       spine: '/books/chosen-spine.webp',
       c: '#2a1014',
       t: 'Chosen Words',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "God did not choose His words at random. Chosen Words explains how the words of the Bible were chosen, the Hebraic idioms hidden in familiar verses, and the customs that give them meaning.",
     },
     {
@@ -2790,7 +2781,7 @@
       spine: '/books/compendium-spine.webp',
       c: '#0d2a36',
       t: 'Compendium of the Stars Vol 1',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "Explore the cosmic symphony orchestrated by God, the master architect of the universe. From subatomic particles to interstellar space, His fingerprints are everywhere.",
     },
     {
@@ -2799,7 +2790,7 @@
       spine: '/books/spine-numbers.webp',
       c: '#e7d9bd',
       t: 'The Book of Numbers',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: 'A journey through sacred pattern, order, and revelation illuminated across ancient desert camps.',
     },
     {
@@ -2808,7 +2799,7 @@
       spine: '/books/star-spine.webp',
       c: '#0e1c40',
       t: 'The Star of Bethlehem',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "The second volume of the Compendium of the Stars keeps its eyes on one star: the Star that announced the birth of Jesus.",
     },
     {
@@ -2817,7 +2808,7 @@
       spine: '/books/creatures-spine.webp',
       c: '#c8431f',
       t: 'Living Creatures',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "From the creatures of the field to the four living creatures around God’s throne, this book shows what Scripture teaches about the living things God made.",
     },
     {
@@ -2826,7 +2817,7 @@
       spine: '/books/spine-women.webp',
       c: '#4a1c5e',
       t: 'Women and the Work of the Ministry',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: 'A reflection on calling, devotion, and the enduring work of women in the ministry.',
     },
     {
@@ -2835,7 +2826,7 @@
       spine: '/books/excited-spine.webp',
       c: '#c98a45',
       t: 'The Excited State',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "In science, an excited state is the moment energy lifts something to a higher level. Youth is that season. A call to young people to answer God now rather than later.",
     },
     {
@@ -2844,7 +2835,7 @@
       spine: '/books/rhema-spine.webp',
       c: '#4a4644',
       t: 'Rhema Dosage: January 2027',
-      a: 'Pst Kelvin Offeh-Gyimah',
+      a: 'Pastor Kelvin Offeh-Gyimah',
       d: "A daily dose of the Word for every day of the month, with a Scripture, a short teaching, a confession and three prayer points each day.",
     },
   ];

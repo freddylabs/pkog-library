@@ -8,12 +8,12 @@
     <meta name="theme-color" content="#ECE8DF" id="meta-theme-color" />
     <meta
       name="description"
-      content="Explore the PKOG Library curved 3D bookshelf featuring books by Pst Kelvin Offeh-Gyimah."
+      content="Explore the PKOG Library curved 3D bookshelf featuring books by Pastor Kelvin Offeh-Gyimah."
     />
     <meta property="og:title" content="PKOG Library — Explore the Books" />
     <meta
       property="og:description"
-      content="Explore the PKOG Library curved 3D bookshelf featuring books by Pst Kelvin Offeh-Gyimah."
+      content="Explore the PKOG Library curved 3D bookshelf featuring books by Pastor Kelvin Offeh-Gyimah."
     />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
@@ -24,7 +24,10 @@
       href="https://fonts.googleapis.com/css2?family=Jost:wght@300;400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap"
     />
     <link rel="stylesheet" href="/app.css" />
+    <link rel="stylesheet" href="/real-books.css" />
 <script src="/app.js"></script>
+<!-- Wait for the page to be ready before showing it, so it never appears half drawn -->
+<link rel="expect" href="#page-ready" blocking="render" />
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-round-48.png" />
 <link rel="icon" type="image/png" sizes="192x192" href="/favicon-round-192.png" />
@@ -32,16 +35,6 @@
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="PKOG Library" />
 <style>
-  /* Smooth cross-page navigation: pages crossfade and the logo stays put (ignored by browsers without support) */
-  @view-transition { navigation: auto; }
-  ::view-transition-old(root) { animation: pageOut .26s ease both; }
-  ::view-transition-new(root) { animation: pageIn .42s cubic-bezier(.22, 1, .36, 1) both; }
-  @keyframes pageOut { to { opacity: 0; } }
-  @keyframes pageIn { from { opacity: 0; transform: translateY(12px); } }
-  @media (prefers-reduced-motion: reduce) {
-    @view-transition { navigation: none; }
-  }
-
       /* Aero Drift animated theme color custom properties */
       @property --bgA    { syntax: '<color>'; inherits: true; initial-value: #E4DFD4; }
       @property --bgB    { syntax: '<color>'; inherits: true; initial-value: #F4F1EB; }
@@ -144,7 +137,6 @@
 
       button,
       a,
-      .tl-hit,
       .tape {
         cursor: pointer;
       }
@@ -514,7 +506,9 @@
         perspective-origin: 50% 50%;
         z-index: 10;
         touch-action: pan-y;
+        transition: opacity .5s ease;
       }
+      .shelf.is-loading { opacity: 0; }
 
       .stage {
         position: absolute;
@@ -715,13 +709,6 @@
         transition: color 0.8s var(--ease);
       }
 
-      .cap-rule {
-        width: 18px;
-        height: 1px;
-        background: var(--cobalt);
-        transition: background-color 0.8s var(--ease);
-      }
-
       .cap-year {
         font-family: "Jost", "Century Gothic", system-ui, sans-serif;
         font-weight: 500;
@@ -735,32 +722,12 @@
 
       /* Navigation Arrows */
       .arrow-btn {
-        position: fixed;
-        top: calc(var(--cy) + var(--H) / 2 + 2.8vh);
         width: 44px;
         height: 44px;
         display: grid;
         place-items: center;
         color: var(--cobalt);
-        z-index: 16;
-        transform: translateX(-50%);
         transition: transform 0.25s var(--ease);
-      }
-
-      .arrow-prev {
-        left: calc(50% - min(19vw, 250px));
-      }
-
-      .arrow-next {
-        left: calc(50% + min(19vw, 250px));
-      }
-
-      .arrow-prev:hover {
-        transform: translateX(calc(-50% - 3px));
-      }
-
-      .arrow-next:hover {
-        transform: translateX(calc(-50% + 3px));
       }
 
       .arrow-btn.is-disabled {
@@ -1341,6 +1308,13 @@
         .soon-dots::after { width: 1.2em; }
       }
 
+      /* A launching-soon page stands alone: the bookshelf behind it, its logo and its menu stay out of sight */
+      .soon-page body > :not(.archive-sheet, .aero-bg, .grain) {
+        visibility: hidden !important;
+        view-transition-name: none;
+      }
+      .soon-page .brand-lockup { view-transition-name: none; }
+
       .archive-sheet.is-open.is-coming-soon {
         display: flex;
         align-items: safe center;
@@ -1376,117 +1350,6 @@
       .caption,
       .floor-shadow {
         transition: opacity 0.35s var(--ease);
-      }
-
-      /* Category Timeline ruler */
-      .timeline {
-        position: fixed;
-        left: 36px;
-        right: 36px;
-        bottom: 58px;
-        height: 54px;
-        z-index: 20;
-        touch-action: none;
-      }
-
-      .tl-line {
-        position: absolute;
-        left: 0;
-        right: 0;
-        top: 16px;
-        height: 2px;
-        background: color-mix(in srgb, var(--ink) 28%, transparent);
-        border-radius: 2px;
-        pointer-events: none;
-      }
-
-      .tl-fill {
-        position: absolute;
-        left: 0;
-        top: 16px;
-        height: 2px;
-        width: 0%;
-        background: var(--ink);
-        border-radius: 2px;
-        pointer-events: none;
-      }
-
-      .tl-tick {
-        position: absolute;
-        top: 12px;
-        width: 2px;
-        height: 10px;
-        border-radius: 1px;
-        background: color-mix(in srgb, var(--ink) 45%, transparent);
-        transform: translateX(-50%);
-        pointer-events: none;
-        transition: background-color 0.35s var(--ease), height 0.35s var(--ease);
-      }
-
-      .tl-tick.has-books {
-        height: 13px;
-        background: color-mix(in srgb, var(--ink) 72%, transparent);
-      }
-
-      .tl-tick.active {
-        height: 17px;
-        background: var(--ink);
-      }
-
-      .tl-year {
-        position: absolute;
-        bottom: 2px;
-        font-family: "Jost", "Century Gothic", system-ui, sans-serif;
-        font-weight: 600;
-        font-size: 11px;
-        line-height: 1.15;
-        letter-spacing: 0.05em;
-        text-transform: uppercase;
-        color: color-mix(in srgb, var(--ink) 62%, transparent);
-        transform: translateX(-50%);
-        pointer-events: none;
-        white-space: nowrap;
-        transition: color 0.35s var(--ease), transform 0.35s var(--ease);
-      }
-
-      .tl-year.active {
-        color: var(--ink);
-        font-weight: 800;
-      }
-
-      .tl-year.first {
-        left: 0 !important;
-        transform: none;
-      }
-
-      .tl-year.last {
-        left: auto !important;
-        right: 0;
-        transform: none;
-      }
-
-      .tl-dot {
-        position: absolute;
-        top: 17px;
-        width: 14px;
-        height: 14px;
-        border-radius: 50%;
-        background: var(--esp);
-        border: 2.5px solid var(--gold);
-        box-shadow: 0 2px 8px color-mix(in srgb, var(--sh) 36%, transparent);
-        transform: translate(-50%, -50%);
-        pointer-events: none;
-        will-change: left;
-      }
-
-      .tl-active-mobile {
-        display: none;
-      }
-
-      .tl-hit {
-        position: absolute;
-        inset: -8px 0 0 0;
-        z-index: 2;
       }
 
       /* Footer */
@@ -1552,37 +1415,6 @@
         background: var(--esp);
         color: var(--gold);
         border-color: var(--esp);
-      }
-
-      /* Floating side button to open all books grouped by category */
-      .side-books-tab {
-        position: fixed;
-        right: 0;
-        top: 50%;
-        transform: translateY(-50%);
-        z-index: 25;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        padding: 14px 10px;
-        writing-mode: vertical-rl;
-        text-orientation: mixed;
-        background: var(--esp);
-        color: var(--gold);
-        border: 1px solid color-mix(in srgb, var(--gold) 48%, transparent);
-        border-right: 0;
-        border-radius: 10px 0 0 10px;
-        font-family: "Jost", "Century Gothic", system-ui, sans-serif;
-        font-weight: 700;
-        font-size: 12px;
-        letter-spacing: 0.16em;
-        text-transform: uppercase;
-        box-shadow: -4px 6px 20px color-mix(in srgb, var(--sh) 26%, transparent);
-        transition: padding-right 0.25s var(--ease), transform 0.25s var(--ease);
-      }
-
-      .side-books-tab:hover {
-        padding-right: 15px;
       }
 
       /* Side pop-up drawer showing all 11 categories & all books */
@@ -1749,6 +1581,9 @@
         text-transform: uppercase;
         color: var(--sub);
       }
+
+      .cart-qty[hidden] { display: none; }
+      .cart-item-format { margin-right: auto; display: block; margin-top: 3px; font-size: 15px; color: var(--ink); }
 
       .cart-item-bottom {
         display: flex;
@@ -2000,16 +1835,8 @@
         max-width: 42ch;
       }
 
-      .detail-credit {
-        margin: 0;
-        font-family: "Jost", "Century Gothic", system-ui, sans-serif;
-        font-style: italic;
-        font-weight: 400;
-        font-size: 15px;
-        line-height: 1.4;
-        color: var(--muted);
-      }
-
+      .detail-formats { --fmt: var(--cobalt); --fmt-ink: var(--sheet); margin-top: 20px; color: var(--ink); }
+      .detail-formats:has([hidden]) { display: none; }
       .detail-actions {
         display: flex;
         flex-wrap: wrap;
@@ -2069,7 +1896,15 @@
         flex-shrink: 0;
       }
 
+      .detail-price {
+        padding-left: 6px;
+        font: 500 22px/1 "Jost", "Century Gothic", system-ui, sans-serif;
+        font-variant-numeric: tabular-nums;
+        color: var(--ink);
+      }
+
       .detail-right {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -2083,6 +1918,13 @@
         display: block;
         filter: drop-shadow(0 28px 46px color-mix(in srgb, var(--sh) 28%, transparent));
       }
+
+      /* Once the cover has opened, it turns into a standing book in the chosen format */
+      .detail-poster { transition: opacity .3s ease .15s; }
+      .detail-book { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; opacity: 0; pointer-events: none; transition: opacity .25s ease; }
+      .detail-book:not(.is-up) .book-look { transform: perspective(calc(var(--h) * 5)); }
+      .detail-book.is-up { opacity: 1; }
+      .detail-book.is-up + .detail-poster { opacity: 0; }
 
       /* Secondary Archive Sheet (FILMS / ABOUT / JOURNAL / SCREENING) */
       .archive-sheet {
@@ -2209,46 +2051,92 @@
         color: var(--muted);
       }
 
-      /* Screening player inside archive-sheet */
-      .screening-frame {
+      /* Watch Video: title, film and controls in one centred column that always fits the screen */
+      .archive-sheet.is-open.is-watching {
+        display: grid;
+        align-content: safe center;
+        justify-items: center;
+        padding: 76px 20px 28px;
+      }
+      .is-watching .archive-inner {
+        --film-w: min(92vw, 1080px, (100svh - 268px) * 16 / 9);
+        display: grid;
+        gap: 18px;
+        width: var(--film-w);
+        max-width: none;
+        margin: 0;
+      }
+      .film-head { text-align: center; color: var(--ink); }
+      .film-head h2 {
+        margin: 0;
+        font: 600 clamp(24px, 3vw, 40px)/1.12 "Playfair Display", Georgia, serif;
+        font-variant-caps: small-caps;
+        letter-spacing: .01em;
+        text-wrap: balance;
+      }
+      .film-head p { margin: 6px 0 0; font: italic 500 clamp(16px, 1.5vw, 20px)/1.3 "Playfair Display", Georgia, serif; color: var(--sub); }
+
+      .film {
+        container-type: size;
         position: relative;
         width: 100%;
         aspect-ratio: 16 / 9;
-        background: #101218;
         overflow: hidden;
-        border: 1px solid color-mix(in srgb, var(--ink) 26%, transparent);
-        margin-bottom: 18px;
+        border-radius: 20px;
+        background: #17110c;
+        color: #fff8ec;
+        box-shadow: 0 30px 60px -28px color-mix(in srgb, var(--sh) 70%, transparent);
       }
-
-      .screening-canvas {
-        width: 100%;
-        height: 100%;
-        display: block;
-      }
-
-      .screening-controls {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 16px;
-        flex-wrap: wrap;
-      }
-
-      .screening-bar {
-        flex: 1;
-        min-width: 180px;
-        height: 2px;
-        background: color-mix(in srgb, var(--cobalt) 22%, transparent);
-        position: relative;
-      }
-
-      .screening-fill {
+      .film video { width: 100%; height: 100%; object-fit: contain; }
+      .film-back { position: absolute; inset: -12%; width: 124%; height: 124%; object-fit: cover; filter: blur(34px) brightness(.42) saturate(1.1); }
+      .film-cover {
         position: absolute;
-        left: 0;
+        left: 9cqw;
+        top: 11cqh;
+        height: 78cqh;
+        aspect-ratio: 5 / 7;
+        object-fit: cover;
+        border-radius: 3px 7px 7px 3px;
+        box-shadow: 0 24px 50px -12px rgba(0, 0, 0, .7);
+      }
+      .film-line {
+        position: absolute;
+        left: 48cqw;
+        right: 7cqw;
         top: 0;
         bottom: 0;
-        background: var(--cobalt);
-        width: 0%;
+        display: grid;
+        align-content: center;
+        margin: 0;
+        opacity: 0;
+        font: 500 clamp(17px, 3.1cqw, 34px)/1.36 "Playfair Display", Georgia, serif;
+        text-wrap: pretty;
+      }
+      .film-line.is-long { font-size: clamp(15px, 2.5cqw, 27px); }
+      .film-end { gap: 10px; font: 400 clamp(17px, 2.2cqw, 24px)/1.3 "Jost", "Century Gothic", system-ui, sans-serif; }
+      .film-end b { font: 600 clamp(26px, 4.6cqw, 50px)/1.1 "Playfair Display", Georgia, serif; }
+
+      .film-controls { display: grid; grid-template-columns: 48px 1fr auto; align-items: center; gap: 14px; color: var(--ink); }
+      .film-play { display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--esp); color: var(--pale); }
+      .film-play svg { width: 22px; height: 22px; fill: currentColor; }
+      .film-seek { width: 100%; height: 28px; margin: 0; accent-color: var(--esp); cursor: pointer; }
+      .film-time { min-width: 84px; text-align: right; font: 500 15px/1 "Jost", "Century Gothic", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+
+      /* Upright phones and tablets: a tall film, cover above the words */
+      @media (max-aspect-ratio: 4 / 5) {
+        .is-watching .archive-inner { --film-w: min(100vw - 32px, 620px, (100svh - 300px) * 4 / 5); }
+        .film { aspect-ratio: 4 / 5; }
+        .film-cover { left: 50%; top: 6cqh; height: 46cqh; translate: -50% 0; }
+        .film-line { left: 8cqw; right: 8cqw; top: 54cqh; bottom: 3cqh; text-align: center; font-size: clamp(16px, 5cqw, 30px); line-height: 1.32; }
+        .film-line.is-long { font-size: clamp(14px, 4.1cqw, 25px); }
+        .film-end { font-size: clamp(16px, 4.6cqw, 24px); }
+        .film-end b { font-size: clamp(24px, 8cqw, 46px); }
+      }
+      /* Phones held sideways: just the film and its controls */
+      @media (max-height: 520px) and (min-aspect-ratio: 4 / 5) {
+        .archive-sheet.is-open.is-watching { padding: 12px 20px; }
+        .is-watching .archive-inner { --film-w: min(76vw, (100svh - 92px) * 16 / 9); gap: 10px; }
+        .film-head { display: none; }
       }
 
       /* Mobile rules (<= 767px) */
@@ -2465,59 +2353,6 @@
           text-wrap: balance;
         }
 
-        .arrow-btn {
-          top: auto;
-          bottom: 118px;
-          transform: none;
-        }
-
-        .arrow-prev {
-          left: 16px;
-        }
-
-        .arrow-next {
-          left: auto;
-          right: 16px;
-        }
-
-        .arrow-prev:hover {
-          transform: translateX(-3px);
-        }
-
-        .arrow-next:hover {
-          transform: translateX(3px);
-        }
-
-        .timeline {
-          left: 16px;
-          right: 16px;
-          bottom: 52px;
-          height: 46px;
-        }
-
-        .tl-year {
-          display: none;
-        }
-
-        .tl-active-mobile {
-          display: block;
-          position: absolute;
-          left: 0;
-          right: 0;
-          bottom: 0;
-          text-align: center;
-          font-size: 12px;
-          font-weight: 700;
-          letter-spacing: 0.1em;
-          text-transform: uppercase;
-          color: var(--ink);
-          pointer-events: none;
-        }
-
-        .side-books-tab {
-          display: none;
-        }
-
         .footer {
           left: 16px;
           right: 16px;
@@ -2593,22 +2428,13 @@
       /* Phones: the tab bar takes the footer's place */
       @media (max-width: 760px) {
         .footer { display: none; }
-        .timeline { bottom: calc(92px + env(safe-area-inset-bottom)); }
-        .arrow-btn { bottom: calc(146px + env(safe-area-inset-bottom)); }
       }
 
-      /* Short phones: smaller book, so the caption clears the timeline */
-      @media (max-width: 760px) and (max-height: 740px) {
-        :root { --H: min(58vw, 31svh); --cy: 36%; }
-        .cap-rule { display: none; }
-        .caption { gap: 6px; }
-      }
-    
       /* Explore lettering, as on the launching soon pages: titles and labels in the
          "LAUNCHING" face with a big first letter, the author's name handwritten.
          Descriptions, prices and typing fields stay in the plain reading font. */
-      :is(.cap-title, .detail-title, .archive-heading, .empty-stage .empty-cat, .cap-year, .detail-meta, .tl-year,
-        .tl-active-mobile, .footer > .lbl, .nav-sort-menu button,
+      :is(.cap-title, .detail-title, .archive-heading, .empty-stage .empty-cat, .cap-year, .detail-meta, .cat-now, .cat-list button,
+        .footer > .lbl, .nav-sort-menu button,
         .soon-open b, .soon-tabs button, .soon-pill, .empty-stage .empty-kicker,
         .books-drawer-sub, .cart-subtotal-lbl) {
         font-family: "Playfair Display", Georgia, serif;
@@ -2631,8 +2457,7 @@
       .cap-sub { padding: .1em .3em .16em; }
       .cart-item-author { font-size: 14px; }
       .caption { gap: 5px; }
-      :is(.tl-year, .footer > .lbl) { font-size: 13.5px; }
-      .tl-active-mobile { font-size: 17px; }
+      .footer > .lbl { font-size: 13.5px; }
       .mobile-sort-chip { font-size: 15px; }
       .nav-sort-menu button { font-size: 16px; letter-spacing: .02em; }
       .books-drawer-sub { font-size: 15px; }
@@ -2649,38 +2474,170 @@
         .soon-open b { font-size: 17px; }
       }
 
-      /* Ordinary laptop heights: keep the caption clear of the timeline */
-      @media (min-width: 761px) and (max-height: 900px) {
-        .cap-rule { display: none; }
-        .caption { gap: 2px; }
-        .cap-title { font-size: clamp(28px, 3.1vw, 42px); }
-        .cap-sub { font-size: 24px; }
-        .cat-status-btn { height: 28px; }
+      /* One clear order down the page: category, books, title, author, steps.
+         Every size below follows from the space left, so nothing overlaps on any screen. */
+      :root {
+        --cat-top: clamp(88px, 12vh, 124px);
+        --H: max(170px, min(46vh, 33vw, 100vh - 425px));
+        --cy: calc(var(--cat-top) + 98px + var(--H) / 2);
       }
 
-      @media (min-width: 761px) {
-        .arrow-prev { left: calc(50% - min(29vw, 370px)); }
-        .arrow-next { left: calc(50% + min(29vw, 370px)); }
+      .cat-bar {
+        position: fixed;
+        top: var(--cat-top);
+        left: 50%;
+        translate: -50% 0;
+        z-index: 22;
+        display: grid;
+        grid-template-columns: 44px 1fr 44px;
+        align-items: center;
+        width: min(92vw, 540px);
+        text-align: center;
+        color: var(--ink);
+      }
+      .cat-step {
+        display: grid;
+        place-items: center;
+        width: 44px;
+        height: 44px;
+        border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+        border-radius: 50%;
+        background: color-mix(in srgb, var(--glow) 55%, transparent);
+        color: var(--ink);
+        transition: background-color .25s var(--ease), color .25s var(--ease);
+      }
+      .cat-step svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .cat-now {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        min-height: 44px;
+        padding: 0 8px;
+        color: var(--ink);
+        font-size: clamp(20px, 2vw, 26px);
+        line-height: 1.1;
+      }
+      .cat-now .ico { width: 1em; height: 1em; }
+      .cat-now .cat-caret { width: 12px; height: 12px; fill: none; stroke: currentColor; stroke-width: 1.8; opacity: .7; transition: rotate .25s var(--ease); }
+      .cat-now[aria-expanded="true"] .cat-caret { rotate: 180deg; }
+      #cap-cat-btn {
+        grid-column: 2;
+        justify-self: center;
+        height: 28px;
+        margin: 0;
+        padding: 0 8px;
+        border: 0;
+        background: none;
+        box-shadow: none;
+        color: var(--sub);
+        font: 400 15px/1 "Jost", "Century Gothic", system-ui, sans-serif;
+        letter-spacing: 0;
+        text-transform: none;
+        text-decoration: underline transparent;
+        text-underline-offset: 4px;
+      }
+      .cat-list {
+        position: absolute;
+        top: 50px;
+        left: 50%;
+        translate: -50% 0;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 2px;
+        width: min(92vw, 560px);
+        max-height: calc(100svh - var(--cat-top) - 150px);
+        margin: 0;
+        padding: 10px;
+        overflow-y: auto;
+        list-style: none;
+        text-align: left;
+        border-radius: 20px;
+        background: var(--pale);
+        box-shadow: 0 24px 60px -20px color-mix(in srgb, var(--sh) 45%, transparent);
+      }
+      .cat-list[hidden] { display: none; }
+      .cat-list button {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        width: 100%;
+        min-height: 44px;
+        padding: 6px 12px;
+        border-radius: 12px;
+        color: var(--ink);
+        font-size: 16.5px;
+        line-height: 1.15;
+        text-align: left;
+      }
+      .cat-list button[aria-current="true"] { background: color-mix(in srgb, var(--ink) 11%, transparent); }
+      @media (hover: hover) {
+        .cat-step:hover { background: var(--esp); color: var(--pale); }
+        .cat-list button:hover { background: color-mix(in srgb, var(--ink) 7%, transparent); }
+        #cap-cat-btn:hover { background: none; color: var(--ink); text-decoration-color: currentColor; }
       }
 
-      @media (min-width: 761px) and (max-height: 720px) {
-        :root { --H: min(41vh, 33vw); --cy: 36%; }
+      .caption { top: calc(var(--cy) + var(--H) / 2 + clamp(22px, 3.6vh, 36px)); gap: 6px; }
+      .cap-sub { font-size: 20px; }
+      .book-steps { display: flex; align-items: center; gap: 14px; margin-top: 12px; pointer-events: auto; }
+      .book-steps .mask { width: auto; min-width: 64px; }
+      .book-steps:has(#prev-btn:disabled):has(#next-btn:disabled) { visibility: hidden; } /* only one book here */
+      .caption.is-hidden .book-steps { pointer-events: none; }
+      .caption .cap-title-mask { width: min(92vw, 920px); }
+      #empty-stage { top: calc(var(--cat-top) + 90px); transform: translate(-50%, 0); }
+      #empty-stage :is(.empty-kicker, .empty-cat) { display: none; } /* the name is already above */
+
+      @media (max-width: 760px) {
+        :root {
+          --cat-top: clamp(74px, 10.5svh, 96px);
+          --H: max(170px, min(72vw, 100svh - 440px));
+          --cy: calc(var(--cat-top) + 94px + var(--H) / 2);
+        }
+        .cat-now { gap: 8px; padding: 0 4px; font-size: clamp(16px, 5vw, 21px); white-space: nowrap; }
+        .cat-now .ico { display: none; }
+        .cat-list button { padding-inline: 8px; gap: 8px; font-size: 15px; }
+        .cap-sub { font-size: 18px; }
       }
 
-      /* Phones held sideways: smaller book and one short caption, clear of the timeline */
-      @media (min-width: 761px) and (max-height: 520px) {
-        :root { --H: 40vh; --cy: 39%; }
-        .footer, #cap-year { display: none; }
-        .timeline { bottom: 8px; }
-        .cap-title { font-size: 24px; }
-        .cap-sub { font-size: 17px; }
+      /* Upright tablets have height to spare: bigger books */
+      @media (min-width: 761px) and (orientation: portrait) {
+        :root { --cat-top: 13vh; --H: min(44vh, 56vw); }
       }
 
-      /* Tablets: only the current category is named, so labels never collide */
-      @media (min-width: 761px) and (max-width: 1080px) { .tl-year:not(.active) { opacity: 0; } }
+      /* Phones held sideways: the category shares the top row, and only the title and steps stay below */
+      @media (min-width: 561px) and (max-height: 520px) {
+        :root { --cat-top: 74px; --H: max(120px, 100svh - 250px); --cy: calc(var(--cat-top) + 52px + var(--H) / 2); }
+        .footer, #cap-cat-btn, #cap-sub { display: none; }
+        .cap-title { font-size: 22px; }
+        .cat-bar { width: 380px; }
+        .cat-now { font-size: 18px; white-space: nowrap; }
+        .caption { top: calc(var(--cy) + var(--H) / 2 + 12px); gap: 0; }
+        .book-steps { margin-top: 0; }
+      }
+
+      /* The book page: upright tablets put the book above the words */
+      @media (min-width: 761px) and (max-width: 1100px) and (orientation: portrait) {
+        .detail.is-open { overflow-y: auto; }
+        .detail-grid { grid-template-columns: minmax(0, 1fr); height: auto; min-height: 100%; align-content: center; justify-items: center; gap: 36px; padding: 100px 8vw 56px; }
+        .detail-right { order: -1; height: auto; }
+        .detail-poster { height: 48svh; }
+        .detail-left { width: 100%; max-width: 560px; }
+      }
+
+      /* The book page on phones held sideways: everything fits without being cut off */
+      @media (min-width: 561px) and (max-height: 520px) and (orientation: landscape) {
+        .detail.is-open { overflow-y: auto; }
+        .detail-grid { grid-template-columns: minmax(0, 1fr) auto; height: auto; min-height: 100%; padding: 74px 28px 20px; gap: 20px; }
+        .detail-left { gap: 9px; }
+        .detail-left .detail-title { font-size: 30px; }
+        .detail-formats { margin-top: 4px; }
+        .detail-right { order: 0; align-self: start; position: sticky; top: 66px; height: auto; }
+        .detail-poster { height: calc(100svh - 104px); }
+        .detail-book { translate: -22px 0; }
+      }
     </style>
 <link rel="stylesheet" href="/glass.css" />
-  <script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+  <script type="speculationrules">{"prefetch":[{"urls":["/","/explore","/books","/ebooks"],"eagerness":"eager"},{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
   <body>
     <div id="h-probe" aria-hidden="true"></div>
@@ -2785,6 +2742,15 @@
   <button type="button" id="tabMenu"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Menu</button>
 </nav>
 
+    <!-- Category: step with the arrows, or press the name to pick from the full list -->
+    <div class="cat-bar" id="cat-bar" role="group" aria-label="Book categories">
+      <button type="button" class="cat-step" id="cat-prev"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
+      <button type="button" class="cat-now" id="cat-now" aria-expanded="false" aria-controls="cat-list"></button>
+      <button type="button" class="cat-step" id="cat-next"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 5 7 7-7 7"/></svg></button>
+      <button type="button" class="cat-status-btn" id="cap-cat-btn"></button>
+      <ul class="cat-list" id="cat-list" hidden></ul>
+    </div>
+
     <!-- Floor Shadow -->
     <div class="floor-shadow" id="floor-shadow" aria-hidden="true"></div>
 
@@ -2817,12 +2783,8 @@
     <div class="caption" id="caption" aria-live="polite">
       <div class="mask cap-title-mask" id="cap-title"></div>
       <div class="mask" id="cap-sub"></div>
-      <div class="cap-rule" aria-hidden="true"></div>
-      <div class="mask" id="cap-year"></div>
-      <button type="button" class="cat-status-btn" id="cap-cat-btn" style="display:none;"></button>
-    </div>
-
-    <!-- Step Arrows -->
+      <!-- Step through the books of this category -->
+      <div class="book-steps">
     <button
       type="button"
       class="arrow-btn arrow-prev"
@@ -2838,6 +2800,7 @@
         />
       </svg>
     </button>
+    <div class="mask" id="cap-year"></div>
     <button
       type="button"
       class="arrow-btn arrow-next"
@@ -2853,20 +2816,8 @@
         />
       </svg>
     </button>
-
-    <!-- Bottom Category Timeline (11 PKOG Library Categories) -->
-    <div class="timeline" id="timeline" role="slider" aria-label="Book Categories Timeline" aria-valuemin="1" aria-valuemax="11" aria-valuenow="1" tabindex="0">
-      <div class="tl-line"></div>
-      <div class="tl-fill" id="tl-fill"></div>
-      <div class="tl-dot" id="tl-dot"></div>
-      <div class="tl-active-mobile" id="tl-active-mobile"></div>
-      <div class="tl-hit" id="tl-hit"></div>
+      </div>
     </div>
-
-    <!-- Floating right-edge button for all books by category -->
-    <button type="button" class="side-books-tab" id="side-books-tab">
-      All Books
-    </button>
 
     <!-- Footer -->
     <footer class="footer">
@@ -2901,14 +2852,13 @@
             <p class="d-line detail-synopsis" id="d-synopsis"></p>
           </div>
           <div class="d-mask">
-            <p class="d-line detail-credit">
-              Written by Pst Kelvin Offeh-Gyimah.
-            </p>
+            <div class="d-line detail-formats"><div class="formats" id="d-formats" data-formats role="radiogroup" aria-label="Paperback or hardcover"></div></div>
           </div>
           <div class="d-mask">
             <div class="d-line detail-actions">
               <button type="button" class="lbl detail-watch" id="d-watch">
-                Wall Video
+                <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l10.5-6.5z"/></svg>
+                Watch Video
               </button>
               <button type="button" class="lbl detail-cart-btn" id="d-add-cart">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2916,13 +2866,15 @@
                   <circle cx="18" cy="20" r="1.5" />
                   <path d="M3 4h2.5l2.4 11.2a1.5 1.5 0 0 0 1.5 1.2h8.8a1.5 1.5 0 0 0 1.45-1.15L21 8H6.2" />
                 </svg>
-                <span id="d-add-cart-label">Add to Cart — $19.99</span>
+                <span id="d-add-cart-label">Add to Cart</span>
               </button>
+              <span class="detail-price" id="d-price" aria-live="polite"></span>
             </div>
           </div>
         </div>
 
         <div class="detail-right">
+          <div class="detail-book" id="d-book"></div>
           <svg
             class="detail-poster"
             viewBox="0 0 474 900"
@@ -3012,19 +2964,12 @@
     <script src="/catalogue.js"></script>
     <script>
       (() => {
-        const { SHEET, THEMES, CATEGORIES, BOOKS: FILMS } = window.PKOG;
+        const { SHEET, THEMES, CATEGORIES, BOOKS: FILMS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, choice, bookLook, setUpFormats } = window.PKOG;
 
         // Every cover and spine is its own whole picture
         const CROP = Object.fromEntries(Object.entries(SHEET).map(([key, [, w, h]]) => [key.replace("_", "-"), [key, 0, 0, w, h]]));
 
         const TOTAL_BOOKS_COUNT = CATEGORIES.reduce((sum, c) => sum + c.books.length, 0);
-
-        // Preload sheets
-        for (const key of Object.keys(SHEET)) {
-          const img = new Image();
-          img.referrerPolicy = "no-referrer";
-          img.src = SHEET[key][0];
-        }
 
         const P = 2000;
         const EASE_STR = "cubic-bezier(.2,.8,.2,1)";
@@ -3096,13 +3041,12 @@
         const capYearEl = document.getElementById("cap-year");
         const prevBtn = document.getElementById("prev-btn");
         const nextBtn = document.getElementById("next-btn");
-        const timelineEl = document.getElementById("timeline");
-        const tlDotEl = document.getElementById("tl-dot");
-        const tlFillEl = document.getElementById("tl-fill");
-        const tlActiveMobileEl = document.getElementById("tl-active-mobile");
-        const tlHitEl = document.getElementById("tl-hit");
+        const catBar = document.getElementById("cat-bar");
+        const catNow = document.getElementById("cat-now");
+        const catPrev = document.getElementById("cat-prev");
+        const catNext = document.getElementById("cat-next");
+        const catList = document.getElementById("cat-list");
         const capCatBtn = document.getElementById("cap-cat-btn");
-        const sideBooksTab = document.getElementById("side-books-tab");
         const footerBooksBtn = document.getElementById("footer-books-btn");
         const metaThemeColor = document.getElementById("meta-theme-color");
         const detailEl = document.getElementById("detail");
@@ -3260,28 +3204,9 @@
           tapeById.set(film.id, entry);
         });
 
-        // Category timeline ticks & labels (11 categories)
         const CAT_COUNT = CATEGORIES.length;
-        const catTickEls = [];
-        const catLblEls = [];
-        CATEGORIES.forEach((cat, i) => {
-          const hasBooks = FILMS.some((f) => f.catIdx === i);
-          const pct = (i / Math.max(1, CAT_COUNT - 1)) * 100;
-          const tick = document.createElement("div");
-          tick.className = hasBooks ? "tl-tick has-books" : "tl-tick";
-          tick.style.left = `${pct}%`;
-          timelineEl.appendChild(tick);
-          catTickEls.push(tick);
-
-          const lbl = document.createElement("span");
-          lbl.className = "tl-year";
-          if (i === 0) lbl.classList.add("first");
-          if (i === CAT_COUNT - 1) lbl.classList.add("last");
-          lbl.style.left = `${pct}%`;
-          lbl.textContent = cat.short;
-          timelineEl.appendChild(lbl);
-          catLblEls.push(lbl);
-        });
+        const catIcon = (cat) => `<svg class="ico" aria-hidden="true"><use href="/icons.svg#cat-${cat.icon}"/></svg>`;
+        catList.innerHTML = CATEGORIES.map((cat, i) => `<li><button type="button" data-cat="${i}">${catIcon(cat)}${cat.name}</button></li>`).join("");
 
         // Theme applicator
         function applyTheme(themeName, instant = false) {
@@ -3334,7 +3259,20 @@
         let detailAnims = [];
         let inkAnimStart = -1;
         let currentFilm = activeBooks[activeIdx] || FILMS[0];
-        let screeningRaf = 0;
+
+        // The books on show load first and fade in together; the rest of the shelf follows quietly
+        const fetchPicture = (key) => {
+          const img = new Image();
+          img.src = SHEET[key][0];
+          return img.decode().catch(() => {});
+        };
+        const firstPictures = activeBooks.flatMap((f) => [`cover_${f.assetKey}`, `spine_${f.assetKey}`]);
+        shelfEl.classList.add("is-loading");
+        Promise.race([Promise.all(firstPictures.map(fetchPicture)), new Promise((done) => setTimeout(done, 3000))]).then(() => {
+          shelfEl.classList.remove("is-loading");
+          Object.keys(SHEET).filter((key) => !firstPictures.includes(key)).forEach(fetchPicture);
+        });
+        let filmFrame = 0;
 
         function clampTarget(val) {
           const max = Math.max(0, activeBooks.length - 1);
@@ -3422,22 +3360,12 @@
           activeCatIdx = Math.max(0, Math.min(CAT_COUNT - 1, catIdx));
           const cat = CATEGORIES[activeCatIdx];
           applyTheme(cat.theme, instantTheme);
-          const pct = (activeCatIdx / Math.max(1, CAT_COUNT - 1)) * 100;
-          tlDotEl.style.left = `${pct}%`;
-          if (tlFillEl) tlFillEl.style.width = `${pct}%`;
-          if (tlActiveMobileEl) tlActiveMobileEl.textContent = cat.name;
-          catTickEls.forEach((el, idx) => el.classList.toggle("active", idx === activeCatIdx));
-          catLblEls.forEach((el, idx) => el.classList.toggle("active", idx === activeCatIdx));
-          timelineEl.setAttribute("aria-valuenow", String(activeCatIdx + 1));
-          timelineEl.setAttribute("aria-valuetext", cat.name);
-          if (capCatBtn) {
-            capCatBtn.style.display = "inline-flex";
-            const avail = activeBooks.filter((f) => f.price).length;
-            capCatBtn.textContent =
-              avail > 0
-                ? `${avail} of ${cat.books.length} available · All Books →`
-                : `${cat.books.length} titles · View All →`;
-          }
+          catNow.innerHTML = `${catIcon(cat)}<span>${cat.name}</span><svg class="cat-caret" viewBox="0 0 12 12" aria-hidden="true"><path d="m2 4 4 4 4-4"/></svg>`;
+          catPrev.setAttribute("aria-label", `Previous category: ${CATEGORIES[(activeCatIdx + CAT_COUNT - 1) % CAT_COUNT].name}`);
+          catNext.setAttribute("aria-label", `Next category: ${CATEGORIES[(activeCatIdx + 1) % CAT_COUNT].name}`);
+          catList.querySelectorAll("button").forEach((btn, i) => btn.setAttribute("aria-current", String(i === activeCatIdx)));
+          const avail = activeBooks.filter((f) => f.price).length;
+          capCatBtn.textContent = avail > 0 ? `${avail} of ${cat.books.length} books available` : `${cat.books.length} books on the way`;
           updateArrowButtons();
         }
 
@@ -3477,10 +3405,9 @@
             instant
           );
           const count = activeBooks.length;
-          const slotLabel = count > 0 ? ` · ${activeIdx + 1} of ${count}` : "";
           swapLine(
             capYearEl,
-            `${film.genre}${slotLabel}`,
+            `${activeIdx + 1} of ${count}`,
             "cap-year",
             dir,
             instant
@@ -3489,7 +3416,6 @@
         }
 
         // Update drawer button labels with accurate book count
-        if (sideBooksTab) sideBooksTab.textContent = `All Books (${TOTAL_BOOKS_COUNT})`;
         if (footerBooksBtn) footerBooksBtn.textContent = `All Books (${TOTAL_BOOKS_COUNT})`;
 
         // Sorting & Cart state
@@ -3507,7 +3433,7 @@
             const raw = localStorage.getItem(CART_STORAGE_KEY);
             const parsed = raw ? JSON.parse(raw) : [];
             cartItems = Array.isArray(parsed)
-              ? parsed.filter((it) => it && FILMS.some((f) => f.id === it.id) && it.qty > 0)
+              ? parsed.filter((it) => it && linePrice(it) && it.qty > 0)
               : [];
           } catch (_) {
             cartItems = [];
@@ -3526,8 +3452,7 @@
 
         function getCartSubtotal() {
           return cartItems.reduce((sum, it) => {
-            const book = FILMS.find((f) => f.id === it.id);
-            return sum + (book ? book.price * it.qty : 0);
+            return sum + linePrice(it) * it.qty;
           }, 0);
         }
 
@@ -3590,26 +3515,28 @@
             .map((it) => {
               const book = FILMS.find((f) => f.id === it.id);
               if (!book) return "";
+              const line = lineKey(it);
               const coverSheet = SHEET[`cover_${book.assetKey}`];
               const coverUrl = coverSheet ? coverSheet[0] : "";
               return `
-                <div class="cart-item" data-cart-id="${book.id}">
+                <div class="cart-item" data-cart-id="${line}">
                   <img class="cart-item-cover" src="${coverUrl}" alt="${book.title}" />
                   <div class="cart-item-info">
                     <div>
                       <div class="cart-item-top">
                         <span class="cart-item-title">${book.title}</span>
-                        <button type="button" class="cart-item-remove" data-cart-remove="${book.id}" aria-label="Remove ${book.title}">&times;</button>
+                        <button type="button" class="cart-item-remove" data-cart-remove="${line}" aria-label="Remove ${book.title}, ${FORMATS[formatOf(it)]}">&times;</button>
                       </div>
                       <span class="cart-item-author">${book.romaji}</span>
+                      <span class="cart-item-format">${FORMATS[formatOf(it)]}, ${formatPrice(linePrice(it))}</span>
                     </div>
                     <div class="cart-item-bottom">
-                      <div class="cart-qty">
-                        <button type="button" data-cart-dec="${book.id}" aria-label="Decrease quantity">&minus;</button>
+                      <div class="cart-qty"${formatOf(it) === "ebook" ? " hidden" : ""}>
+                        <button type="button" data-cart-dec="${line}" aria-label="Decrease quantity">&minus;</button>
                         <span>${it.qty}</span>
-                        <button type="button" data-cart-inc="${book.id}" aria-label="Increase quantity">+</button>
+                        <button type="button" data-cart-inc="${line}" aria-label="Increase quantity">+</button>
                       </div>
-                      <span class="cart-item-price">${formatPrice(book.price * it.qty)}</span>
+                      <span class="cart-item-price">${formatPrice(linePrice(it) * it.qty)}</span>
                     </div>
                   </div>
                 </div>
@@ -3623,7 +3550,7 @@
           cartDrawerBody.querySelectorAll("[data-cart-inc]").forEach((btn) => {
             btn.addEventListener("click", () => {
               const id = btn.getAttribute("data-cart-inc");
-              const found = cartItems.find((i) => i.id === id);
+              const found = cartItems.find((i) => lineKey(i) === id);
               if (found) found.qty += 1;
               saveCart();
               renderCartDrawer();
@@ -3632,7 +3559,7 @@
           cartDrawerBody.querySelectorAll("[data-cart-dec]").forEach((btn) => {
             btn.addEventListener("click", () => {
               const id = btn.getAttribute("data-cart-dec");
-              const idx = cartItems.findIndex((i) => i.id === id);
+              const idx = cartItems.findIndex((i) => lineKey(i) === id);
               if (idx >= 0) {
                 if (cartItems[idx].qty > 1) cartItems[idx].qty -= 1;
                 else cartItems.splice(idx, 1);
@@ -3644,22 +3571,24 @@
           cartDrawerBody.querySelectorAll("[data-cart-remove]").forEach((btn) => {
             btn.addEventListener("click", () => {
               const id = btn.getAttribute("data-cart-remove");
-              cartItems = cartItems.filter((i) => i.id !== id);
+              cartItems = cartItems.filter((i) => lineKey(i) !== id);
               saveCart();
               renderCartDrawer();
             });
           });
         }
 
+        // The price beside the button follows the paperback or hardcover choice
+        function syncDetailPrice() {
+          const price = currentFilm && priceOf(currentFilm.id, choice.format);
+          document.getElementById("d-price").textContent = price ? formatPrice(price) : "";
+        }
+        setUpFormats(() => syncDetailPrice());
+
         function addBookToCart(book) {
           if (!book) return;
           orderConfirmed = null;
-          const existing = cartItems.find((it) => it.id === book.id);
-          if (existing) {
-            existing.qty += 1;
-          } else {
-            cartItems.push({ id: book.id, qty: 1 });
-          }
+          addLine(cartItems, book.id, choice.format);
           saveCart();
           updateCartBadges();
           if (dAddCartBtn && dAddCartLabel) {
@@ -3669,7 +3598,7 @@
             addCartTimer = setTimeout(() => {
               dAddCartBtn.classList.remove("is-added");
               if (currentFilm) {
-                dAddCartLabel.textContent = `Add to Cart — ${formatPrice(currentFilm.price)}`;
+                dAddCartLabel.textContent = "Add to Cart";
               }
             }, 1500);
           }
@@ -3819,13 +3748,15 @@
           currentFilm = film;
           dSubEl.textContent = film.romaji;
           dTitleEl.textContent = film.title;
-          dMetaEl.textContent = `${film.year} / ${film.genre} / ${formatPrice(film.price)}`;
+          dMetaEl.textContent = `${film.year} / ${film.genre}`;
           dSynopsisEl.textContent = film.synopsis;
           if (dAddCartBtn && dAddCartLabel) {
             clearTimeout(addCartTimer);
             dAddCartBtn.classList.remove("is-added");
             dAddCartBtn.disabled = !film.price;
-            dAddCartLabel.textContent = !film.price ? "Coming soon" : `Add to Cart — ${formatPrice(film.price)}`;
+            dAddCartLabel.textContent = film.price ? "Add to Cart" : "Coming soon";
+            document.getElementById("d-formats").hidden = !film.price;
+            syncDetailPrice();
           }
           aimPoster(film.assetKey);
 
@@ -3837,6 +3768,9 @@
           detailEl.classList.add("is-open");
           detailEl.setAttribute("aria-hidden", "false");
           detailOpen = true;
+          detailBook.classList.remove("is-up");
+          detailBook.innerHTML = bookLook(film);
+          sizeDetailBook();
 
           const startClip = getCoverInset();
           const dur = reducedMotion ? 1 : 1050;
@@ -3871,8 +3805,17 @@
           detailCloseBtn.focus({ preventScroll: true });
         }
 
+        // The standing book takes the exact size of the flat cover it grows from
+        const detailBook = document.getElementById("d-book");
+        function sizeDetailBook() {
+          const box = detailBook.nextElementSibling.getBoundingClientRect();
+          detailBook.style.setProperty("--h", `${Math.min(box.height * 0.737, box.width * 1.4).toFixed(1)}px`);
+        }
+        window.addEventListener("resize", () => { if (detailOpen) sizeDetailBook(); });
+
         function closeDetail() {
           if (!detailOpen || detailClosing) return;
+          detailBook.classList.remove("is-up");
           detailClosing = true;
           renderShelf(0);
           const endClip = getCoverInset();
@@ -3921,6 +3864,8 @@
           const soon = Object.hasOwn(SOON_SECTIONS, kind) ? SOON_SECTIONS[kind] : null;
           const isComingSoon = Boolean(soon);
           archiveSheetEl.classList.toggle("is-coming-soon", isComingSoon);
+          archiveSheetEl.classList.toggle("is-watching", kind === "watch");
+          document.documentElement.classList.toggle("soon-page", isComingSoon);
           if (isComingSoon) {
             closeSortMenu();
             closeCartDrawer();
@@ -3983,118 +3928,124 @@
             `;
             archiveContentEl.querySelector("[data-soon-name]").textContent = soon.name;
           } else if (kind === "watch") {
-            const f = currentFilm;
-            archiveContentEl.innerHTML = `
-              <div class="archive-header">
-                <h2 class="archive-heading">${f.title}</h2>
-                <span class="lbl" style="color:var(--muted)">${f.year} · ${f.romaji}</span>
-              </div>
-              <div class="screening-frame">
-                <canvas class="screening-canvas" id="screening-canvas" width="960" height="540"></canvas>
-              </div>
-              <div class="screening-controls">
-                <button type="button" class="lbl box" id="screen-play-btn">PAUSE</button>
-                <div class="screening-bar"><div class="screening-fill" id="screen-fill"></div></div>
-                <span class="lbl" id="screen-tc" style="color:var(--cobalt);font-variant-numeric:tabular-nums">00:00:00</span>
-              </div>
-              <p class="editorial-prose" style="margin-top:24px;max-width:60ch">${f.synopsis}</p>
-            `;
-            startScreening(f);
+            showFilm(currentFilm);
           }
           archiveCloseBtn.focus({ preventScroll: true });
         }
 
         function stopScreening() {
-          if (screeningRaf) {
-            cancelAnimationFrame(screeningRaf);
-            screeningRaf = 0;
-          }
+          cancelAnimationFrame(filmFrame);
+          archiveContentEl.querySelector(".film video")?.pause();
         }
 
-        function startScreening(film) {
-          const canvas = document.getElementById("screening-canvas");
-          const playBtn = document.getElementById("screen-play-btn");
-          const fillEl = document.getElementById("screen-fill");
-          const tcEl = document.getElementById("screen-tc");
-          if (!canvas) return;
-          const ctx = canvas.getContext("2d");
-          let playing = true;
-          let elapsed = 0;
-          let last = performance.now();
+        // Watch Video. A book with a `video` address in catalogue.js plays that file;
+        // every other book gets a short preview made from its own cover and description.
+        function showFilm(book) {
+          const cover = SHEET[`cover_${book.assetKey}`][0];
+          const lines = (book.about || book.synopsis).match(/[^.?!]+[.?!]+[”"]?(\s|$)/g).map((t) => t.trim()).slice(0, 6);
+          const head = `<div class="film-head"><h2>${book.title}</h2><p>${book.romaji}</p></div>`;
+          if (book.video) {
+            archiveContentEl.innerHTML = `${head}<div class="film"><video src="${book.video}" poster="${cover}" controls autoplay playsinline></video></div>`;
+            return;
+          }
+          archiveContentEl.innerHTML = `${head}
+            <div class="film">
+              <img class="film-back" src="${cover}" alt="" />
+              <img class="film-cover" src="${cover}" alt="Cover of ${book.title}" />
+              ${lines.map((t) => `<p class="film-line${t.length > 130 ? " is-long" : ""}">${t}</p>`).join("")}
+              <p class="film-line film-end"><b>${book.price ? "Available now" : "Coming soon"}</b><span>PKOG Library</span></p>
+            </div>
+            <div class="film-controls">
+              <button type="button" class="film-play" id="film-play"></button>
+              <input type="range" class="film-seek" id="film-seek" min="0" step="100" value="0" aria-label="Move through the video" />
+              <span class="film-time" id="film-time"></span>
+            </div>`;
 
-          playBtn.addEventListener("click", () => {
-            playing = !playing;
-            playBtn.textContent = playing ? "PAUSE" : "PLAY";
+          const film = archiveContentEl.querySelector(".film");
+          const coverEl = film.querySelector(".film-cover");
+          const playBtn = document.getElementById("film-play");
+          const seek = document.getElementById("film-seek");
+          const time = document.getElementById("film-time");
+
+          // The cover opens the film alone in the middle, then steps aside for the words
+          const OPENING = 3200;
+          const parts = [];
+          let end = OPENING;
+          film.querySelectorAll(".film-line").forEach((line) => {
+            const last = line.classList.contains("film-end");
+            const stay = last ? 4000 : Math.max(3600, 1400 + line.textContent.length * 52);
+            parts.push(line.animate(
+              [
+                { opacity: 0, transform: reducedMotion ? "none" : "translateY(18px)" },
+                { opacity: 1, transform: "none", offset: 700 / stay },
+                { opacity: 1, transform: "none", offset: 1 - 500 / stay },
+                { opacity: last ? 1 : 0, transform: "none" },
+              ],
+              { delay: end, duration: stay, fill: "both", easing: "ease-out" }
+            ));
+            end += stay;
           });
-
-          function drawFrame(now) {
-            const dt = Math.min(0.05, (now - last) / 1000);
-            last = now;
-            if (playing) elapsed += dt;
-
-            const w = canvas.width;
-            const h = canvas.height;
-            ctx.fillStyle = "#12151e";
-            ctx.fillRect(0, 0, w, h);
-
-            // Subtle cobalt & cream duotone atmospheric bands
-            const grad = ctx.createRadialGradient(
-              w * (0.5 + Math.sin(elapsed * 0.3) * 0.08),
-              h * 0.45,
-              40,
-              w * 0.5,
-              h * 0.5,
-              w * 0.65
+          if (!reducedMotion) {
+            const f = film.getBoundingClientRect();
+            const c = coverEl.getBoundingClientRect();
+            const dx = f.left + f.width / 2 - (c.left + c.width / 2);
+            const dy = f.top + f.height / 2 - (c.top + c.height / 2);
+            parts.push(
+              coverEl.animate(
+                [
+                  { opacity: 0, transform: `translate(${dx}px, ${dy + 26}px) scale(1.02)`, easing: "ease-out" },
+                  { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(1.05)`, offset: .3 },
+                  { opacity: 1, transform: `translate(${dx}px, ${dy}px) scale(1.08)`, offset: .66, easing: "cubic-bezier(.5, 0, .2, 1)" },
+                  { opacity: 1, transform: "none" },
+                ],
+                { duration: OPENING + 300, fill: "both" }
+              ),
+              film.querySelector(".film-back").animate([{ transform: "scale(1)" }, { transform: "scale(1.18)" }], { duration: end, fill: "both" })
             );
-            grad.addColorStop(0, "rgba(31, 63, 176, 0.38)");
-            grad.addColorStop(0.55, "rgba(236, 232, 224, 0.08)");
-            grad.addColorStop(1, "rgba(12, 13, 18, 0.95)");
-            ctx.fillStyle = grad;
-            ctx.fillRect(0, 0, w, h);
-
-            // VHS scanlines & tracking jitter
-            ctx.fillStyle = "rgba(236, 232, 224, 0.04)";
-            for (let y = 0; y < h; y += 4) {
-              ctx.fillRect(0, y, w, 1);
-            }
-            const trackY = ((elapsed * 48) % (h + 60)) - 30;
-            ctx.fillStyle = "rgba(236, 232, 224, 0.07)";
-            ctx.fillRect(0, trackY, w, 14);
-
-            // Title card typography
-            ctx.textAlign = "center";
-            ctx.fillStyle = "rgba(236, 232, 224, 0.9)";
-            ctx.font = '600 13px "Jost", sans-serif';
-            ctx.fillText(
-              `PKOG LIBRARY — ${film.year}`,
-              w / 2,
-              h * 0.36
-            );
-
-            ctx.font = '600 44px "Jost", sans-serif';
-            ctx.fillText(film.title.toUpperCase(), w / 2, h * 0.5);
-
-            ctx.fillStyle = "rgba(236, 232, 224, 0.65)";
-            ctx.font = '500 14px "Jost", sans-serif';
-            ctx.fillText(film.romaji, w / 2, h * 0.59);
-
-            // Corner status
-            ctx.textAlign = "left";
-            ctx.font = '600 12px "Jost", monospace';
-            ctx.fillStyle = "rgba(236, 232, 224, 0.72)";
-            ctx.fillText(playing ? "PREVIEW" : "PAUSED", 36, 44);
-
-            const sec = Math.floor(elapsed);
-            const mm = String(Math.floor(sec / 60)).padStart(2, "0");
-            const ss = String(sec % 60).padStart(2, "0");
-            const ff = String(Math.floor((elapsed * 24) % 24)).padStart(2, "0");
-            tcEl.textContent = `00:${mm}:${ss}`;
-            fillEl.style.width = `${Math.min(100, (elapsed / 90) * 100)}%`;
-
-            screeningRaf = requestAnimationFrame(drawFrame);
           }
 
-          screeningRaf = requestAnimationFrame(drawFrame);
+          let now = 0;
+          let playing = true;
+          let lastTick = performance.now();
+          const clock = (ms) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
+          const draw = () => {
+            parts.forEach((p) => { p.currentTime = now; });
+            seek.value = now;
+            seek.setAttribute("aria-valuetext", `${clock(now)} of ${clock(end)}`);
+            time.textContent = `${clock(now)} / ${clock(end)}`;
+          };
+          const setPlaying = (on) => {
+            playing = on;
+            const again = !on && now >= end;
+            playBtn.setAttribute("aria-label", on ? "Pause" : again ? "Play again" : "Play");
+            playBtn.innerHTML = on
+              ? '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z"/></svg>'
+              : '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 5v14l11-7z"/></svg>';
+          };
+          const tick = (t) => {
+            const step = Math.min(100, t - lastTick);
+            lastTick = t;
+            if (playing) {
+              now = Math.min(end, now + step);
+              draw();
+              if (now >= end) setPlaying(false);
+            }
+            filmFrame = requestAnimationFrame(tick);
+          };
+          parts.forEach((p) => p.pause());
+          seek.max = end;
+          playBtn.addEventListener("click", () => {
+            if (!playing && now >= end) now = 0;
+            setPlaying(!playing);
+          });
+          seek.addEventListener("input", () => {
+            now = Number(seek.value);
+            draw();
+            if (!playing) setPlaying(false);
+          });
+          setPlaying(true);
+          draw();
+          filmFrame = requestAnimationFrame(tick);
         }
 
         function closeArchivePanel() {
@@ -4105,7 +4056,8 @@
             document.title = PAGE_TITLE;
             history.replaceState(null, "", "/explore");
           }
-          archiveSheetEl.classList.remove("is-open", "is-coming-soon");
+          archiveSheetEl.classList.remove("is-open", "is-coming-soon", "is-watching");
+          document.documentElement.classList.remove("soon-page");
           archiveSheetEl.setAttribute("aria-hidden", "true");
           burgerBtn.setAttribute("aria-expanded", "false");
         }
@@ -4155,7 +4107,8 @@
               goToBooks();
               return;
             }
-            openArchivePanel(panel);
+            if (Object.hasOwn(SOON_SECTIONS, panel)) softly(() => openArchivePanel(panel));
+            else openArchivePanel(panel);
           });
         });
         document.getElementById("tabMenu").addEventListener("click", () => burgerBtn.click());
@@ -4246,7 +4199,6 @@
           });
         }
 
-        if (sideBooksTab) sideBooksTab.addEventListener("click", () => goToBooks());
         if (footerBooksBtn) footerBooksBtn.addEventListener("click", () => goToBooks());
         if (emptyCtaEl) emptyCtaEl.addEventListener("click", () => goToBooks());
         if (capCatBtn) capCatBtn.addEventListener("click", () => goToBooks(`?category=${CATEGORIES[activeCatIdx].id}`));
@@ -4271,6 +4223,9 @@
           if (e.key === "Escape") {
             if (cartDrawer && cartDrawer.classList.contains("open")) {
               closeCartDrawer();
+            } else if (!catList.hidden) {
+              showCatList(false);
+              catNow.focus();
             } else if (navSortMenu && navSortMenu.classList.contains("open")) {
               closeSortMenu();
             } else if (mobileMenu && mobileMenu.classList.contains("open")) {
@@ -4292,48 +4247,38 @@
           } else if (e.key === "ArrowRight") {
             e.preventDefault();
             stepTarget(1);
+          } else if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+            if (!catList.hidden) return;
+            e.preventDefault();
+            stepCategory(e.key === "ArrowDown" ? 1 : -1);
           } else if (e.key === "Enter") {
-            if (document.activeElement === timelineEl) return;
+            if (e.target.closest("button, a")) return; // Enter presses the focused button
             e.preventDefault();
             openDetail();
           }
         });
 
-        // Category Timeline click & drag scrubbing
-        let tlDragging = false;
-        let lastScrubCat = -1;
-        function scrubTimelineAt(clientX) {
-          const rect = timelineEl.getBoundingClientRect();
-          const frac = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-          const targetCatIdx = Math.round(frac * Math.max(1, CAT_COUNT - 1));
-          if (targetCatIdx !== lastScrubCat) {
-            lastScrubCat = targetCatIdx;
-            selectCategory(targetCatIdx);
-          }
+        // Category: arrows go round and round, the name opens the full list
+        function stepCategory(delta) {
+          selectCategory((activeCatIdx + delta + CAT_COUNT) % CAT_COUNT);
         }
-
-        tlHitEl.addEventListener("pointerdown", (e) => {
-          if (detailOpen) return;
-          tlDragging = true;
-          lastScrubCat = -1;
-          try { tlHitEl.setPointerCapture(e.pointerId); } catch (_) {}
-          scrubTimelineAt(e.clientX);
-        });
-
-        tlHitEl.addEventListener("pointermove", (e) => {
-          if (!tlDragging) return;
-          scrubTimelineAt(e.clientX);
-        });
-
-        function endTlDrag(e) {
-          if (!tlDragging) return;
-          tlDragging = false;
-          if (e && tlHitEl.hasPointerCapture && tlHitEl.hasPointerCapture(e.pointerId)) {
-            tlHitEl.releasePointerCapture(e.pointerId);
-          }
+        function showCatList(open) {
+          catList.hidden = !open;
+          catNow.setAttribute("aria-expanded", String(open));
         }
-        tlHitEl.addEventListener("pointerup", endTlDrag);
-        tlHitEl.addEventListener("pointercancel", endTlDrag);
+        catPrev.addEventListener("click", () => stepCategory(-1));
+        catNext.addEventListener("click", () => stepCategory(1));
+        catNow.addEventListener("click", () => showCatList(catList.hidden));
+        catList.addEventListener("click", (e) => {
+          const pick = e.target.closest("[data-cat]");
+          if (!pick) return;
+          selectCategory(Number(pick.dataset.cat));
+          showCatList(false);
+          catNow.focus();
+        });
+        document.addEventListener("pointerdown", (e) => {
+          if (!catList.hidden && !e.target.closest("#cat-list, #cat-now")) showCatList(false);
+        });
 
         // Shelf click & drag
         let activePointerId = null;
@@ -4563,6 +4508,7 @@
           }
           if (allDone) {
             inkAnimStart = -1;
+            detailBook.classList.add("is-up");
           }
         }
 
@@ -4572,6 +4518,12 @@
           renderShelf(dt);
           updateInkBleed(now);
           requestAnimationFrame(tick);
+        }
+
+        // "View more" on All Books opens the book's video, with its page waiting behind
+        if (requestedFilm && new URLSearchParams(window.location.search).has("watch")) {
+          openDetail();
+          openArchivePanel("watch");
         }
 
         // "Your order" links from All Books
@@ -4587,5 +4539,6 @@
         requestAnimationFrame(tick);
       })();
     </script>
+    <i id="page-ready" hidden></i>
   </body>
 </html>
