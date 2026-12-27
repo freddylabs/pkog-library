@@ -18,11 +18,12 @@
 .book-flat img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: inherit; }
 
 /* The same book as a paperback or a hardcover, seen a little from above.
-   Paperback: slim, the cover trimmed level with the pages. Hardcover: thick, with stiff boards standing proud of the pages. */
-.book-look { --h: 300px; --t: calc(var(--h) * .085); --over: 0px; --board: 1px; position: relative; display: block; width: calc(var(--h) * .7143); height: var(--h); transform-style: preserve-3d; transform: perspective(calc(var(--h) * 5)) rotateX(-19deg) rotateY(30deg); transition: transform .7s cubic-bezier(.2, .8, .2, 1); }
-.book-look[data-format="hardcover"] { --t: calc(var(--h) * .165); --over: calc(var(--h) * .012); --board: calc(var(--h) * .014); }
-.book-look > * { position: absolute; top: 0; display: block; transition: width .5s ease, height .5s ease, transform .5s ease, top .5s ease, border-width .5s ease; }
-.bl-front { inset: 0; overflow: hidden; border-radius: 0 3px 3px 0; background: var(--tone); }
+   Paperback: slim, turned to show its page edge, the soft cover lifting a little.
+   Hardcover: thick, turned to show its spine, with stiff boards standing proud of the pages. */
+.book-look { --h: 300px; --t: calc(var(--h) * .075); --turn: -33deg; --lift: -3.5deg; translate: calc(var(--h) * -.07) 0; --over: 0px; --board: 1px; position: relative; display: block; width: calc(var(--h) * .7143); height: var(--h); transform-style: preserve-3d; transform: perspective(calc(var(--h) * 5)) rotateX(-19deg) rotateY(var(--turn)); transition: transform .9s cubic-bezier(.3, .7, .2, 1), translate .9s cubic-bezier(.3, .7, .2, 1); }
+.book-look[data-format="hardcover"] { --t: calc(var(--h) * .18); --turn: 35deg; --lift: 0deg; translate: 0 0; --over: calc(var(--h) * .012); --board: calc(var(--h) * .014); }
+.book-look > * { position: absolute; top: 0; display: block; transition: width .5s ease, left .5s ease, height .5s ease, transform .5s ease, top .5s ease, border-width .5s ease; }
+.bl-front { inset: 0; transform-origin: left center; transform: rotateY(var(--lift)); overflow: hidden; border-radius: 0 3px 3px 0; background: var(--tone); }
 .bl-front img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .bl-front::after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(255, 255, 255, .2) 0, transparent 1.4%, transparent 4.6%, rgba(0, 0, 0, .16) 5.2%, rgba(255, 255, 255, .12) 5.8%, transparent 7%), linear-gradient(112deg, transparent 30%, rgba(255, 255, 255, .13) 44%, transparent 58%); }
 .book-look[data-format="hardcover"] .bl-front { border-radius: 0; }
@@ -31,6 +32,9 @@
 .bl-back { inset: 0; background: color-mix(in srgb, var(--tone) 65%, #000); transform: translateZ(calc(var(--t) * -1)); }
 .bl-pages, .bl-rim { transform-origin: top center; transform: translateZ(-1px) rotateX(-90deg); height: var(--t); }
 .book-look .bl-pages { top: var(--over); left: 0; width: calc(100% - var(--over)); background: repeating-linear-gradient(#fbf5e8 0 1.6px, #d9ccb3 1.6px 2.4px); }
+.bl-leaf { inset: 0; background: linear-gradient(90deg, #cdbfa5, #f6eedd 60%); transform: translateZ(-1px); }
+.bl-edge { left: calc(100% - var(--over)); width: var(--t); height: 100%; box-sizing: border-box; border-right: 2px solid color-mix(in srgb, var(--tone) 80%, #000); background: linear-gradient(90deg, rgba(74, 50, 24, .42), rgba(74, 50, 24, .14) 45%), repeating-linear-gradient(90deg, #f4ecdb 0 1.6px, #cfc1a6 1.6px 2.4px); transform-origin: left center; transform: translateZ(-1px) rotateY(90deg); }
+.book-look[data-format="hardcover"] .bl-leaf { opacity: 0; }
 .bl-rim { left: 0; width: 100%; box-sizing: border-box; border: solid color-mix(in srgb, var(--tone) 80%, #000); border-width: var(--board) 0 var(--board) var(--board); }
 
 @media (prefers-reduced-motion: reduce) { .book-look, .book-look > * { transition: none; } .book-3d { transition: none; } }
