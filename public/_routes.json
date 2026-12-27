@@ -1,5 +1,9 @@
 {
   "version": 1,
-  "include": ["/pkog-opening-tall.mp4", "/pkog-opening-wide.mp4"],
+  "include": [
+    "/pkog-opening-tall.mp4",
+    "/pkog-opening-wide.mp4",
+    "/api/*"
+  ],
   "exclude": []
 }

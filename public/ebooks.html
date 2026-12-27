@@ -1933,6 +1933,7 @@
 <link rel="stylesheet" href="/site-menu.css" />
 <link rel="stylesheet" href="/real-books.css" />
 <link rel="stylesheet" href="/ebooks-welcome.css" />
+<link rel="stylesheet" href="/account.css" />
 <script type="speculationrules">{"prefetch":[{"urls":["/","/explore","/books","/ebooks"],"eagerness":"eager"},{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
@@ -1990,9 +1991,10 @@
       <li><a href="/ebooks" aria-current="page"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
       <li><a href="/kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small>Soon</small></a></li>
       <li><a href="/games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small>Soon</small></a></li>
-      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small>Soon</small></a></li>
+      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals</a></li>
       <li><a href="/journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small>Soon</small></a></li>
       <li><a href="/cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small>Soon</small></a></li>
+      <li><a href="/account" data-account><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg><span data-account-name>Sign in</span></a></li>
     </ul></nav>
   <dialog class="eb-sheet" id="siteMenu" aria-label="Main menu">
     <button type="button" id="siteMenuClose" aria-label="Close menu"><svg viewBox="0 0 24 24" class="ico" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
@@ -2004,9 +2006,10 @@
       <li><a href="/ebooks" aria-current="page"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
       <li><a href="/kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small>Soon</small></a></li>
       <li><a href="/games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small>Soon</small></a></li>
-      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small>Soon</small></a></li>
+      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals</a></li>
       <li><a href="/journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small>Soon</small></a></li>
       <li><a href="/cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small>Soon</small></a></li>
+      <li><a href="/account" data-account><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg><span data-account-name>Sign in</span></a></li>
     </ul>
     <h2 id="menuShelves">Categories</h2>
     <div class="eb-shelves" data-shelves></div>
@@ -2382,6 +2385,7 @@
   </div>
 
   <script src="/catalogue.js"></script>
+  <script src="/account.js"></script>
   <script>
     (() => {
       const CART_KEY = "pkog_library_cart_v1";
@@ -2458,6 +2462,12 @@
         if (!Number.isNaN(bright) && bright >= 15 && bright <= 100) {
           state.brightness = bright;
         }
+      }
+
+      // On this device, and in the reader's account
+      function keepProgress() {
+        saveJSON(PROGRESS_KEY, state.progress);
+        window.PKOGAccount.progress(state.readerId, state.progress[state.readerId]);
       }
 
       const money = (v) => (v === null ? "Coming soon" : `$${Number(v || 0).toFixed(2)}`);
@@ -2761,7 +2771,10 @@
         renderAll(animate);
         for (const [id, open] of [["bookView", at.book], ["siteMenu", at.menu], ["tour", at.tour]]) {
           const box = document.getElementById(id);
-          if (open && id === "bookView") paintBook(at.book);
+          if (open && id === "bookView") {
+            paintBook(at.book);
+            window.PKOGAccount.track("open", at.book);
+          }
           if (open && !box.open) box.showModal();
           else if (!open && box.open) box.close();
         }
@@ -2818,6 +2831,7 @@
           showToast(`Saved “${book.title}”`);
         }
         saveJSON(SAVED_KEY, state.savedIds);
+        window.PKOGAccount.save(id, !exists);
         renderAll(false);
         if (state.readerId === id) updateReaderSaveBtn();
         if (at.book === id) paintSave(id);
@@ -2876,9 +2890,11 @@
         if (state.orderReceipt) {
           container.innerHTML = `
             <div class="confirm-box">
-              <h3>Order Confirmed</h3>
+              <h3>We have your order</h3>
               <p>Reference <strong class="tabular">${state.orderReceipt.ref}</strong></p>
               <p class="row-author">${state.orderReceipt.count} item${state.orderReceipt.count === 1 ? "" : "s"} · ${money(state.orderReceipt.total)}</p>
+              <p>Nothing has been charged yet. We will email you about payment.</p>
+              <p><a href="/account#orders">Follow it in my account</a></p>
             </div>
           `;
           footer.style.display = "none";
@@ -2942,12 +2958,13 @@
 
       function openReader(id) {
         const b = byId(id);
+        if (state.readerId !== b.id) window.PKOGAccount.track("read", b.id);
         state.readerId = b.id;
         state.featuredId = b.id;
 
         if (!state.progress[b.id]) {
           state.progress[b.id] = 10;
-          saveJSON(PROGRESS_KEY, state.progress);
+          keepProgress();
         }
         const pct = state.progress[b.id] || 0;
 
@@ -3096,6 +3113,7 @@
           state.search = searchInput.value;
           searchClear.classList.toggle("is-visible", state.search.length > 0);
           renderAll(false);
+          window.PKOGAccount.searched(state.search);
         });
         searchClear.addEventListener("click", () => {
           searchInput.value = "";
@@ -3185,7 +3203,7 @@
           const v = Number(e.target.value);
           state.progress[state.readerId] = v;
           document.getElementById("readerProgVal").textContent = `${v}%`;
-          saveJSON(PROGRESS_KEY, state.progress);
+          keepProgress();
           renderContinue();
         });
         document.getElementById("readerMarkDone").addEventListener("click", () => {
@@ -3193,7 +3211,7 @@
           state.progress[state.readerId] = 100;
           document.getElementById("readerProgSlider").value = 100;
           document.getElementById("readerProgVal").textContent = "100%";
-          saveJSON(PROGRESS_KEY, state.progress);
+          keepProgress();
           renderContinue();
           showToast("Marked 100% finished");
         });
@@ -3225,17 +3243,16 @@
           renderCart();
         });
 
-        document.getElementById("checkoutBtn").addEventListener("click", () => {
+        document.getElementById("checkoutBtn").addEventListener("click", async () => {
           if (!state.cart.length) return;
-          const total = state.cart.reduce((s, it) => s + linePrice(it) * it.qty, 0);
-          const count = state.cart.reduce((s, it) => s + it.qty, 0);
-          const ref = `PKOG-${Math.floor(100000 + Math.random() * 899999)}`;
-          state.orderReceipt = { ref, count, total };
+          const order = await window.PKOGAccount.checkout(state.cart);
+          if (!order) return;
+          state.orderReceipt = { ref: order.number, count: order.count, total: order.total / 100 };
           state.cart = [];
           saveJSON(CART_KEY, state.cart);
           syncBadges();
           renderCart();
-          showToast(`Order ${ref} confirmed`);
+          showToast(`We have your order ${order.number}`);
         });
 
         // Keyboard shortcuts
@@ -3374,6 +3391,16 @@
       $("tourSkip").addEventListener("click", leave);
       $("tourBack").addEventListener("click", () => tourStep(stop - 1));
       $("tourNext").addEventListener("click", () => (stop < TOUR.length - 1 ? tourStep(stop + 1) : leave()));
+
+      // Signed in or out, or the reader's saved books and ebooks arrived
+      document.addEventListener("pkog:account", () => {
+        state.progress = {};
+        hydrateState();
+        syncBadges();
+        renderAll(false);
+        if (at.read && !owns(at.read)) show(at);
+        else if (at.book) paintBook(at.book);
+      });
 
       // Start where the address or the browser's history says
       const asked = new URLSearchParams(location.search), wanted = asked.get("book") || asked.get("read");

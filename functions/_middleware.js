@@ -1,7 +1,8 @@
 // Cloudflare Pages answers byte-range requests with the whole file, and Safari on iPhone
 // refuses to play a video served that way. This answers the ranges for the opening films.
-// public/_routes.json limits it to those two files, so every other request stays static.
-export async function onRequest({ request, env }) {
+// public/_routes.json limits it to those two files and /api, so every other request stays static.
+export async function onRequest({ request, env, next }) {
+  if (new URL(request.url).pathname.startsWith("/api/")) return next(); // accounts, orders and admin: see server/app.js
   const wanted = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get("Range") || "");
   const headers = new Headers(request.headers);
   headers.delete("Range");

@@ -2,8 +2,8 @@
    Shared by Explore and All Books, so a book is added or repriced here once. */
 (() => {
   const SHEET = {
-    cover_fire: ["/assets/aistudio/image_6166478a.webp", 1280, 1792],
-    spine_fire: ["/books/spine-fire.webp", 252, 1780],
+    cover_fire: ["/books/fire-cover.webp", 1071, 1500],
+    spine_fire: ["/books/fire-spine.webp", 200, 1500],
     cover_visioned: ["/assets/aistudio/image_d14fb712.webp", 1280, 1792],
     spine_visioned: ["/books/spine-visioned.webp", 176, 1785],
     cover_lingering: ["/books/continents-cover.webp", 1071, 1500],
@@ -28,7 +28,7 @@
     spine_rhema: ["/books/rhema-spine.webp", 226, 1500],
   };
 
-  // Curated gallery cyclorama colour palettes for the 11 PKOG Library categories
+  // Curated gallery cyclorama colour palettes for the PKOG Library categories
   // One tonal family: every category has the same lightness and softness, only the hue changes.
   // Light tones lean towards cream, like lamplight, to keep every shelf warm.
   const THEMES = {
@@ -129,7 +129,6 @@
         { title: "The Letters of Paul" },
         { title: "Chosen Words", assetKey: "chosen" },
         { title: "Chosen Words: A Pocket Dictionary of Biblical Idioms" },
-        { title: "Rhema Dosage: January 2027", assetKey: "rhema" },
         { title: "The Language of Numbers", sub: "A Beginner’s Guide to Biblical Numbers" },
         { title: "The Book of Numbers", assetKey: "numbers" },
         { title: "Moedim" },
@@ -232,6 +231,16 @@
         { title: "Biblical Finance" },
         { title: "Principles of Wealth" },
         { title: "My Seat Is Mine" },
+      ],
+    },
+    {
+      id: "devotionals", // also opens at /devotionals
+      name: "Devotionals",
+      short: "Devotionals",
+      icon: "devotionals",
+      theme: "Aqua",
+      books: [
+        { title: "Rhema Dosage: January 2027", assetKey: "rhema" },
       ],
     },
   ];
@@ -352,7 +361,7 @@
     {
       id: "fire",
       assetKey: "fire",
-      tone: "#7a1406", // main colour of the cover
+      tone: "#4a200a", // main colour of the cover
       catIdx: 8,
       title: "The Fire",
       romaji: "Pastor Kelvin Offeh-Gyimah",
@@ -361,7 +370,8 @@
       genre: "Mind, Heart and Identity",
       min: 108,
       synopsis:
-        "Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.",
+        "Imagination and Realization. How a God-given picture is formed on the inside, kept burning by the Word and the Spirit, and carried until it becomes real on the outside.",
+      about: "God gave man the power to imagine, and He meant it to be holy. Taken from Pastor Kelvin’s teaching “The Fire: Imagination and Realization”, this book shows how a God-given picture is formed on the inside, kept burning by the Word and the Spirit, and carried until it becomes real on the outside. It teaches the believer to guard the imagination from what defiles, to fill it with what God has said, and to walk in faith until what was seen in the spirit stands in the natural. For every believer who has seen something from God and is waiting to see it come to pass.",
     },
     {
       id: "fueling",
@@ -395,12 +405,12 @@
       id: "rhema",
       assetKey: "rhema",
       tone: "#4b4a4a", // main colour of the cover
-      catIdx: 4,
+      catIdx: 11,
       title: "Rhema Dosage: January 2027",
       romaji: "Pastor Kelvin Offeh-Gyimah",
       year: 2027,
       price: null, // shown as "Coming soon", and cannot be ordered, until a price is set
-      genre: "The Word and Its World",
+      genre: "Devotionals",
       min: 100,
       synopsis: "A daily dose of the Word for every day of the month, with a Scripture, a short teaching, a confession and three prayer points each day.",
       about: "A daily dose of the Word for every day of the month. Each day gives two pages with a Scripture, a short teaching, a confession and three prayer points, and the study plan takes you through the whole Bible in a year. Every edition stands on its own, with pages for your goals and notes, the church calendar and teaching on the feasts of the Lord that fall in the month.",
@@ -429,9 +439,9 @@
     else cart.push({ id, format, qty: 1 });
     return true;
   };
-  // Reading is only for people who bought the ebook. Nothing can be bought until accounts and
-  // payment are ready, so nobody owns a book yet: this will then ask the signed-in account.
-  const owns = (id) => false;
+  // Reading is only for people who bought the ebook. account.js fills this in for the signed-in
+  // reader; it only changes what the page shows, and the server decides for itself.
+  const owns = (id) => Boolean(window.PKOG.owned?.includes(id));
 
   // Draws the choice inside every [data-formats] box on the page, and keeps them in step
   const choice = { format: "paperback" };

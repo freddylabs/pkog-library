@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="/site-menu.css" />
 <link rel="stylesheet" href="/real-books.css" />
 <link rel="stylesheet" href="/books.css" />
+<link rel="stylesheet" href="/account.css" />
 <script src="/app.js"></script>
 <link rel="manifest" href="/manifest.webmanifest" />
 <link rel="icon" type="image/png" sizes="48x48" href="/favicon-round-48.png" />
@@ -37,6 +38,7 @@
   <nav aria-label="Your library">
     <button type="button" data-view="all"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>All Books</button>
     <button type="button" data-view="saved"><svg class="ico" aria-hidden="true"><use href="/icons.svg#saved"/></svg>Saved<small id="savedCount"></small></button>
+    <a href="/account" data-account><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg><span data-account-name>Sign in</span></a>
   </nav>
   <nav class="bk-side-menu" aria-label="Main menu"><ul class="site-menu">
       <li><a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a></li>
@@ -44,7 +46,7 @@
       <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
       <li><a href="/kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small>Soon</small></a></li>
       <li><a href="/games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small>Soon</small></a></li>
-      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small>Soon</small></a></li>
+      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals</a></li>
       <li><a href="/journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small>Soon</small></a></li>
       <li><a href="/cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small>Soon</small></a></li>
     </ul></nav>
@@ -66,7 +68,7 @@
       <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
       <li><a href="/kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small>Soon</small></a></li>
       <li><a href="/games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small>Soon</small></a></li>
-      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small>Soon</small></a></li>
+      <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals</a></li>
       <li><a href="/journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small>Soon</small></a></li>
       <li><a href="/cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small>Soon</small></a></li>
     </ul></nav>
@@ -75,6 +77,7 @@
       <input type="search" id="search" placeholder="Search titles or categories" autocomplete="off" aria-label="Search all books" />
     </label>
     <button type="button" class="bk-order" id="orderOpen"><svg class="ico" aria-hidden="true"><use href="/icons.svg#order"/></svg><i>Your&nbsp;</i>order<span id="orderCount" hidden></span></button>
+    <a class="ac-link bk-me" href="/account" data-account><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg><span data-account-name>Sign in</span></a>
   </header>
 
   <main>
@@ -146,6 +149,7 @@
   <button type="button" id="tabMenu" aria-expanded="false" aria-controls="side"><svg class="ico" aria-hidden="true"><use href="/icons.svg#sort"/></svg>Menu</button>
 </nav>
 <script src="/catalogue.js"></script>
+<script src="/account.js"></script>
 <script src="/books.js"></script>
 </body>
 </html>

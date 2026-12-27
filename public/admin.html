@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="referrer" content="no-referrer" />
+<title>Admin — PKOG Library</title>
+<meta name="description" content="For the PKOG Library team." />
+<meta name="robots" content="noindex" />
+<meta name="theme-color" content="#F4F1EB" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Playfair+Display:ital,wght@0,500;0,600;1,500&display=swap" />
+<link rel="stylesheet" href="/app.css" />
+<link rel="stylesheet" href="/site-menu.css" />
+<link rel="stylesheet" href="/account.css" />
+<script src="/app.js"></script>
+<link rel="manifest" href="/manifest.webmanifest" />
+<link rel="icon" type="image/png" sizes="48x48" href="/favicon-round-48.png" />
+<link rel="icon" type="image/png" sizes="192x192" href="/favicon-round-192.png" />
+<link rel="apple-touch-icon" href="/app-icon-192.png" />
+</head>
+<body class="ac">
+<header class="ac-top">
+  <a class="ac-brand" href="/" aria-label="PKOG Library Home"><img src="/pkog-logo-ink.png" alt="PKOG" /><span class="brand-word">Library</span></a>
+  <nav aria-label="Main menu"><ul class="site-menu">
+    <li><a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a></li>
+    <li><a href="/explore"><svg class="ico" aria-hidden="true"><use href="/icons.svg#newest"/></svg>Bookshelf</a></li>
+    <li><a href="/books"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>All Books</a></li>
+    <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
+  </ul></nav>
+</header>
+<div class="ac-page is-alone" id="page">
+  <nav class="ac-side" id="side" aria-label="Admin" hidden></nav>
+  <main class="ac-main" id="main" tabindex="-1"></main>
+</div>
+<p class="ac-toast" id="toast" role="status"></p>
+<nav class="tabbar" aria-label="App">
+  <a href="/"><svg class="ico" aria-hidden="true"><use href="/icons.svg#home"/></svg>Home</a>
+  <a href="/books"><svg class="ico" aria-hidden="true"><use href="/icons.svg#books"/></svg>Books</a>
+  <a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a>
+  <a href="/account"><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg>Account</a>
+</nav>
+<script src="/catalogue.js"></script>
+<script src="/account.js"></script>
+<script src="/admin.js"></script>
+</body>
+</html>

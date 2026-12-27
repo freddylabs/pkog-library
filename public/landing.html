@@ -422,7 +422,7 @@
 
   #top {
     position: relative;
-    height: 580svh;
+    height: 400svh; /* four slides, one screen of scrolling each */
   }
 
   .stage {
@@ -1811,7 +1811,8 @@
   }
 
   @media (min-width: 761px) and (max-width: 860px) {
-    .nav-links { gap: 10px; margin-right: 10px; font-size: 13px; }
+    .nav-links { gap: 9px; margin-right: 9px; font-size: 13px; }
+    .nav-actions .btn { min-width: 0; padding-inline: 14px; }
   }
 
   @media (max-width: 760px) {
@@ -1934,6 +1935,7 @@
 </style>
 <link rel="stylesheet" href="/glass.css" />
 <link rel="stylesheet" href="/landing-buttons.css" />
+<link rel="stylesheet" href="/account.css" />
 <script type="speculationrules">{"prefetch":[{"urls":["/","/explore","/books","/ebooks"],"eagerness":"eager"},{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body class="silver-theme">
@@ -1948,6 +1950,7 @@
   <i class="intro-line"></i>
 </div>
 <script src="/intro.js"></script>
+<script src="/account.js" defer></script>
 
 <header class="nav">
   <a class="brand-lockup" href="/" aria-label="PKOG Library home">
@@ -1964,6 +1967,7 @@
     <li><a href="/devotionals">Devotionals</a></li>
     <li><a href="/journals">Journals</a></li>
     <li><a href="/cafe">Cafe</a></li>
+    <li class="nav-me"><a href="/account" data-account><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg><span data-account-name>Sign in</span></a></li>
   </ul>
 
   <div class="nav-actions">
@@ -1990,9 +1994,10 @@
     <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
     <li><a href="/kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small class="soon-tag">Soon</small></a></li>
     <li><a href="/games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small class="soon-tag">Soon</small></a></li>
-    <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small class="soon-tag">Soon</small></a></li>
+    <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals</a></li>
     <li><a href="/journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small class="soon-tag">Soon</small></a></li>
     <li><a href="/cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small class="soon-tag">Soon</small></a></li>
+    <li><a href="/account" data-account><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg><span data-account-name>Sign in</span></a></li>
   </ul>
   <div class="mobile-menu-cta">
     <a class="btn fill" href="/explore">Explore</a>
@@ -2256,20 +2261,10 @@
   });
 
   // Crisp 4-beat DOM + Transparent Sanctuary + Welcome with 3D Books Wave
-  const MAX_SCROLL = 4.6;
-  const STOPS = [
-    [0.0, 0.0],
-    [0.34, 0.0],
-    [1.18, 1.0],
-    [1.76, 1.0],
-    [2.64, 2.0],
-    [3.22, 2.0],
-    [4.04, 3.0],
-    [4.60, 3.0],
-  ];
+  // Scrolling is measured in slides: 0 is the first, 3 the last
+  const LAST_SLIDE = 3;
 
   const SLIDE_CENTERS = [0.0, 1.0, 2.0, 3.0];
-  const NAV_STOPS = [0.0, 1.48, 2.94, 4.45];
 
   const SHIFT_STOPS = [
     [0.0, 0.0],
@@ -2332,19 +2327,12 @@
   const smoothstep = (t) => t * t * (3 - 2 * t);
   const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
 
+  // Nothing on a slide moves in the first and last quarter of the way between two slides, so that part is
+  // passed at once: the smallest scroll already brings in the next slide
   function scrollToFilmPos(sVal) {
-    if (sVal <= STOPS[0][0]) return STOPS[0][1];
-    for (let i = 0; i < STOPS.length - 1; i++) {
-      const [a, pa] = STOPS[i];
-      const [b, pb] = STOPS[i + 1];
-      if (sVal <= b) {
-        if (pa === pb) return pa;
-        const k = (sVal - a) / (b - a);
-        const w = 0.45 * k + 0.55 * smoothstep(k);
-        return pa + (pb - pa) * w;
-      }
-    }
-    return STOPS[STOPS.length - 1][1];
+    const slide = Math.min(LAST_SLIDE - 1, Math.floor(sVal));
+    const t = clamp(sVal - slide, 0, 1);
+    return slide + (t < 0.03 ? (t / 0.03) * 0.27 : t > 0.97 ? 0.78 + ((t - 0.97) / 0.03) * 0.22 : 0.27 + ((t - 0.03) / 0.94) * 0.51);
   }
 
   function isPhoneViewport() {
@@ -2411,8 +2399,8 @@
       });
     }
 
-    scrollHintEl.textContent = sVal > 4.2 ? '' : 'Scroll';
-    progressFillEl.style.transform = 'scaleX(' + clamp(sVal / MAX_SCROLL, 0, 1).toFixed(4) + ')';
+    scrollHintEl.textContent = sVal > 2.6 ? '' : 'Scroll';
+    progressFillEl.style.transform = 'scaleX(' + clamp(sVal / LAST_SLIDE, 0, 1).toFixed(4) + ')';
 
     // Slide 1 hero woman photo smoothly lifts & fades into Slide 2's Sanctuary for Knowledge
     if (heroBrainWrap) {
@@ -2541,14 +2529,71 @@
     }
   }
 
-  function readGoal() {
-    const sh = Math.max(1, stage.parentElement.offsetHeight / 5.8);
-    return clamp(window.scrollY / sh, 0, MAX_SCROLL + 0.25);
-  }
+  const slideHeight = () => Math.max(1, (stage.parentElement.offsetHeight - window.innerHeight) / LAST_SLIDE);
+  const readGoal = () => clamp(window.scrollY / slideHeight(), 0, LAST_SLIDE);
 
   goal = readGoal();
   s = goal;
-  window.addEventListener('scroll', () => { goal = readGoal(); }, { passive: true });
+
+  /* Scrolling never stops between two slides: once the wheel or finger rests, the page glides on
+     to the slide it was heading for. Any new touch, wheel or key takes over straight away. */
+  let rest = Math.round(goal); // the slide we were last settled on
+  let heading = 0;
+  let glide = null;
+  let touching = false;
+  let restTimer = 0;
+
+  function glideTo(slide) {
+    clearTimeout(restTimer);
+    const from = window.scrollY;
+    const far = Math.abs(slide - goal);
+    if (reducedMotion || far < 0.002) {
+      glide = null;
+      rest = slide;
+      window.scrollTo({ top: slide * slideHeight(), behavior: 'instant' });
+      return;
+    }
+    glide = { slide, from, start: performance.now(), ms: 420 + 480 * Math.sqrt(far) };
+  }
+  function stepGlide(now) {
+    if (!glide) return;
+    const t = clamp((now - glide.start) / glide.ms, 0, 1);
+    window.scrollTo({ top: glide.from + (glide.slide * slideHeight() - glide.from) * easeOutCubic(t), behavior: 'instant' });
+    if (t >= 1) { rest = glide.slide; glide = null; }
+  }
+  function takeOver() {
+    if (glide && Math.abs(glide.slide - goal) < 0.15) rest = glide.slide;
+    glide = null;
+  }
+  function settle() {
+    if (touching || glide) return;
+    const moved = goal - rest;
+    // Still beside the slide we left: carry on the way the reader was going. Further along: the nearest slide.
+    if (Math.abs(moved) < 0.03) glideTo(rest);
+    else if (Math.abs(moved) < 1) glideTo(Math.sign(moved) === heading ? rest + heading : rest);
+    else glideTo(Math.round(goal));
+  }
+  const settleSoon = () => { clearTimeout(restTimer); restTimer = setTimeout(settle, 110); };
+  window.addEventListener('scroll', () => {
+    const next = readGoal();
+    if (next !== goal) heading = Math.sign(next - goal);
+    goal = next;
+    if (!glide) settleSoon();
+  }, { passive: true });
+  window.addEventListener('wheel', takeOver, { passive: true });
+  window.addEventListener('keydown', takeOver);
+  window.addEventListener('touchstart', () => { touching = true; takeOver(); }, { passive: true });
+  for (const end of ['touchend', 'touchcancel']) {
+    window.addEventListener(end, (e) => { touching = e.touches.length > 0; if (!touching) settleSoon(); }, { passive: true });
+  }
+  // Turning the phone or resizing the window keeps the same slide in view
+  let lastWidth = window.innerWidth;
+  window.addEventListener('resize', () => {
+    if (window.innerWidth === lastWidth) return; // only the address bar sliding away
+    lastWidth = window.innerWidth;
+    glide = null;
+    window.scrollTo({ top: rest * slideHeight(), behavior: 'instant' });
+  });
   window.addEventListener('resize', () => { dirty = true; });
 
   // Mobile hamburger menu drawer toggle
@@ -2583,19 +2628,14 @@
     el.addEventListener('click', (e) => {
       e.preventDefault();
       setMobileMenuOpen(false);
-      const idx = clamp(Number(el.getAttribute('data-scene') || '0'), 0, 3);
-      const sh = Math.max(1, stage.parentElement.offsetHeight / 5.8);
-      const targetS = NAV_STOPS[idx];
-      window.scrollTo({
-        top: targetS * sh,
-        behavior: reducedMotion ? 'auto' : 'smooth',
-      });
+      glideTo(clamp(Number(el.getAttribute('data-scene') || '0'), 0, LAST_SLIDE));
     });
   });
 
   function frame(now) {
     const dt = Math.min(0.1, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
+    stepGlide(now);
 
     if (twDone && subFade < 1) {
       subFade = Math.min(1, subFade + dt * 2.4);
@@ -2732,12 +2772,12 @@
   const PKOG_BOOKS = [
     {
       id: 'fire',
-      cover: '/assets/aistudio/image_6166478a.webp',
-      spine: '/books/spine-fire.webp',
+      cover: '/books/fire-cover.webp',
+      spine: '/books/fire-spine.webp',
       c: '#140a05',
       t: 'The Fire',
       a: 'Pastor Kelvin Offeh-Gyimah',
-      d: 'Ignite. Purify. Empower. A blazing call to walk in fervent faith, refinement, and spiritual strength.',
+      d: 'Imagination and Realization. How a God-given picture is formed on the inside, kept burning by the Word and the Spirit, and carried until it becomes real on the outside.',
     },
     {
       id: 'visioned',
@@ -3233,6 +3273,24 @@
   if (window.__folioWanted) {
     window.__folioSetActive(true);
   }
+
+  /* Get the books ready ahead of time, one small piece per quiet moment, so the page does not
+     stop when the Welcome slide first appears */
+  const quietMoment = () => new Promise((done) => (window.requestIdleCallback ? requestIdleCallback(done, { timeout: 600 }) : setTimeout(done, 60)));
+  async function warmUp() {
+    await quietMoment();
+    await renderer.compileAsync(scene, camera);
+    const textures = bookMaterials.flatMap((m) => [m.spineMat.map, m.coverMat.map]);
+    for (const tex of [pageMatFore.map, pageMatEdge.map, ...textures]) {
+      while (!tex.image) await new Promise((done) => setTimeout(done, 120)); // still on its way
+      if (tex.image.decode) await tex.image.decode().catch(() => {});
+      await quietMoment();
+      renderer.initTexture(tex);
+    }
+    await quietMoment();
+    if (!isActive) renderer.render(scene, camera); // the slide is still hidden
+  }
+  if (!isSoftwareGl) warmUp().catch(() => {}); // without this the books simply load as they appear
 </script>
 </body>
 </html>

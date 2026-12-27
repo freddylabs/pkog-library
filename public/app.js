@@ -21,7 +21,7 @@
 })();
 
 /* The launching-soon pages share a file with the bookshelf: mark them before anything is drawn, so the bookshelf never shows */
-if (["/kids", "/games", "/devotionals", "/journals", "/cafe"].includes(location.pathname.replace(/(\.html|\/)$/, ""))) {
+if (["/kids", "/games", "/journals", "/cafe"].includes(location.pathname.replace(/(\.html|\/)$/, ""))) {
   document.documentElement.classList.add("soon-page");
 }
 

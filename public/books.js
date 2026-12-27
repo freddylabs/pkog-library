@@ -2,6 +2,7 @@
    Saved books, reading progress and the order share their storage with Explore and Ebooks. */
 (() => {
   const { SHEET, THEMES, CATEGORIES, BOOKS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, choice, bookLook, setUpFormats } = window.PKOG;
+  const account = window.PKOGAccount;
   const $ = (id) => document.getElementById(id);
   const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
   const cover = (b) => SHEET[`cover_${b.assetKey}`][0];
@@ -199,6 +200,7 @@
     $("bkMore").setAttribute("aria-label", `View more about ${open.title}`);
     syncSave();
     dialog.showModal();
+    account.track("open", id);
   }
   let toastTimer;
   const toast = (words) => {
@@ -210,6 +212,7 @@
   const toggleSave = (id) => {
     saved = saved.includes(id) ? saved.filter((x) => x !== id) : [...saved, id];
     write(SAVED, saved);
+    account.save(id, saved.includes(id));
     renderMine();
     render();
   };
@@ -250,7 +253,7 @@
   $("orderClose").addEventListener("click", () => $("orderBox").close());
   for (const box of [dialog, $("orderBox")]) box.addEventListener("click", (e) => { if (e.target === box) box.close(); });
   $("sort").addEventListener("change", (e) => go({ sort: e.target.value }));
-  $("search").addEventListener("input", (e) => go({ q: e.target.value, cat: -1, saved: false }));
+  $("search").addEventListener("input", (e) => { go({ q: e.target.value, cat: -1, saved: false }); account.searched(e.target.value); });
   $("tabMenu").addEventListener("click", () => setMenu(!$("side").classList.contains("is-open")));
   $("sideOpen").addEventListener("click", () => setMenu(true));
   for (const id of ["scrim", "sideClose"]) $(id).addEventListener("click", () => setMenu(false));
@@ -259,6 +262,7 @@
   const refresh = () => { loadMine(); renderMine(); render(); };
   addEventListener("pageshow", (e) => { if (e.persisted) refresh(); });
   addEventListener("storage", refresh);
+  document.addEventListener("pkog:account", refresh); // signed in or out, or saved books arrived
 
   render();
   renderMine();

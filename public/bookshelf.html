@@ -735,7 +735,7 @@
         pointer-events: none;
       }
 
-      /* Coming soon card (empty categories, Devotionals, Journals) */
+      /* Coming soon card (empty categories, Journals) */
       .empty-stage {
         position: fixed;
         left: 50%;
@@ -1417,7 +1417,7 @@
         border-color: var(--esp);
       }
 
-      /* Side pop-up drawer showing all 11 categories & all books */
+      /* Side pop-up drawer showing all categories & all books */
       .books-drawer-backdrop {
         position: fixed;
         inset: 0;
@@ -1625,6 +1625,7 @@
         color: var(--ink);
       }
 
+      .cart-drawer-foot[hidden] { display: none !important; }
       .cart-drawer-foot {
         padding: 18px 24px 24px;
         border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent);
@@ -2637,6 +2638,7 @@
       }
     </style>
 <link rel="stylesheet" href="/glass.css" />
+<link rel="stylesheet" href="/account.css" />
   <script type="speculationrules">{"prefetch":[{"urls":["/","/explore","/books","/ebooks"],"eagerness":"eager"},{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
   <body>
@@ -2689,6 +2691,7 @@
             <span class="cart-badge" id="nav-cart-badge" hidden>0</span>
           </button>
         </li>
+        <li><a href="/account" data-account><span data-account-name>Sign in</span></a></li>
       </ul>
 
       <div class="nav-actions">
@@ -2723,7 +2726,7 @@
         <li><a href="/ebooks"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Ebooks</a></li>
         <li><button type="button" data-panel="kids"><svg class="ico" aria-hidden="true"><use href="/icons.svg#kids"/></svg>Kids<small class="soon-tag">Soon</small></button></li>
         <li><button type="button" data-panel="games"><svg class="ico" aria-hidden="true"><use href="/icons.svg#games"/></svg>Games<small class="soon-tag">Soon</small></button></li>
-        <li><button type="button" data-panel="devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals<small class="soon-tag">Soon</small></button></li>
+        <li><a href="/devotionals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#devotionals"/></svg>Devotionals</a></li>
         <li><button type="button" data-panel="journals"><svg class="ico" aria-hidden="true"><use href="/icons.svg#journals"/></svg>Journals<small class="soon-tag">Soon</small></button></li>
         <li><button type="button" data-panel="cafe"><svg class="ico" aria-hidden="true"><use href="/icons.svg#cafe"/></svg>Cafe<small class="soon-tag">Soon</small></button></li>
         <li>
@@ -2732,6 +2735,7 @@
             <span class="cart-badge" id="mobile-cart-badge" hidden>0</span>
           </button>
         </li>
+        <li><a href="/account" data-account><svg class="ico" aria-hidden="true"><use href="/icons.svg#account"/></svg><span data-account-name>Sign in</span></a></li>
       </ul>
     </nav>
 
@@ -2962,6 +2966,7 @@
       </div>
     </aside>
     <script src="/catalogue.js"></script>
+    <script src="/account.js"></script>
     <script>
       (() => {
         const { SHEET, THEMES, CATEGORIES, BOOKS: FILMS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, choice, bookLook, setUpFormats } = window.PKOG;
@@ -3019,7 +3024,6 @@
         const SOON_SECTIONS = {
           kids: { name: "Kids", theme: "Coral", sub: "A section made just for our youngest readers is on its way." },
           games: { name: "Games", theme: "Lavender", sub: "A playful side of the library is on its way." },
-          devotionals: { name: "Devotionals", theme: "Aqua", sub: "Daily reflections, guided prayers, and short readings are on their way." },
           journals: { name: "Journals", theme: "Olive", sub: "Prayer journals, sermon notebooks, and guided reflection editions are on their way." },
           cafe: { name: "Cafe", theme: "Sandstone", sub: "A warm corner of the library is on its way." },
         };
@@ -3233,7 +3237,10 @@
         const requestedFilm = requestedBook
           ? FILMS.find((f) => f.assetKey === requestedBook)
           : null;
-        let activeCatIdx = requestedFilm ? requestedFilm.catIdx : 2; // Start on Creation and the Heavens (4 books)
+        // An address such as /devotionals opens that category; otherwise start on Creation and the Heavens (4 books)
+        const requestedShelf = CATEGORIES.findIndex((c) => c.id === window.location.pathname.slice(1));
+        if (requestedShelf >= 0) document.title = `${CATEGORIES[requestedShelf].name} — PKOG Library`;
+        let activeCatIdx = requestedFilm ? requestedFilm.catIdx : requestedShelf >= 0 ? requestedShelf : 2;
         let activeBooks = FILMS.filter((f) => f.catIdx === activeCatIdx);
         let activeIdx = requestedFilm
           ? Math.max(0, activeBooks.findIndex((f) => f.id === requestedFilm.id))
@@ -3365,7 +3372,7 @@
           catNext.setAttribute("aria-label", `Next category: ${CATEGORIES[(activeCatIdx + 1) % CAT_COUNT].name}`);
           catList.querySelectorAll("button").forEach((btn, i) => btn.setAttribute("aria-current", String(i === activeCatIdx)));
           const avail = activeBooks.filter((f) => f.price).length;
-          capCatBtn.textContent = avail > 0 ? `${avail} of ${cat.books.length} books available` : `${cat.books.length} books on the way`;
+          capCatBtn.textContent = avail > 0 ? `${avail} of ${cat.books.length} books available` : `${cat.books.length} ${cat.books.length === 1 ? "book" : "books"} on the way`;
           updateArrowButtons();
         }
 
@@ -3478,7 +3485,8 @@
               <div class="cart-confirm-box">
                 <span class="empty-kicker">Order #${orderConfirmed.number}</span>
                 <h3>Thank you for your order</h3>
-                <p>Your request for ${orderConfirmed.count} ${orderConfirmed.count === 1 ? "book" : "books"} (${formatPrice(orderConfirmed.total)}) has been recorded.</p>
+                <p>We have your order for ${orderConfirmed.count} ${orderConfirmed.count === 1 ? "book" : "books"} (${formatPrice(orderConfirmed.total)}). Nothing has been charged yet. We will email you about payment.</p>
+                <p><a href="/account#orders">Follow it in my account</a></p>
                 <button type="button" class="empty-cta" id="cart-continue-btn" style="align-self:center;margin-top:8px;">Continue Browsing</button>
               </div>
             `;
@@ -3746,6 +3754,7 @@
           const film = activeBooks[activeIdx];
           if (!film) return;
           currentFilm = film;
+          window.PKOGAccount.track("open", film.id);
           dSubEl.textContent = film.romaji;
           dTitleEl.textContent = film.title;
           dMetaEl.textContent = `${film.year} / ${film.genre}`;
@@ -3929,6 +3938,7 @@
             archiveContentEl.querySelector("[data-soon-name]").textContent = soon.name;
           } else if (kind === "watch") {
             showFilm(currentFilm);
+            window.PKOGAccount.track("video", currentFilm.id);
           }
           archiveCloseBtn.focus({ preventScroll: true });
         }
@@ -4184,15 +4194,11 @@
         if (cartDrawerClose) cartDrawerClose.addEventListener("click", closeCartDrawer);
         if (cartDrawerBackdrop) cartDrawerBackdrop.addEventListener("click", closeCartDrawer);
         if (cartCheckoutBtn) {
-          cartCheckoutBtn.addEventListener("click", () => {
-            const count = getCartCount();
-            const total = getCartSubtotal();
-            if (count === 0) return;
-            orderConfirmed = {
-              number: `PK-${String(Date.now()).slice(-5)}`,
-              count,
-              total,
-            };
+          cartCheckoutBtn.addEventListener("click", async () => {
+            if (getCartCount() === 0) return;
+            const order = await window.PKOGAccount.checkout(cartItems);
+            if (!order) return;
+            orderConfirmed = { ...order, total: order.total / 100 };
             cartItems = [];
             saveCart();
             renderCartDrawer();

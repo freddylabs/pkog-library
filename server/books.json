@@ -1,0 +1,122 @@
+[
+ {
+  "id": "visioned",
+  "title": "The Visioned Christ by His Signified Angel",
+  "cover": "/assets/aistudio/image_d14fb712.webp",
+  "prices": {
+   "paperback": 2499,
+   "hardcover": 3499,
+   "ebook": 2499
+  }
+ },
+ {
+  "id": "compendium",
+  "title": "Compendium of the Stars Vol. 1",
+  "cover": "/books/compendium-cover.webp",
+  "prices": {
+   "paperback": 2999,
+   "hardcover": 3999,
+   "ebook": 2999
+  }
+ },
+ {
+  "id": "star",
+  "title": "The Star of Bethlehem",
+  "cover": "/books/star-cover.webp",
+  "prices": {
+   "paperback": 1899,
+   "hardcover": 2899,
+   "ebook": 1899
+  }
+ },
+ {
+  "id": "creatures",
+  "title": "Living Creatures",
+  "cover": "/books/creatures-cover.webp",
+  "prices": {
+   "paperback": 2299,
+   "hardcover": 3299,
+   "ebook": 2299
+  }
+ },
+ {
+  "id": "lingering",
+  "title": "The Biblical Perspective of the Continents of the World",
+  "cover": "/books/continents-cover.webp",
+  "prices": {
+   "paperback": 2699,
+   "hardcover": 3699,
+   "ebook": 2699
+  }
+ },
+ {
+  "id": "chosen",
+  "title": "Chosen Words",
+  "cover": "/books/chosen-cover.webp",
+  "prices": {
+   "paperback": 2199,
+   "hardcover": 3199,
+   "ebook": 2199
+  }
+ },
+ {
+  "id": "numbers",
+  "title": "The Book of Numbers",
+  "cover": "/assets/aistudio/image_5e1a182f.webp",
+  "prices": {
+   "paperback": 1999,
+   "hardcover": 2999,
+   "ebook": 1999
+  }
+ },
+ {
+  "id": "women",
+  "title": "Women and the Work of the Ministry",
+  "cover": "/assets/aistudio/image_1658ea44.webp",
+  "prices": {
+   "paperback": 2099,
+   "hardcover": 3099,
+   "ebook": 2099
+  }
+ },
+ {
+  "id": "fire",
+  "title": "The Fire",
+  "cover": "/books/fire-cover.webp",
+  "prices": {
+   "paperback": 1799,
+   "hardcover": 2799,
+   "ebook": 1799
+  }
+ },
+ {
+  "id": "fueling",
+  "title": "Fueling Your Desires",
+  "cover": "/assets/aistudio/image_8e274185.webp",
+  "prices": {
+   "paperback": 1950,
+   "hardcover": 2950,
+   "ebook": 1950
+  }
+ },
+ {
+  "id": "excited",
+  "title": "The Excited State",
+  "cover": "/books/excited-cover.webp",
+  "prices": {
+   "paperback": null,
+   "hardcover": null,
+   "ebook": null
+  }
+ },
+ {
+  "id": "rhema",
+  "title": "Rhema Dosage: January 2027",
+  "cover": "/books/rhema-cover.webp",
+  "prices": {
+   "paperback": null,
+   "hardcover": null,
+   "ebook": null
+  }
+ }
+]

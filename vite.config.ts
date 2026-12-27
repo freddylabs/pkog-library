@@ -3,6 +3,7 @@ import react from '@vitejs/plugin-react';
 import fs from 'fs';
 import path from 'path';
 import {defineConfig, type Plugin} from 'vite';
+import {accounts} from './server/dev';
 
 // Clean page addresses. Each name is served by the page file beside it, so /books needs no ".html".
 const PAGES: Record<string, string> = {
@@ -15,6 +16,9 @@ const PAGES: Record<string, string> = {
   journals: 'bookshelf.html',
   cafe: 'bookshelf.html',
   ebooks: 'ebooks.html',
+  account: 'account.html',
+  admin: 'admin.html',
+  privacy: 'privacy.html',
 };
 
 function cleanAddresses(): Plugin {
@@ -49,6 +53,7 @@ export default defineConfig(() => {
       react(),
       tailwindcss(),
       cleanAddresses(),
+      accounts(),
       // Copies src/assets into dist/ so root-relative URLs like
       // "/src/assets/images/..." (e.g. generate_image output) still resolve
       // in production builds. Do not remove.
