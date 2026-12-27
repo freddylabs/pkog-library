@@ -1,11 +1,10 @@
 /* All Books: new releases, search, categories, sorting, saved books and the order summary.
    Saved books, reading progress and the order share their storage with Explore and Ebooks. */
 (() => {
-  const { SHEET, THEMES, CATEGORIES, BOOKS } = window.PKOG;
+  const { SHEET, THEMES, CATEGORIES, BOOKS, FORMATS, formatOf, priceOf, linePrice, lineKey, addLine, owns, choice, bookLook, setUpFormats } = window.PKOG;
   const $ = (id) => document.getElementById(id);
   const ico = (name) => `<svg class="ico" aria-hidden="true"><use href="/icons.svg#${name}"/></svg>`;
   const cover = (b) => SHEET[`cover_${b.assetKey}`][0];
-  const standing = (b) => `<span class="book-3d"><span class="book-spine-edge"><img src="${SHEET[`spine_${b.assetKey}`][0]}" alt="" /></span><span class="book-cover-face"><img src="${cover(b)}" alt="" /></span></span>`;
   const money = (v) => (v ? `$${v.toFixed(2)}` : "Coming soon");
   const theme = (cat) => THEMES[cat.theme];
   const byId = (id) => BOOKS.find((b) => b.id === id);
@@ -40,19 +39,37 @@
 
   /* ---------- New releases ---------- */
   const reel = $("reel");
+  // Each card takes its cover's colour; pale covers get dark lettering
+  const isPale = (hex) => [1, 3, 5].reduce((sum, i, n) => sum + parseInt(hex.slice(i, i + 2), 16) * [.299, .587, .114][n], 0) > 140;
   // One book from each category in turn, so neighbouring cards differ in colour
   const turn = (b) => BOOKS.filter((x) => x.catIdx === b.catIdx).indexOf(b);
   reel.innerHTML = [...BOOKS].sort((a, b) => turn(a) - turn(b)).map((b) => {
-    const t = theme(CATEGORIES[b.catIdx]);
-    return `<button type="button" class="bk-card" data-book="${b.id}" style="--card:${t.burnt}"><span class="book-flat"><img src="${cover(b)}" alt="" width="1280" height="1792" decoding="async" /></span>
+    return `<button type="button" class="bk-card${isPale(b.tone) ? " is-pale" : ""}" data-book="${b.id}" style="--card:${b.tone}"><span class="book-flat"><img src="${cover(b)}" alt="" width="1280" height="1792" decoding="async" /></span>
       <span class="bk-copy"><b>${b.title}</b><small>${b.romaji}</small><em>${b.synopsis}</em><i>Read more</i></span></button>`;
   }).join("");
   const syncReel = () => {
     const room = reel.scrollWidth - reel.clientWidth;
     $("relPrev").disabled = reel.scrollLeft < 4;
     $("relNext").disabled = reel.scrollLeft > room - 4;
+    // Which books are in full view, and how far along the row we are
+    const box = reel.getBoundingClientRect();
+    const seen = [...reel.children].flatMap((card, i) => {
+      const r = card.getBoundingClientRect();
+      return r.left > box.left - 8 && r.right < box.right + 8 ? [i + 1] : [];
+    });
+    if (seen.length) $("relCount").textContent = `${seen.length > 1 ? `${seen[0]}–${seen.at(-1)}` : seen[0]} of ${BOOKS.length}`;
+    const part = reel.clientWidth / reel.scrollWidth;
+    $("relBar").style.width = `${part * 100}%`;
+    $("relBar").style.left = `${(room > 0 ? reel.scrollLeft / room : 0) * (1 - part) * 100}%`;
+    if (reel.scrollLeft > 30) $("relNext").classList.remove("is-calling");
   };
-  const slide = (dir) => reel.scrollBy({ left: dir * (reel.children[1].offsetLeft - reel.children[0].offsetLeft), behavior: "smooth" });
+  // Each press moves on by as many books as are in full view
+  const slide = (dir) => {
+    const step = reel.children[1].offsetLeft - reel.children[0].offsetLeft;
+    reel.scrollBy({ left: dir * step * Math.max(1, Math.floor((reel.clientWidth + 8) / step)), behavior: "smooth" });
+  };
+  $("relTotal").textContent = BOOKS.length;
+  $("relNext").classList.add("is-calling"); // a few gentle pulses, until the row is moved
   reel.addEventListener("scroll", syncReel, { passive: true });
   new ResizeObserver(syncReel).observe(reel);
   $("relPrev").addEventListener("click", () => slide(-1));
@@ -119,15 +136,15 @@
     // The same list serves the side panel and the order window
     const order = count
       ? cart.map((it) => {
-          const b = byId(it.id);
-          return `<div class="bk-line"><img src="${cover(b)}" alt="" width="48" height="67" loading="lazy" /><div><b>${b.title}</b><small>${money(b.price)}</small>
-            <div class="bk-qty"><button type="button" data-less="${b.id}" aria-label="One fewer of ${b.title}">−</button><span>${it.qty}</span><button type="button" data-more="${b.id}" aria-label="One more of ${b.title}">+</button><button type="button" class="bk-drop" data-drop="${b.id}" aria-label="Remove ${b.title}">Remove</button></div></div></div>`;
+          const b = byId(it.id), key = lineKey(it), name = `${b.title}, ${FORMATS[formatOf(it)]}`;
+          return `<div class="bk-line"><img src="${cover(b)}" alt="" width="48" height="67" loading="lazy" /><div><b>${b.title}</b><small>${FORMATS[formatOf(it)]}, ${money(linePrice(it))}</small>
+            <div class="bk-qty">${formatOf(it) === "ebook" ? "" : `<button type="button" data-less="${key}" aria-label="One fewer of ${name}">−</button><span>${it.qty}</span><button type="button" data-more="${key}" aria-label="One more of ${name}">+</button>`}<button type="button" class="bk-drop" data-drop="${key}" aria-label="Remove ${name}">Remove</button></div></div></div>`;
         }).join("") +
-        `<div class="bk-total"><span>Subtotal</span><span>${money(cart.reduce((s, it) => s + byId(it.id).price * it.qty, 0))}</span></div><a class="btn fill" href="/explore?order=1">${ico("order")}Review and place order</a>`
+        `<div class="bk-total"><span>Subtotal</span><span>${money(cart.reduce((s, it) => s + linePrice(it) * it.qty, 0))}</span></div><a class="btn fill" href="/explore?order=1">${ico("order")}Review and place order</a>`
       : "<p>Nothing in it yet. Open any book and press “Add to order”.</p>";
     $("orderList").innerHTML = order;
     panels.push(`<section class="bk-panel bk-panel-order"><h2>${ico("order")}Your order</h2>${order}</section>`);
-    const reading = Object.keys(progress).filter((id) => byId(id) && progress[id] > 0 && progress[id] < 100).slice(0, 3);
+    const reading = Object.keys(progress).filter((id) => byId(id) && owns(id) && progress[id] > 0 && progress[id] < 100).slice(0, 3);
     if (reading.length) panels.push(`<section class="bk-panel"><h2>${ico("cat-word")}Carry on reading</h2>${reading.map((id) =>
       `<a class="bk-row" href="/ebooks?read=${id}"><img src="${cover(byId(id))}" alt="" width="42" height="59" loading="lazy" /><span><b>${byId(id).title}</b><small>${Number(progress[id])}% read</small></span></a>`).join("")}</section>`);
     if (saved.length) panels.push(`<section class="bk-panel"><h2>${ico("saved")}Saved for later</h2>${saved.slice(0, 4).map((id) => row(byId(id), `<small>${money(byId(id).price)}</small>`)).join("")}</section>`);
@@ -168,16 +185,18 @@
     $("bkSave").innerHTML = `${ico("saved")}${on ? "Saved" : "Save for later"}`;
     $("bkSave").setAttribute("aria-pressed", String(on));
   };
+  const syncPrice = () => { if (open) $("bkPrice").textContent = money(priceOf(open.id, choice.format)); };
+  setUpFormats(syncPrice);
   function show(id) {
     open = byId(id);
-    $("bkStand").innerHTML = standing(open);
+    $("bkStand").innerHTML = bookLook(open);
     $("bkTitle").textContent = open.title;
     $("bkBy").textContent = `${open.romaji}, ${open.year}`;
-    $("bkText").textContent = open.about || open.synopsis;
-    $("bkPrice").textContent = money(open.price);
-    $("bkAdd").hidden = $("bkSample").hidden = !open.price;
-    $("bkSample").href = `/ebooks?read=${open.id}`;
-    $("bkShelf").href = `/explore?book=${open.assetKey}`;
+    $("bkText").textContent = open.synopsis;
+    syncPrice();
+    $("bkAdd").hidden = $("bkFormats").hidden = !open.price;
+    $("bkMore").href = `/explore?book=${open.assetKey}&watch`; // its video, with the full description
+    $("bkMore").setAttribute("aria-label", `View more about ${open.title}`);
     syncSave();
     dialog.showModal();
   }
@@ -195,8 +214,8 @@
     render();
   };
 
-  const setQty = (id, change) => {
-    const it = cart.find((x) => x.id === id);
+  const setQty = (line, change) => {
+    const it = cart.find((x) => lineKey(x) === line);
     if (!it) return;
     it.qty = change ? it.qty + change : 0;
     cart = cart.filter((x) => x.qty > 0);
@@ -219,12 +238,11 @@
     else choose({ cat: -1, saved: d.view === "saved" });
   });
   $("bkAdd").addEventListener("click", () => {
-    const found = cart.find((it) => it.id === open.id);
-    if (found) found.qty += 1; else cart.push({ id: open.id, qty: 1 });
+    addLine(cart, open.id, choice.format);
     write(CART, cart);
     renderMine();
     dialog.close();
-    toast(`Added “${open.title}” to your order`);
+    toast(`Added “${open.title}” in ${choice.format} to your order`);
   });
   $("bkSave").addEventListener("click", () => { toggleSave(open.id); syncSave(); });
   $("bkClose").addEventListener("click", () => dialog.close());

@@ -62,7 +62,7 @@
   .shelf-section { order: 3; }
   .panel-continue { order: 4; }
   [data-part] { scroll-margin-top: 14px; }
-  .is-searching :is(.hero, .panel-releases, .panel-continue, .eb-jump, .eb-cosy, .eb-help) { display: none; }
+  .is-searching :is(.hero, .panel-releases, .panel-continue, .eb-jump, .eb-cosy, .eb-help), .is-all :is(.panel-releases, .panel-continue) { display: none; }
 
   /* The chosen book stands in the room, with its details on a plain panel below */
   .hero { overflow: visible; padding: 1.4rem 0 0; gap: 1.4rem; border: 0; border-radius: 0; background: none; }
@@ -127,33 +127,66 @@
 .hero-hint b { font-weight: 600; }
 .shelf-tools { display: flex; align-items: center; gap: 1.4rem; }
 .shelf-name, .eb-jump { display: none; }
-.is-found { animation: partFound 1.8s ease; }
-@keyframes partFound { 0%, 60% { outline: 2px solid #f8e6bf; outline-offset: 4px; } 100% { outline: 2px solid transparent; outline-offset: 4px; } }
+/* What is chosen always wears a clear gold border: the part of the page, and the button that led there */
+.is-chosen { outline: 2px solid #f8e6bf; outline-offset: 5px; border-radius: 1rem; }
+.eb-shelves button[aria-current="true"], .eb-jump button[aria-current="true"], .rail-btn.is-active, .rail-btn[aria-expanded="true"], .eb-menu a[aria-current="page"], .eb-sheet a[aria-current="page"] { box-shadow: inset 0 0 0 2px #f8e6bf; }
+.search-input::-webkit-search-cancel-button { display: none; } /* the page has its own clear button */
 .eb-help { padding: 0; font: 500 max(15px, 1.5rem)/1 "Jost", sans-serif; color: inherit; text-decoration: underline; text-underline-offset: 5px; text-shadow: inherit; }
 .eb-help.in-page { display: none; }
 .in-room .eb-help { margin-left: 14px; min-height: 28px; pointer-events: auto; }
 
-.eb-guide { width: min(500px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); margin: auto; padding: 26px 24px 22px; border: 0; border-radius: 10px; color: #fff8ec; background: #35241a; font-family: "Jost", sans-serif; }
-.eb-guide::backdrop { background: rgba(20, 13, 7, .3); }
-.eb-guide h2 { margin: 0 44px 16px 0; white-space: normal; flex-wrap: wrap; font: 600 26px/1.1 "Playfair Display", Georgia, serif; }
-.eb-guide ol { margin: 0; padding: 0; list-style: none; counter-reset: step; }
-.eb-guide li { display: grid; grid-template-columns: 58px minmax(0, 1fr); gap: 16px; padding: 16px 0; border-top: 1px solid rgba(239, 227, 208, .18); }
-.eb-guide h3 { margin: 0 0 3px; font: 600 19px/1.25 "Playfair Display", Georgia, serif; color: #fff8ec; }
-.eb-guide p { margin: 0; font-size: 16px; line-height: 1.42; color: #dccfbd; }
-.eb-guide p b { font-weight: 600; color: #fff8ec; }
-.eb-guide li button { min-height: 36px; padding: 0; font: 500 16px/1 "Jost", sans-serif; color: #f8e6bf; text-decoration: underline; text-underline-offset: 5px; }
-.eb-guide .show { position: relative; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 8px; background: #503828; color: #f8e6bf; overflow: hidden; }
-.eb-guide .show .ico { width: 27px; height: 27px; }
-.show-save .ico { animation: showSave 3s infinite; }
-@keyframes showSave { 0%, 40% { fill: transparent; scale: 1; } 48% { scale: .8; } 56%, 92% { fill: currentColor; scale: 1; } 100% { fill: transparent; } }
-.show-slide i { position: absolute; top: 14px; left: 19px; width: 21px; height: 30px; border-radius: 2px; background: #f8e6bf; animation: showSlide 3s infinite ease-in-out; }
-.show-slide i:nth-child(1) { margin-left: -29px; background: #a98d63; }
-.show-slide i:nth-child(3) { margin-left: 29px; background: #a98d63; }
-@keyframes showSlide { 0%, 25% { translate: 0; } 55%, 80% { translate: -29px; } 100% { translate: 0; } }
-.guide-light { display: flex; align-items: center; gap: 12px; margin-top: 10px; font-size: 15px; color: #dccfbd; }
-.guide-light input { flex: 1; min-width: 0; width: auto; height: 32px; }
-.eb-guide-close { position: absolute; top: 12px; right: 12px; display: grid; place-items: center; width: 44px; height: 44px; color: inherit; }
-.eb-guide-close .ico { width: 24px; height: 24px; }
+/* One book */
+.eb-book { width: min(880px, calc(100vw - 28px)); max-height: calc(100dvh - 28px); margin: auto; padding: 22px 34px 34px; border: 1px solid rgba(248, 230, 191, .3); border-radius: 12px; color: #fff8ec; background: #35241a; font-family: "Jost", sans-serif; }
+.eb-book[open] { display: grid; grid-template-columns: minmax(0, 270px) minmax(0, 1fr); gap: 10px 44px; align-items: center; }
+.eb-book::backdrop { background: rgba(20, 13, 7, .6); }
+.eb-back { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin-left: -6px; padding: 0 12px 0 6px; border-radius: 8px; font: 500 16.5px/1 "Jost", sans-serif; }
+.eb-back .ico { width: 21px; height: 21px; transform: scaleX(-1); }
+.eb-book-stand { display: grid; place-items: center; padding: 14px 0 14px 24px; perspective: 1000px; }
+.eb-book-stand .book-3d { height: min(330px, 50vh); }
+.eb-book-shelf { color: #f8e6bf; font-size: 16px; }
+.eb-book h2 { margin: 6px 0 8px; font: 600 clamp(25px, 3vw, 34px)/1.15 "Playfair Display", Georgia, serif; }
+.eb-book-by { color: #dccfbd; font-size: 16.5px; }
+#bvText { margin-top: 16px; font-size: 17px; line-height: 1.5; user-select: text; }
+.eb-book-price { margin: 18px 0 16px; font-size: 16px; color: #dccfbd; }
+.eb-book-price b { margin-right: 5px; font-size: 23px; font-weight: 500; color: #fff8ec; }
+.eb-book-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.eb-book-actions button { height: 48px; padding: 0 20px; gap: 9px; justify-content: center; font-size: 16.5px; }
+.eb-book-actions svg { width: 19px; height: 19px; flex: none; }
+.eb-book [hidden], .hero-actions [hidden], .qty-ctrl[hidden], .tour [hidden] { display: none; }
+.eb-book-note:empty { display: none; }
+.eb-book-note { margin-top: 14px; padding: 11px 14px; border-radius: 8px; background: #503828; font-size: 16px; line-height: 1.4; }
+.eb-book-note button { min-height: 28px; font: 500 16px/1 "Jost", sans-serif; color: #f8e6bf; text-decoration: underline; text-underline-offset: 4px; }
+#heroCartBtn:disabled { opacity: .7; cursor: default; }
+
+/* The tour */
+.tour { position: fixed; inset: 0; width: 100%; height: 100%; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; background: none; color: #fff8ec; font-family: "Jost", sans-serif; }
+.tour::backdrop { background: none; }
+.tour-spot { position: absolute; border: 2px solid #f8e6bf; border-radius: 12px; box-shadow: 0 0 0 200vmax rgba(20, 13, 7, .72); pointer-events: none; }
+.tour-card { position: absolute; top: 0; left: 0; width: min(350px, calc(100vw - 28px)); padding: 20px 22px 18px; border: 1px solid rgba(248, 230, 191, .4); border-radius: 12px; background: #35241a; box-shadow: 0 18px 44px -12px rgba(0, 0, 0, .7); }
+.tour-count { font-size: 15px; color: #f8e6bf; font-variant-numeric: tabular-nums; }
+.tour h2 { margin: 5px 0 6px; font: 600 23px/1.2 "Playfair Display", Georgia, serif; }
+.tour-card div > p { font-size: 16.5px; line-height: 1.45; color: #eadfce; }
+.tour-buttons { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+.tour-buttons button { min-height: 44px; padding: 0 16px; border-radius: 8px; font: 500 16px/1 "Jost", sans-serif; }
+#tourSkip { margin-right: auto; margin-left: -16px; color: #dccfbd; text-decoration: underline; text-underline-offset: 5px; }
+#tourBack { margin-left: auto; background: #503828; }
+#tourSkip:not([hidden]) + #tourBack { margin-left: 0; }
+#tourNext { background: #fff8ec; color: #2b170a; }
+
+/* "See all": every category under its own icon */
+.shelf-name .ico { width: 1.25em; height: 1.25em; margin-right: .5em; vertical-align: -.22em; }
+.is-all .hero { display: none; }
+.is-all .shelf-name { display: block; grid-column: 1 / -1; margin: 1.4rem 0 0; padding-top: 1.4rem; border-top: 1px solid rgba(255, 246, 232, .2); font: 600 max(18px, 1.9rem)/1.25 "Playfair Display", Georgia, serif; color: #f8e6bf; }
+.is-all .shelf-name:first-child { margin-top: 0; padding-top: .2rem; border: 0; }
+.shelf-coming { grid-column: 1 / -1; font-size: max(15px, 1.45rem); line-height: 1.55; color: #eadfce; }
+.shelf-coming b { margin-right: .4em; font-weight: 600; color: #fff8ec; }
+@media (min-width: 901px) {
+  .is-all .cards-scroller { grid-auto-flow: row; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); grid-auto-columns: auto; grid-auto-rows: max-content; align-content: start; overflow: hidden auto; padding-right: .8rem; }
+  .is-all .card-book-stage { flex: none; height: 17rem; }
+  .is-all .shelf-section { padding: 1.5rem 1.6rem 0; border-radius: 1rem; background: rgba(34, 24, 16, .72); }
+  /* Room for the whole list of new books; the reading list only needs a little until it fills */
+  .panel-releases { flex: 2.6; }
+}
 
 /* The same invitation stays on the page: under the reading window on wide screens, above the book on small ones */
 .eb-cosy { margin: 0; text-align: center; font: italic 500 max(17px, 2.1rem)/1 "Playfair Display", Georgia, serif; color: #fff8ec; text-shadow: 0 1px 10px rgba(30, 18, 8, .85); }
@@ -166,6 +199,17 @@
   .eb-jump { order: 0; display: grid; grid-template-columns: .8fr 1.1fr 1.05fr .95fr; border-radius: 10px; background: rgba(34, 24, 16, .68); }
   .eb-jump button { display: grid; justify-items: center; gap: 6px; min-width: 0; min-height: 60px; padding: 10px 2px; font: 500 14px/1.1 "Jost", sans-serif; color: #fff8ec; }
   .eb-jump .ico { width: 21px; height: 21px; }
+  .eb-jump button { border-radius: 9px; }
+  .eb-book { width: 100%; max-width: none; height: 100dvh; max-height: none; border: 0; border-radius: 0; padding: calc(8px + env(safe-area-inset-top)) 18px calc(26px + env(safe-area-inset-bottom)); }
+  .eb-book[open] { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .eb-back { position: sticky; top: 0; z-index: 3; background: #35241a; }
+  .eb-book-stand .book-3d { height: min(260px, 36vh); }
+  /* The buttons stay in reach while a long description scrolls */
+  .eb-book { padding-bottom: 0; }
+  .eb-book-actions { position: sticky; bottom: 0; z-index: 2; margin-inline: -18px; padding: 12px 18px calc(12px + env(safe-area-inset-bottom)); background: #35241a; }
+  .eb-book-note { margin: 4px 0 18px; }
+  .eb-book-actions button { flex: 1 1 40%; }
+  .eb-book-actions .btn-mint { flex-basis: 100%; }
   .eb-help.in-page { order: 0; display: block; justify-self: center; align-self: center; min-height: 44px; margin: -.4rem 0 0; padding: 0 18px; border-radius: 8px; background: rgba(34, 24, 16, .68); font-size: 16px; text-shadow: none; }
   .shelf-head { flex-wrap: wrap; }
   .shelf-name { display: block; grid-column: 1 / -1; margin: 12px 0 0; font: 600 18px/1.25 "Playfair Display", Georgia, serif; color: #f8e6bf; }
@@ -200,6 +244,11 @@
 
 /* Phones held sideways: one short top row, details beside the book */
 @media (max-width: 900px) and (max-height: 500px) and (orientation: landscape) {
+  .eb-book[open] { grid-template-columns: 210px minmax(0, 1fr); gap: 0 28px; }
+  .eb-book-stand { position: sticky; top: 50px; align-self: start; }
+  .eb-book-stand .book-3d { height: 230px; }
+  .eb-book-actions { margin-inline: 0; padding-inline: 0; }
+  .eb-book-actions button, .eb-book-actions .btn-mint { flex: 1 1 0; padding: 0 10px; white-space: nowrap; }
   .topbar { flex-wrap: nowrap; }
   .top-actions { display: contents; }
   .eb-burger { order: 0; }

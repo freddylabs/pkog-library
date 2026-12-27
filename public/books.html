@@ -6,9 +6,9 @@
 <meta name="referrer" content="no-referrer" />
 <title>All Books — PKOG Library</title>
 <meta name="theme-color" content="#F4F1EB" />
-<meta name="description" content="Browse every PKOG Library book by Pst Kelvin Offeh-Gyimah: new releases, categories, and titles on their way." />
+<meta name="description" content="Browse every PKOG Library book by Pastor Kelvin Offeh-Gyimah: new releases, categories, and titles on their way." />
 <meta property="og:title" content="All Books — PKOG Library" />
-<meta property="og:description" content="Browse every PKOG Library book by Pst Kelvin Offeh-Gyimah: new releases, categories, and titles on their way." />
+<meta property="og:description" content="Browse every PKOG Library book by Pastor Kelvin Offeh-Gyimah: new releases, categories, and titles on their way." />
 <meta property="og:type" content="website" />
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -24,7 +24,7 @@
 <link rel="apple-touch-icon" href="/app-icon-192.png" />
 <meta name="mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-title" content="PKOG Library" />
-<script type="speculationrules">{"prefetch":[{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
+<script type="speculationrules">{"prefetch":[{"urls":["/","/explore","/books","/ebooks"],"eagerness":"eager"},{"where":{"href_matches":"/*"},"eagerness":"moderate"}]}</script>
 </head>
 <body>
 <div class="bk-scrim" id="scrim"></div>
@@ -79,14 +79,16 @@
 
   <main>
     <section id="releases" aria-labelledby="relHead">
-      <div class="bk-head">
+      <div class="bk-head bk-head-reel">
         <h1 class="lk-line" id="relHead"><span>New</span> <b>Releases</b></h1>
+        <p class="bk-hint" id="relHint"><span class="for-mouse">Press the arrows</span><span class="for-touch">Swipe or tap the arrows</span> to see all <b id="relTotal"></b> books</p>
         <div class="bk-arrows">
           <button type="button" id="relPrev" aria-label="Previous books"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
           <button type="button" id="relNext" aria-label="Next books"><svg class="ico" aria-hidden="true"><use href="/icons.svg#arrow"/></svg></button>
         </div>
       </div>
-      <div class="bk-reel" id="reel" tabindex="0" aria-label="New releases"></div>
+      <div class="bk-reel" id="reel" tabindex="0" aria-label="New releases" aria-describedby="relHint"></div>
+      <div class="bk-reel-where"><span class="bk-track" aria-hidden="true"><i id="relBar"></i></span><span id="relCount"></span></div>
     </section>
 
     <div class="bk-cols">
@@ -121,14 +123,13 @@
   <div>
     <h2 id="bkTitle"></h2>
     <p class="bk-by" id="bkBy"></p>
-    <p id="bkText"></p>
-    <p class="bk-price" id="bkPrice"></p>
+    <p><span id="bkText"></span> <a class="bk-more" id="bkMore">View more</a></p>
+    <div class="formats" id="bkFormats" data-formats role="radiogroup" aria-label="Paperback or hardcover"></div>
+    <p class="bk-price" id="bkPrice" aria-live="polite"></p>
     <div class="bk-actions">
       <button type="button" class="btn fill" id="bkAdd"><svg class="ico" aria-hidden="true"><use href="/icons.svg#order"/></svg>Add to order</button>
-      <a class="btn" id="bkSample"><svg class="ico" aria-hidden="true"><use href="/icons.svg#ebooks"/></svg>Read a sample</a>
       <button type="button" class="btn" id="bkSave" aria-pressed="false"></button>
     </div>
-    <a class="bk-shelf" id="bkShelf">See it on the bookshelf</a>
   </div>
 </dialog>
 <dialog class="bk-dialog bk-order-box" id="orderBox" aria-labelledby="orderHead">
